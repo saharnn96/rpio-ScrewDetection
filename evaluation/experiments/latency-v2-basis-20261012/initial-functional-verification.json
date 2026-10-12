@@ -1,0 +1,223 @@
+{
+  "status": "functional preflight only, no measured replacement results",
+  "report": {
+    "passed": true,
+    "cases": {
+      "nominal": {
+        "passed": true,
+        "complete": true,
+        "records": 1684,
+        "finding": "violation",
+        "first_finding_seq": null,
+        "target_seq": null,
+        "returncode": 0,
+        "invalid": {
+          "journal_invalid": [],
+          "startup_incomplete": [],
+          "journal_incomplete": []
+        },
+        "journal_sha256": "c372b08f61b0bd55b9bae3386d7bbb3e124ade75da09164fe419b68cb50b0c08",
+        "command": [
+          "/home/twright/worktrees/tc-perf-v2-perf/target/bench-fast/trustworthiness_checker",
+          "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-12/trustworthiness_specs/screw-detection/strengthened.dsrv",
+          "--input-config",
+          "/tmp/v2-basis-latency-fixtures-002/nominal.verify-input.json",
+          "--runtime",
+          "dataflow",
+          "--semantics",
+          "gradual-typed-untimed",
+          "--execution-policy",
+          "synchronous",
+          "--output-stdout"
+        ]
+      },
+      "uncertainty": {
+        "passed": true,
+        "complete": true,
+        "records": 1684,
+        "finding": "bad_uncertainty",
+        "first_finding_seq": 1296,
+        "target_seq": 1296,
+        "returncode": 0,
+        "invalid": {
+          "journal_invalid": [],
+          "startup_incomplete": [],
+          "journal_incomplete": []
+        },
+        "journal_sha256": "4fe8b9ba1ec8e1b46eb8900d24e474ba51a8cce17d16659b896d77dab9864e06",
+        "command": [
+          "/home/twright/worktrees/tc-perf-v2-perf/target/bench-fast/trustworthiness_checker",
+          "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-12/trustworthiness_specs/screw-detection/strengthened.dsrv",
+          "--input-config",
+          "/tmp/v2-basis-latency-fixtures-002/uncertainty.verify-input.json",
+          "--runtime",
+          "dataflow",
+          "--semantics",
+          "gradual-typed-untimed",
+          "--execution-policy",
+          "synchronous",
+          "--output-stdout"
+        ]
+      },
+      "model": {
+        "passed": true,
+        "complete": true,
+        "records": 1684,
+        "finding": "wrong_model",
+        "first_finding_seq": 1298,
+        "target_seq": 1298,
+        "returncode": 0,
+        "invalid": {
+          "journal_invalid": [],
+          "startup_incomplete": [],
+          "journal_incomplete": []
+        },
+        "journal_sha256": "d0f0c120774df697fdd75b78fdbe32d12132da181c69724365a6d3b948ca1d2b",
+        "command": [
+          "/home/twright/worktrees/tc-perf-v2-perf/target/bench-fast/trustworthiness_checker",
+          "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-12/trustworthiness_specs/screw-detection/strengthened.dsrv",
+          "--input-config",
+          "/tmp/v2-basis-latency-fixtures-002/model.verify-input.json",
+          "--runtime",
+          "dataflow",
+          "--semantics",
+          "gradual-typed-untimed",
+          "--execution-policy",
+          "synchronous",
+          "--output-stdout"
+        ]
+      },
+      "acceptance": {
+        "passed": true,
+        "complete": true,
+        "records": 1684,
+        "finding": "bad_validation_evidence",
+        "first_finding_seq": 828,
+        "target_seq": 828,
+        "returncode": 0,
+        "invalid": {
+          "journal_invalid": [],
+          "startup_incomplete": [],
+          "journal_incomplete": []
+        },
+        "journal_sha256": "5b4a663f245fc88dcd308a5a654d43df8dcb85ce8ec71aff027368b70091592e",
+        "command": [
+          "/home/twright/worktrees/tc-perf-v2-perf/target/bench-fast/trustworthiness_checker",
+          "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-12/trustworthiness_specs/screw-detection/strengthened.dsrv",
+          "--input-config",
+          "/tmp/v2-basis-latency-fixtures-002/acceptance.verify-input.json",
+          "--runtime",
+          "dataflow",
+          "--semantics",
+          "gradual-typed-untimed",
+          "--execution-policy",
+          "synchronous",
+          "--output-stdout"
+        ]
+      },
+      "effect": {
+        "passed": true,
+        "complete": true,
+        "records": 1684,
+        "finding": "bad_effect",
+        "first_finding_seq": 848,
+        "target_seq": 848,
+        "returncode": 0,
+        "invalid": {
+          "journal_invalid": [],
+          "startup_incomplete": [],
+          "journal_incomplete": []
+        },
+        "journal_sha256": "db7094a9f54a484271949c0eb085b19943c2990c1871dc49d781b94f5e65706c",
+        "command": [
+          "/home/twright/worktrees/tc-perf-v2-perf/target/bench-fast/trustworthiness_checker",
+          "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-12/trustworthiness_specs/screw-detection/strengthened.dsrv",
+          "--input-config",
+          "/tmp/v2-basis-latency-fixtures-002/effect.verify-input.json",
+          "--runtime",
+          "dataflow",
+          "--semantics",
+          "gradual-typed-untimed",
+          "--execution-policy",
+          "synchronous",
+          "--output-stdout"
+        ]
+      },
+      "deadline": {
+        "passed": true,
+        "complete": true,
+        "records": 1684,
+        "finding": "response_late",
+        "first_finding_seq": 1289,
+        "target_seq": 1289,
+        "returncode": 0,
+        "invalid": {
+          "journal_invalid": [],
+          "startup_incomplete": [],
+          "journal_incomplete": []
+        },
+        "journal_sha256": "ca8d7d5beba004043c6c2b851bf9a33018930f0c7fbd22eff0206cc72db9c284",
+        "command": [
+          "/home/twright/worktrees/tc-perf-v2-perf/target/bench-fast/trustworthiness_checker",
+          "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-12/trustworthiness_specs/screw-detection/strengthened.dsrv",
+          "--input-config",
+          "/tmp/v2-basis-latency-fixtures-002/deadline.verify-input.json",
+          "--runtime",
+          "dataflow",
+          "--semantics",
+          "gradual-typed-untimed",
+          "--execution-policy",
+          "synchronous",
+          "--output-stdout"
+        ]
+      },
+      "recovery": {
+        "passed": true,
+        "complete": true,
+        "records": 1684,
+        "finding": "unresolved_degradation",
+        "first_finding_seq": 1106,
+        "target_seq": 1106,
+        "returncode": 0,
+        "invalid": {
+          "journal_invalid": [],
+          "startup_incomplete": [],
+          "journal_incomplete": []
+        },
+        "journal_sha256": "f10fdb95e5438c39e28215b45c5e6908d0ee26da9ab6d1721c5608fc55bbac48",
+        "command": [
+          "/home/twright/worktrees/tc-perf-v2-perf/target/bench-fast/trustworthiness_checker",
+          "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-12/trustworthiness_specs/screw-detection/strengthened.dsrv",
+          "--input-config",
+          "/tmp/v2-basis-latency-fixtures-002/recovery.verify-input.json",
+          "--runtime",
+          "dataflow",
+          "--semantics",
+          "gradual-typed-untimed",
+          "--execution-policy",
+          "synchronous",
+          "--output-stdout"
+        ]
+      }
+    },
+    "checker_sha256": "9925a2aec0896b39f3763385e7c7e04250a5f30d8fc0a1d339337c2c56c4db70",
+    "root_files_sha256": {
+      "classic_wire.dsrv": "1550e83df7e9b7e3317e5133b993c89b79dab219a30876f172dba672afcd9cf5",
+      "declarations.dsrv": "26e4f6f7860326627e62556b8f6e4f81921a56cc4015eba970bed3f9e23c23ce",
+      "events_v2.dsrv": "02fcbecf738ee2e0406de2fd8607cf61b4fefa7622bba60cd756d5dbbc860cd3",
+      "evidence.dsrv": "59d9088ae04b2de7742ec59ad14fdee8e7b1cda17dd107c4f6da85c3ad070920",
+      "journal_v2.dsrv": "d72cdabdf233590e6bdfc17685e6328e2e46df1c3717d52607f6887be40d0782",
+      "pv-a.dsrv": "130f330f0650ad00f41dbbcc0e712ed82db47fa468228be90bff4e93245a4f37",
+      "pv-b.dsrv": "f71ca010ad0efa637311ea8cc9e3b04aa7483f10908d837151d4f4a206e1beb6",
+      "sahar.dsrv": "7c4b9c57c1672338cc4244b3d4b409792960fd8751c2b9ffaf777a91b612ee5c",
+      "schema.dsrv": "19ed808048555925ce9aa59b974ba129268ea3de044830f6acba7a28a5032852",
+      "state_v2.dsrv": "bb8324289b21cefdcec0229d397fc5d8fc997bdec9d264e8dc193df64e5fe1dd",
+      "strengthened.dsrv": "db6bc5986c678dda950bbea3d707d49b67c7b13a553f79932ae242afadafd760",
+      "timing_v2.dsrv": "78013ff2b60cc9ca3866229478ffaa84283c6ed235c79bbce791dc62052ae8a5",
+      "v2_adapter.dsrv": "52ca8db8d96592771fdbf655f39f170d5a3e13681b8b1a520a939ffcfca06b5d"
+    },
+    "manifest_sha256": "3fdb76f20c3e7aee5344b52a5d06c7c3dc0deb90afc8376db360a5e75b43cd43"
+  },
+  "frozen_subject": "/tmp/v2-basis-pilot-subject-20261012",
+  "note": "Initial functional inputs are an immutable quick-pilot snapshot. Prospective paper captures use source_hashes() before and after generation; the initial inputs are not promoted as completed paper measurements."
+}

@@ -1,0 +1,185 @@
+// Experimental monitor for a source-validated, explicitly projected classic reference run.
+// This is NOT an alternative production decoder. See the paired study contract.
+// One complete epoch per execution; all historical tables are intentionally uncapped.
+use experimental::high_level_dsrv
+use std::option::Option
+
+type Caps = Struct<reads: Bool, writes: Bool, identity: Bool, writers: Bool, causality: Bool>
+type Evidence = Struct<key: Str, ref: Str, rank: Int, value: Str, writer: Str, name: Str>
+type Fact = Struct<epoch: Str, seq: Int, kind: Str, activation: Str, producer: Str,
+  role: Str, reader: Str, key: Str, present: Bool, ref: Str, rank: Int, value: Str,
+  writer: Str, node: Str, cause: Str, emission: Str, topic: Str, ordinal: Int,
+  outcome_role: Str, slots: List<Evidence>, caps: Caps>
+type Acquisition = Struct<activation: Str, evidence: Evidence>
+in fact: Fact
+
+def evidence(f: Fact) -> Evidence = {key: f.key, ref: f.ref, rank: f.rank,
+  value: f.value, writer: f.writer, name: ""}
+def same(x: Evidence, y: Evidence) -> Bool =
+  x.key == y.key && x.ref == y.ref && x.value == y.value && x.writer == y.writer
+def commit(f: Fact) -> Bool = f.kind == "Write" || f.kind == "Knowledge"
+def known_ref(h: List<Fact>, ref: Str, rank: Int) -> Bool =
+  if rank > 0 && rank <= List.len(h) then commit(List.get(h, rank - 1)) && List.get(h, rank - 1).ref == ref else false
+def latest_ref(h: List<Fact>, key: Str) -> Str =
+  List.fold(\found: Str, w: Fact -> if w.key == key then w.ref else found, "", h)
+def exact_commit(h: List<Fact>, e: Evidence, writers: Bool) -> Bool =
+  if known_ref(h, e.ref, e.rank) then exact_value(List.get(h, e.rank - 1), e, writers) else false
+def exact_value(w: Fact, e: Evidence, writers: Bool) -> Bool =
+  w.key == e.key && w.value == e.value && (!writers || w.writer == e.writer)
+def selected(f: Fact) -> Str = if f.present then f.ref else ""
+def may_write(f: Fact) -> Bool = f.producer == f.role && (
+  (f.role == "Monitor" && f.key == "FrameRef")
+  || (f.role == "Analysis" && (f.key == "Detections" || f.key == "EntropyHistory"
+    || f.key == "RunningAvgEntropy" || f.key == "InPlanning" || f.key == "ReplanningCounter"))
+  || (f.role == "Plan" && (f.key == "CandidateModel" || f.key == "InPlanning"))
+  || (f.role == "Legitimate" && (f.key == "LegitResult" || f.key == "ReplanningCounter" || f.key == "InPlanning"))
+  || (f.role == "Execute" && (f.key == "ActiveModel" || f.key == "ActionCommand"
+    || f.key == "EntropyHistory" || f.key == "RunningAvgEntropy" || f.key == "InPlanning")))
+def may_read(f: Fact) -> Bool = f.producer == f.role && (
+  (f.role == "Analysis" && (f.key == "FrameRef" || f.key == "ActiveModel" || f.key == "EntropyHistory" || f.key == "InPlanning"))
+  || (f.role == "Plan" && (f.key == "ActiveModel" || f.key == "ReplanningCounter" || f.key == "InPlanning"))
+  || (f.role == "Legitimate" && (f.key == "CandidateModel" || f.key == "RunningAvgEntropy"
+    || f.key == "ReplanningCounter" || f.key == "EntropyHistory" || f.key == "InPlanning"))
+  || (f.role == "Execute" && (f.key == "LegitResult" || f.key == "CandidateModel"
+    || f.key == "ActionCommand" || f.key == "FrameRef" || f.key == "Detections")))
+def startup(f: Fact) -> Bool = f.node == "Monitor" && (f.key == "ActiveModel"
+  || f.key == "EntropyHistory" || f.key == "RunningAvgEntropy"
+  || f.key == "InPlanning" || f.key == "ReplanningCounter")
+def rmw(f: Fact) -> Bool = (f.role == "Analysis" && f.key == "EntropyHistory")
+  || (f.role == "Legitimate" && f.key == "ReplanningCounter")
+def boundary(topic: Str) -> Str =
+  if topic == "observation_recorded" then "Analysis"
+  else if topic == "anomaly_detected" || topic == "plan_rejected" then "Plan"
+  else if topic == "plan_generated" then "Legitimate"
+  else if topic == "plan_validated" then "Execute" else ""
+def handoff(role: Str, key: Str) -> Bool =
+  (role == "Analysis" && key == "FrameRef") || (role == "Plan" && key == "ReplanningCounter")
+  || (role == "Legitimate" && key == "CandidateModel")
+  || (role == "Execute" && (key == "CandidateModel" || key == "LegitResult"))
+def consumer_role(role: Str) -> Bool = role == "Analysis" || role == "Plan" || role == "Legitimate" || role == "Execute"
+def slot_key(slots: List<Evidence>, key: Str) -> Bool =
+  List.fold(\yes: Bool, s: Evidence -> yes || s.key == key, false, slots)
+def required_slots(p: Fact, role: Str) -> Bool =
+  if role == "Analysis" then slot_key(p.slots, "FrameRef")
+  else if role == "Plan" then slot_key(p.slots, "ReplanningCounter")
+  else if role == "Legitimate" then slot_key(p.slots, "CandidateModel")
+  else if role == "Execute" then slot_key(p.slots, "CandidateModel") && slot_key(p.slots, "LegitResult") else true
+def same_ref(slots: List<Evidence>, e: Evidence) -> Bool =
+  List.fold(\yes: Bool, s: Evidence -> yes || (s.key == e.key && s.ref == e.ref), false, slots)
+def some_fact(f: Fact) -> Option<Fact> = Some(f)
+def no_fact() -> Option<Fact> = None
+def find_cause(pubs: List<Fact>, cause: Str) -> Option<Fact> =
+  if cause == "" then no_fact() else List.fold(\found: Option<Fact>, p: Fact -> if p.emission == cause then some_fact(p) else found, no_fact(), pubs)
+def find_previous(rows: List<Fact>, f: Fact, reader: Bool) -> Option<Fact> =
+  List.fold(\found: Option<Fact>, r: Fact ->
+    if r.key == f.key && (if reader then r.reader == f.reader else r.activation == f.activation)
+    then some_fact(r) else found, no_fact(), rows)
+def has_start(starts: List<Fact>, id: Str) -> Bool =
+  List.fold(\yes: Bool, s: Fact -> yes || s.activation == id, false, starts)
+def metadata_changed(starts: List<Fact>, f: Fact) -> Bool =
+  List.fold(\bad: Bool, s: Fact -> bad || (s.activation == f.activation &&
+    (s.role != f.role || s.producer != f.producer || s.reader != f.reader || s.cause != f.cause)), false, starts)
+def origin_ok(h: List<Fact>, reads: List<Fact>) -> Bool =
+  List.fold(\ok: Bool, r: Fact -> ok && (!r.present || known_ref(h, r.ref, r.rank)), true, reads)
+def lower(h: List<Fact>, r: Fact) -> Int = if r.present then r.rank else 0
+def upper(h: List<Fact>, r: Fact, horizon: Int) -> Int =
+  List.fold(\end: Int, w: Fact -> if w.key == r.key
+    && (!r.present || w.seq > r.rank) && w.seq < end then w.seq else end, horizon + 1, h)
+def snapshot(h: List<Fact>, reads: List<Fact>, horizon: Int) -> Bool =
+  List.fold(\lo: Int, r: Fact -> if lower(h, r) > lo then lower(h, r) else lo, 0, reads)
+  < List.fold(\hi: Int, r: Fact -> if upper(h, r, horizon) < hi then upper(h, r, horizon) else hi, horizon + 1, reads)
+def reused(starts: List<Fact>, f: Fact, b: Str) -> Bool = b != "" &&
+  List.fold(\yes: Bool, s: Fact -> yes || (s.cause == f.cause && s.cause != ""), false, starts)
+
+// A dense position index contains only received projected facts. Hidden ticks
+// stay hidden. Projection rank is the verified replay commit position,
+// independent of the native Knowledge write counter retained in `ref`.
+// A lookup is valid only if the referenced position is an actual
+// retained commit whose full reference agrees; rank alone never proves origin.
+aux positions_before: List<Fact> = default(positions[1], [])
+aux positions: List<Fact> = List.append(positions_before, fact)
+aux latest_before: List<Fact> = default(latest[1], [])
+aux latest: List<Fact> = if commit(fact) then List.append(
+  List.filter(\w: Fact -> w.key != fact.key, latest_before), fact) else latest_before
+aux history_before: List<Fact> = default(history[1], [])
+aux history: List<Fact> = if commit(fact) then List.append(history_before, fact) else history_before
+aux starts_before: List<Fact> = default(starts[1], [])
+aux starts: List<Fact> = if fact.kind == "Start" then List.append(starts_before, fact)
+  else if fact.kind == "End" then List.filter(\s: Fact -> s.activation != fact.activation, starts_before) else starts_before
+aux all_starts_before: List<Fact> = default(all_starts[1], [])
+aux all_starts: List<Fact> = if fact.kind == "Start" && match(cause) {
+  Some(p) -> boundary(p.topic) != "", None -> false }
+  then List.append(all_starts_before, fact) else all_starts_before
+aux publications_before: List<Fact> = default(publications[1], [])
+aux publications: List<Fact> = if fact.kind == "Event" then List.append(publications_before, fact) else publications_before
+aux cause: Option<Fact> = find_cause(publications_before, fact.cause)
+aux read_log_before: List<Fact> = default(read_log[1], [])
+aux read_log: List<Fact> = if fact.kind == "Read" then List.append(read_log_before, fact)
+  else if fact.kind == "Write" || fact.kind == "End" then List.filter(\r: Fact -> r.activation != fact.activation, read_log_before) else read_log_before
+aux cohort: List<Fact> = List.filter(\r: Fact -> r.activation == fact.activation, read_log)
+aux last_before: List<Fact> = default(last_reads[1], [])
+aux last_reads: List<Fact> = if fact.kind == "Read" then List.append(
+  List.filter(\r: Fact -> !(r.reader == fact.reader && r.key == fact.key), last_before), fact) else last_before
+aux prior: Option<Fact> = find_previous(last_before, fact, true)
+aux bases_before: List<Fact> = default(bases[1], [])
+aux bases: List<Fact> = if fact.kind == "Read" || fact.kind == "Write" then List.append(
+  List.filter(\r: Fact -> !(r.activation == fact.activation && r.key == fact.key), bases_before), fact)
+  else if fact.kind == "End" then List.filter(\r: Fact -> r.activation != fact.activation, bases_before) else bases_before
+aux base: Option<Fact> = find_previous(bases_before, fact, false)
+aux acquired_before: List<Acquisition> = default(acquired[1], [])
+aux acquired: List<Acquisition> = if (fact.kind == "Read" || fact.kind == "Write")
+  && fact.present && has_start(starts_before, fact.activation)
+  && !List.fold(\yes: Bool, a: Acquisition -> yes || (a.activation == fact.activation && a.evidence.ref == fact.ref), false, acquired_before)
+  then List.append(acquired_before, {activation: fact.activation, evidence: evidence(fact)})
+  else if fact.kind == "End" then List.filter(\a: Acquisition -> a.activation != fact.activation, acquired_before) else acquired_before
+aux my_acquired: List<Acquisition> = List.filter(\a: Acquisition -> a.activation == fact.activation, acquired_before)
+aux citations: List<Evidence> = if fact.kind == "Read" && fact.present then List.concat(List(evidence(fact)), fact.slots) else fact.slots
+aux last_ordinal: Int = if fact.kind == "Event" then List.fold(\n: Int, p: Fact -> if p.activation == fact.activation then p.ordinal else n, 0, publications_before) else 0
+aux cause_missing: Bool = match(cause) { None -> true, Some(_) -> false }
+aux bad_handoff_premise: Bool = match(cause) {
+  None -> true, Some(p) -> boundary(p.topic) != fact.role || !required_slots(p, fact.role) }
+aux checks_handoff: Bool = consumer_role(fact.role) && (fact.kind == "Start" || fact.kind == "Read" || fact.kind == "End")
+aux monotonic_missing: Bool = fact.kind == "Read" && ((fact.present && !known_ref(positions_before, fact.ref, fact.rank))
+  || match(prior) {Some(r) -> r.present && !known_ref(positions_before, r.ref, r.rank), None -> false})
+
+// Status: 0 evaluated; 1 not observable; 2 invalid premise.
+out p1_status: Int = if fact.caps.reads && fact.caps.writes && fact.caps.identity then 0 else 1
+out p1_violation: Bool = if p1_status == 0 && fact.kind == "Read" then selected(fact) != latest_ref(latest_before, fact.key) else false
+out p2_status: Int = if !(fact.caps.reads && fact.caps.writes && fact.caps.identity) then 1
+  else if fact.kind == "Read" && !origin_ok(positions_before, cohort) then 2 else 0
+out p2_violation: Bool = if p2_status == 0 && fact.kind == "Read" then !snapshot(history_before, cohort, fact.seq) else false
+out p3_status: Int = if !(fact.caps.reads && fact.caps.writes && fact.caps.identity) then 1 else if monotonic_missing then 2 else 0
+out p3_violation: Bool = if p3_status == 0 && fact.kind == "Read" then match(prior) {
+  Some(r) -> (r.present && !fact.present) || (r.present && fact.present && fact.rank < r.rank), None -> false } else false
+out p4_status: Int = if p4_counterexample then 0 else if !(fact.caps.reads && fact.caps.identity && fact.caps.causality) then 1
+  else if checks_handoff && bad_handoff_premise then 2 else 0
+out p4_violation: Bool = p4_counterexample
+aux p4_counterexample: Bool = fact.caps.identity && fact.caps.causality && !bad_handoff_premise && checks_handoff && match(cause) {
+  Some(p) -> (fact.kind == "Read" && handoff(fact.role, fact.key) && (!fact.present || !same_ref(p.slots, evidence(fact))))
+    || (fact.kind == "End" && List.fold(\bad: Bool, e: Evidence -> bad || (handoff(fact.role, e.key) && !same_ref(p.slots, e)), false, fact.slots)), None -> false }
+out p5_status: Int = if !fact.caps.writes then 1 else if fact.kind == "Knowledge" && !fact.caps.writers then 2 else 0
+out p5_violation: Bool = p5_status == 0 && ((fact.kind == "Write" && !may_write(fact)) || (fact.kind == "Knowledge" && !startup(fact)))
+out p6_status: Int = if fact.caps.reads then 0 else 1
+out p6_violation: Bool = p6_status == 0 && fact.kind == "Read" && !may_read(fact)
+out p7_status: Int = if !(fact.caps.reads && fact.caps.writes && fact.caps.identity) then 1
+  else if fact.kind == "Write" && rmw(fact) && matches(base, None) then 2 else 0
+out p7_violation: Bool = p7_status == 0 && fact.kind == "Write" && rmw(fact) && match(base) {
+  Some(r) -> selected(r) != latest_ref(latest_before, fact.key), None -> false }
+out p8_status: Int = if !fact.caps.causality then 1 else if fact.kind == "Start" && fact.cause != "" && cause_missing then 2 else 0
+out p8_violation: Bool = p8_status == 0 && fact.kind == "Start" && fact.cause != "" && match(cause) {
+  Some(p) -> reused(all_starts_before, fact, boundary(p.topic)), None -> false }
+out p9_status: Int = if p9_counterexample then 0 else if fact.caps.reads && fact.caps.writes && fact.caps.identity && fact.caps.writers && fact.caps.causality then 0 else 1
+out p9_violation: Bool = p9_counterexample
+aux p9_counterexample: Bool = (
+  (fact.kind == "Start" && (has_start(starts_before, fact.activation) || (fact.caps.causality && fact.cause != "" &&
+    match(cause) {None -> true, Some(p) -> p.topic != fact.topic || reused(all_starts_before, fact, boundary(p.topic))})))
+  || (fact.activation != "" && fact.kind != "Start" && fact.kind != "Hidden" && (
+    !has_start(starts_before, fact.activation) || metadata_changed(starts_before, fact)
+    || (fact.kind == "End" && fact.outcome_role != "" && fact.outcome_role != fact.role)
+    || (fact.caps.causality && fact.kind == "Event" && fact.ordinal != last_ordinal + 1)
+    || ((fact.kind == "Read" || fact.kind == "Write") && fact.present && fact.caps.identity && List.fold(
+      \bad: Bool, a: Acquisition -> bad || (a.evidence.ref == fact.ref && (a.evidence.value != fact.value || (fact.caps.writers && a.evidence.writer != fact.writer))), false, my_acquired))
+    || (fact.caps.reads && fact.caps.writes && fact.caps.identity && List.fold(\bad: Bool, e: Evidence -> bad || !List.fold(\yes: Bool, a: Acquisition -> yes || (a.evidence.key == e.key && a.evidence.ref == e.ref && a.evidence.value == e.value && (!fact.caps.writers || a.evidence.writer == e.writer)), false, my_acquired), false, fact.slots)))))
+out p10_status: Int = if p10_counterexample then 0 else if fact.caps.reads && fact.caps.writes && fact.caps.identity && fact.caps.writers then 0 else 1
+out p10_violation: Bool = p10_counterexample
+aux p10_counterexample: Bool = if fact.caps.writes && fact.caps.identity then List.fold(\bad: Bool, e: Evidence -> bad || !exact_commit(positions_before, e, fact.caps.writers), false, citations) else false

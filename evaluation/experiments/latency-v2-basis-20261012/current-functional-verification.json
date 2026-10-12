@@ -1,0 +1,393 @@
+{
+  "passed": true,
+  "cases": {
+    "nominal": {
+      "passed": true,
+      "complete": true,
+      "records": 1684,
+      "finding": "violation",
+      "first_finding_seq": null,
+      "target_seq": null,
+      "returncode": 0,
+      "invalid": {
+        "journal_invalid": [],
+        "startup_incomplete": [],
+        "journal_incomplete": []
+      },
+      "journal_sha256": "843c450ef0fd61a9bd80d4802c6117fe2cee73950685a7f510fe393c1c942b07",
+      "command": [
+        "/tmp/v2-postpilot-preflight-003/frozen/trustworthiness_checker",
+        "/tmp/v2-postpilot-latency-fixtures-001/verification-roots/strengthened.dsrv",
+        "--input-config",
+        "/tmp/v2-postpilot-latency-fixtures-001/nominal.verify-input.json",
+        "--runtime",
+        "dataflow",
+        "--semantics",
+        "gradual-typed-untimed",
+        "--execution-policy",
+        "synchronous",
+        "--output-stdout"
+      ]
+    },
+    "uncertainty": {
+      "passed": true,
+      "complete": true,
+      "records": 1684,
+      "finding": "bad_uncertainty",
+      "first_finding_seq": 1296,
+      "target_seq": 1296,
+      "returncode": 0,
+      "invalid": {
+        "journal_invalid": [],
+        "startup_incomplete": [],
+        "journal_incomplete": []
+      },
+      "journal_sha256": "ce00ee5a51267f657cb5c018676e1a6700fd7130fb72b9980bb6ef8502ae0645",
+      "command": [
+        "/tmp/v2-postpilot-preflight-003/frozen/trustworthiness_checker",
+        "/tmp/v2-postpilot-latency-fixtures-001/verification-roots/strengthened.dsrv",
+        "--input-config",
+        "/tmp/v2-postpilot-latency-fixtures-001/uncertainty.verify-input.json",
+        "--runtime",
+        "dataflow",
+        "--semantics",
+        "gradual-typed-untimed",
+        "--execution-policy",
+        "synchronous",
+        "--output-stdout"
+      ]
+    },
+    "model": {
+      "passed": true,
+      "complete": true,
+      "records": 1684,
+      "finding": "wrong_model",
+      "first_finding_seq": 1298,
+      "target_seq": 1298,
+      "returncode": 0,
+      "invalid": {
+        "journal_invalid": [],
+        "startup_incomplete": [],
+        "journal_incomplete": []
+      },
+      "journal_sha256": "0d90e22706232542527f46482fa6f4b3f5b4b37f84a58d4435f28f5b97e978b0",
+      "command": [
+        "/tmp/v2-postpilot-preflight-003/frozen/trustworthiness_checker",
+        "/tmp/v2-postpilot-latency-fixtures-001/verification-roots/strengthened.dsrv",
+        "--input-config",
+        "/tmp/v2-postpilot-latency-fixtures-001/model.verify-input.json",
+        "--runtime",
+        "dataflow",
+        "--semantics",
+        "gradual-typed-untimed",
+        "--execution-policy",
+        "synchronous",
+        "--output-stdout"
+      ]
+    },
+    "acceptance": {
+      "passed": true,
+      "complete": true,
+      "records": 1684,
+      "finding": "bad_validation_evidence",
+      "first_finding_seq": 828,
+      "target_seq": 828,
+      "returncode": 0,
+      "invalid": {
+        "journal_invalid": [],
+        "startup_incomplete": [],
+        "journal_incomplete": []
+      },
+      "journal_sha256": "29ff729dc463e914b0d7284094c615dae935647d431d891acdee656d401b6056",
+      "command": [
+        "/tmp/v2-postpilot-preflight-003/frozen/trustworthiness_checker",
+        "/tmp/v2-postpilot-latency-fixtures-001/verification-roots/strengthened.dsrv",
+        "--input-config",
+        "/tmp/v2-postpilot-latency-fixtures-001/acceptance.verify-input.json",
+        "--runtime",
+        "dataflow",
+        "--semantics",
+        "gradual-typed-untimed",
+        "--execution-policy",
+        "synchronous",
+        "--output-stdout"
+      ]
+    },
+    "effect": {
+      "passed": true,
+      "complete": true,
+      "records": 1684,
+      "finding": "bad_effect",
+      "first_finding_seq": 848,
+      "target_seq": 848,
+      "returncode": 0,
+      "invalid": {
+        "journal_invalid": [],
+        "startup_incomplete": [],
+        "journal_incomplete": []
+      },
+      "journal_sha256": "ab2ef2da8893d845139477fde09d73d7ed7680a52a524b1448774e32bd6a7552",
+      "command": [
+        "/tmp/v2-postpilot-preflight-003/frozen/trustworthiness_checker",
+        "/tmp/v2-postpilot-latency-fixtures-001/verification-roots/strengthened.dsrv",
+        "--input-config",
+        "/tmp/v2-postpilot-latency-fixtures-001/effect.verify-input.json",
+        "--runtime",
+        "dataflow",
+        "--semantics",
+        "gradual-typed-untimed",
+        "--execution-policy",
+        "synchronous",
+        "--output-stdout"
+      ]
+    },
+    "deadline": {
+      "passed": true,
+      "complete": true,
+      "records": 1684,
+      "finding": "response_late",
+      "first_finding_seq": 1289,
+      "target_seq": 1289,
+      "returncode": 0,
+      "invalid": {
+        "journal_invalid": [],
+        "startup_incomplete": [],
+        "journal_incomplete": []
+      },
+      "journal_sha256": "dfb079a687504747cc1778c5173ffaddea26b55d8019587f0bfe154e981ba9f0",
+      "command": [
+        "/tmp/v2-postpilot-preflight-003/frozen/trustworthiness_checker",
+        "/tmp/v2-postpilot-latency-fixtures-001/verification-roots/strengthened.dsrv",
+        "--input-config",
+        "/tmp/v2-postpilot-latency-fixtures-001/deadline.verify-input.json",
+        "--runtime",
+        "dataflow",
+        "--semantics",
+        "gradual-typed-untimed",
+        "--execution-policy",
+        "synchronous",
+        "--output-stdout"
+      ]
+    },
+    "recovery": {
+      "passed": true,
+      "complete": true,
+      "records": 1684,
+      "finding": "unresolved_degradation",
+      "first_finding_seq": 1106,
+      "target_seq": 1106,
+      "returncode": 0,
+      "invalid": {
+        "journal_invalid": [],
+        "startup_incomplete": [],
+        "journal_incomplete": []
+      },
+      "journal_sha256": "0ccfabb4bc3c6f8ef8be3ffc196eb08c177c8667d317ec57fe2558098e4f60a2",
+      "command": [
+        "/tmp/v2-postpilot-preflight-003/frozen/trustworthiness_checker",
+        "/tmp/v2-postpilot-latency-fixtures-001/verification-roots/strengthened.dsrv",
+        "--input-config",
+        "/tmp/v2-postpilot-latency-fixtures-001/recovery.verify-input.json",
+        "--runtime",
+        "dataflow",
+        "--semantics",
+        "gradual-typed-untimed",
+        "--execution-policy",
+        "synchronous",
+        "--output-stdout"
+      ]
+    }
+  },
+  "checker_sha256": "1495db025d918060c167c998c64684cf428e5d075e5d4562a6387142df61717a",
+  "root_files_sha256": {
+    "classic_wire.dsrv": "839b8614e1ac6530fb55794bd9a34320a745cdc8db8e74e773451c28f388a919",
+    "declarations.dsrv": "49138e31270407f9231469048251ee3c3e955e97ce7e8f708596c8f6547f7139",
+    "events_v2.dsrv": "02fcbecf738ee2e0406de2fd8607cf61b4fefa7622bba60cd756d5dbbc860cd3",
+    "evidence.dsrv": "59d9088ae04b2de7742ec59ad14fdee8e7b1cda17dd107c4f6da85c3ad070920",
+    "journal_v2.dsrv": "d72cdabdf233590e6bdfc17685e6328e2e46df1c3717d52607f6887be40d0782",
+    "maplek_v2.dsrv": "0b817da1cfd3da58761be5e64bb0d3073fc5e8498661cbc33cfee37ae0b2eb61",
+    "observation_clock.dsrv": "386348b2722ac691a5aee56095d8eb6f52f3b4489a2d74c071a80f409356b218",
+    "pv-a.dsrv": "f5ed9339ea5309bd28ab6b129ec08625f4310d8a5d936dba213cd777e474a07a",
+    "pv-b.dsrv": "c7e822c9503d82d06dcb29f333cdff08ab59cb81e9381e34b3710b2fedeb4093",
+    "sahar.dsrv": "401837a1bc29f2bf66513fb5ead172b3c4387fac73e033932522d7193b90bb57",
+    "schema.dsrv": "19ed808048555925ce9aa59b974ba129268ea3de044830f6acba7a28a5032852",
+    "state_v2.dsrv": "bb8324289b21cefdcec0229d397fc5d8fc997bdec9d264e8dc193df64e5fe1dd",
+    "strengthened.dsrv": "4551f46589826009442874baec11b0d0b20f0324f2fd2a67281eb239fc1c1f96",
+    "timing_v2.dsrv": "78013ff2b60cc9ca3866229478ffaa84283c6ed235c79bbce791dc62052ae8a5",
+    "v2_adapter.dsrv": "6e66061ffb7801bbe4a48fd82ea09cf9407cf14d9042738cca1d5aa470cc3df5"
+  },
+  "staged_root_files_sha256": {
+    "classic_wire.dsrv": "839b8614e1ac6530fb55794bd9a34320a745cdc8db8e74e773451c28f388a919",
+    "declarations.dsrv": "49138e31270407f9231469048251ee3c3e955e97ce7e8f708596c8f6547f7139",
+    "events_v2.dsrv": "02fcbecf738ee2e0406de2fd8607cf61b4fefa7622bba60cd756d5dbbc860cd3",
+    "evidence.dsrv": "59d9088ae04b2de7742ec59ad14fdee8e7b1cda17dd107c4f6da85c3ad070920",
+    "journal_v2.dsrv": "d72cdabdf233590e6bdfc17685e6328e2e46df1c3717d52607f6887be40d0782",
+    "maplek_v2.dsrv": "0b817da1cfd3da58761be5e64bb0d3073fc5e8498661cbc33cfee37ae0b2eb61",
+    "observation_clock.dsrv": "627cd98140700adf6dce445aa1d42fdfd07967ac95b3f5a3817164b8b3d2ed35",
+    "pv-a.dsrv": "f5ed9339ea5309bd28ab6b129ec08625f4310d8a5d936dba213cd777e474a07a",
+    "pv-b.dsrv": "c7e822c9503d82d06dcb29f333cdff08ab59cb81e9381e34b3710b2fedeb4093",
+    "sahar.dsrv": "401837a1bc29f2bf66513fb5ead172b3c4387fac73e033932522d7193b90bb57",
+    "schema.dsrv": "19ed808048555925ce9aa59b974ba129268ea3de044830f6acba7a28a5032852",
+    "state_v2.dsrv": "bb8324289b21cefdcec0229d397fc5d8fc997bdec9d264e8dc193df64e5fe1dd",
+    "strengthened.dsrv": "4551f46589826009442874baec11b0d0b20f0324f2fd2a67281eb239fc1c1f96",
+    "timing_v2.dsrv": "78013ff2b60cc9ca3866229478ffaa84283c6ed235c79bbce791dc62052ae8a5",
+    "v2_adapter.dsrv": "6e66061ffb7801bbe4a48fd82ea09cf9407cf14d9042738cca1d5aa470cc3df5"
+  },
+  "journal_clock": "classic-journal",
+  "clock_domain": "matched synthetic capture/replay",
+  "manifest_sha256": "1c3c5148a5ae36e03801d1eedf7186dfb5d790b2f2b85b2ffd85e57310a1fac7",
+  "scope": "fresh65-cycle seven-input functional check; not latency timing results",
+  "artifact_directory": "/tmp/v2-postpilot-latency-fixtures-001",
+  "fixture_provenance": {
+    "source": {
+      "file": "nominal.jsonl",
+      "sha256": "843c450ef0fd61a9bd80d4802c6117fe2cee73950685a7f510fe393c1c942b07",
+      "records": 1684,
+      "case_study_revision": "544acc29e7a093b4ea1f10ee0114020d4f0a85eb"
+    },
+    "files_sha256": {
+      "nominal.jsonl": "843c450ef0fd61a9bd80d4802c6117fe2cee73950685a7f510fe393c1c942b07",
+      "uncertainty-fault.jsonl": "ce00ee5a51267f657cb5c018676e1a6700fd7130fb72b9980bb6ef8502ae0645",
+      "model-fault.jsonl": "0d90e22706232542527f46482fa6f4b3f5b4b37f84a58d4435f28f5b97e978b0",
+      "acceptance-fault.jsonl": "29ff729dc463e914b0d7284094c615dae935647d431d891acdee656d401b6056",
+      "effect-fault.jsonl": "ab2ef2da8893d845139477fde09d73d7ed7680a52a524b1448774e32bd6a7552",
+      "deadline-fault.jsonl": "dfb079a687504747cc1778c5173ffaddea26b55d8019587f0bfe154e981ba9f0",
+      "recovery-fault.jsonl": "0ccfabb4bc3c6f8ef8be3ffc196eb08c177c8667d317ec57fe2558098e4f60a2"
+    },
+    "cases": {
+      "uncertainty": {
+        "target_seq": 1296,
+        "target_index": 1295,
+        "first_mutation_seq": 1295,
+        "description": "Cycle 50 Detections.screw_entropy is 1.125; its EntropyHistory and RunningAvgEntropy versions are rebuilt. Decisive record: the Analysis Write naming that Detections version."
+      },
+      "model": {
+        "target_seq": 1298,
+        "target_index": 1297,
+        "first_mutation_seq": 1295,
+        "description": "Cycle 50 Detections.model_id is 1 after deployment of model 2, as is the same-cycle EntropyHistory.model_id. Decisive record: that cycle's detection_completed Event."
+      },
+      "acceptance": {
+        "target_seq": 828,
+        "target_index": 827,
+        "first_mutation_seq": 824,
+        "description": "The accepted LegitResult says evidence_complete=false. Decisive record: the plan_validated Event naming it."
+      },
+      "effect": {
+        "target_seq": 848,
+        "target_index": 847,
+        "first_mutation_seq": 836,
+        "description": "The applied ActionCommand records effect_acknowledged=false. Decisive record: the plan_executed Event naming it."
+      },
+      "deadline": {
+        "target_seq": 1289,
+        "target_index": 1288,
+        "first_mutation_seq": 1289,
+        "description": "Cycle 50 observation_recorded is 5.125 s after its Monitor Start; that record and the whole suffix are shifted by the same interval."
+      },
+      "recovery": {
+        "target_seq": 1106,
+        "target_index": 1105,
+        "first_mutation_seq": 1020,
+        "description": "The last 4 of the ten fresh post-deployment samples are 0.8 (window mean 0.38 > 0.35); every history and mean is rebuilt. Decisive record: the tenth sample's cycle_completed Event."
+      }
+    },
+    "recovery": {
+      "execute_seq": 848,
+      "qualifying_frames": [
+        "frames/cycle-0033.jpg",
+        "frames/cycle-0034.jpg",
+        "frames/cycle-0035.jpg",
+        "frames/cycle-0036.jpg",
+        "frames/cycle-0037.jpg",
+        "frames/cycle-0038.jpg",
+        "frames/cycle-0039.jpg",
+        "frames/cycle-0040.jpg",
+        "frames/cycle-0041.jpg",
+        "frames/cycle-0042.jpg"
+      ],
+      "modified_frames": [
+        "frames/cycle-0039.jpg",
+        "frames/cycle-0040.jpg",
+        "frames/cycle-0041.jpg",
+        "frames/cycle-0042.jpg"
+      ]
+    },
+    "deadline": {
+      "delay_seconds": 5.125,
+      "suffix_shift_seconds": 5.124779939651489,
+      "request_seq": 1285
+    },
+    "fixture_integrity": {
+      "all_faults_same_record_count": true,
+      "all_faults_schema_v2": true,
+      "journal_time_nondecreasing": true
+    }
+  },
+  "producer": {
+    "case_study": "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-12",
+    "case_study_revision": "544acc29e7a093b4ea1f10ee0114020d4f0a85eb",
+    "path": "latest managing_system callbacks + generic RPIO classic reference journal over LocalBus",
+    "generator": "workloads.py",
+    "facts": {
+      "core_swaps": [
+        2
+      ],
+      "cycles": 65,
+      "trial": {
+        "namespace": "latency-v2-basis-5173e647fd03",
+        "epoch": "b6270f2c2dc0",
+        "journal_file": "trial.jsonl",
+        "record_count": 1684,
+        "sha256": "843c450ef0fd61a9bd80d4802c6117fe2cee73950685a7f510fe393c1c942b07",
+        "scenario": {
+          "name": "trial",
+          "ticks": 65,
+          "transport": "local"
+        },
+        "journal_clock": "python:time.time_ns"
+      },
+      "capture_path": "current managing_system callbacks + generic RPIO reference journal"
+    },
+    "rpio_revision": "952c94305d959ce9f8f3a72f7649fbc4bfe5ef24",
+    "source_files_sha256": {
+      "/home/twright/Documents/Research/Repositories/RoboSAPIENS-Adaptive-Platform-worktree-2026-10-12/rpclpy/CommunicationManager.py": "ccf6d0ed15e344056c3259a4f03c8f904db3c3833041a6679755ec5d28e97e80",
+      "/home/twright/Documents/Research/Repositories/RoboSAPIENS-Adaptive-Platform-worktree-2026-10-12/rpclpy/DashboardApp.py": "5887a3efdc5a87bb2e05b08b582c92e61391b45ae1120a14c6aab309767484b4",
+      "/home/twright/Documents/Research/Repositories/RoboSAPIENS-Adaptive-Platform-worktree-2026-10-12/rpclpy/KnowledgeManager.py": "a278a017cd6d9a33f6495889bb1080d85108c41c92c29747e0c5f98b93fe4773",
+      "/home/twright/Documents/Research/Repositories/RoboSAPIENS-Adaptive-Platform-worktree-2026-10-12/rpclpy/LoggingAndTracking.py": "e2da2d88bb67d6edea720d6e692e3a5b1984e46fb93b2d6f75659fcb110809b1",
+      "/home/twright/Documents/Research/Repositories/RoboSAPIENS-Adaptive-Platform-worktree-2026-10-12/rpclpy/__init__.py": "8c58adbd11b2caaaa6ec6a00bcc6dc67a4e395b562bfae1a2056e8dad86cd4db",
+      "/home/twright/Documents/Research/Repositories/RoboSAPIENS-Adaptive-Platform-worktree-2026-10-12/rpclpy/node.py": "5dc41df2c01e013adcb4061b7933e97ebe24f7fc9fdb9c5b6b24bc0b5891d249",
+      "/home/twright/Documents/Research/Repositories/RoboSAPIENS-Adaptive-Platform-worktree-2026-10-12/rpclpy/templates/Config_template.yaml": "094f9550b923f1027c9631bbfff69321712a68b075a4dadf91ef930b34622d0b",
+      "/home/twright/Documents/Research/Repositories/RoboSAPIENS-Adaptive-Platform-worktree-2026-10-12/rpclpy/templates/MAPLEK_template.py": "83bb6f43760d09c6b0959b5b8ee172b76f6efe808ef5d0282f05d4d46a7051dc",
+      "/home/twright/Documents/Research/Repositories/RoboSAPIENS-Adaptive-Platform-worktree-2026-10-12/rpclpy/templates/messages_template.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "/home/twright/Documents/Research/Repositories/RoboSAPIENS-Adaptive-Platform-worktree-2026-10-12/rpclpy/utils.py": "4a7b626387d8f5b9e695a0a73e078177ba9601f234b5291bef7094ce3ceab638",
+      "/home/twright/Documents/Research/Repositories/RoboSAPIENS-Adaptive-Platform-worktree-2026-10-12/rpio_observation/__init__.py": "5981075574791336456208c1f2d151695e5c5505a98c32eb94487c6719efd0be",
+      "/home/twright/Documents/Research/Repositories/RoboSAPIENS-Adaptive-Platform-worktree-2026-10-12/rpio_observation/core.py": "9f44a2a6e8667bceaca44b976145ab291d587ae3558825e7134fc5784b036f12",
+      "/home/twright/Documents/Research/Repositories/RoboSAPIENS-Adaptive-Platform-worktree-2026-10-12/rpio_observation/errors.py": "0e882f56ca7e6c9e07e3dd44cdc7c79c111900c7ae263e03f8dff5e1662a51bb",
+      "/home/twright/Documents/Research/Repositories/RoboSAPIENS-Adaptive-Platform-worktree-2026-10-12/rpio_observation/journal.py": "ff60853433e0a6b27984a527466e51261d274ccc32713468e2335788db6c7ff5",
+      "/home/twright/Documents/Research/Repositories/RoboSAPIENS-Adaptive-Platform-worktree-2026-10-12/rpio_observation/observation.py": "1f469e2c5b57572264aee9172e9da6048bf17c51c2280ef61937622161d7c203",
+      "/home/twright/Documents/Research/Repositories/RoboSAPIENS-Adaptive-Platform-worktree-2026-10-12/rpio_observation/outcomes.py": "d6346153d92c5e0aa69e408443b0223f2ce25a5677b8019ba42f4444bd79c1bd",
+      "/home/twright/Documents/Research/Repositories/RoboSAPIENS-Adaptive-Platform-worktree-2026-10-12/rpio_observation/redis_backend.py": "c1d6977563166ce0d29c34d4d892a5da5f124a659bac2d8af057ebe3ae0bfbec",
+      "/home/twright/Documents/Research/Repositories/RoboSAPIENS-Adaptive-Platform-worktree-2026-10-12/rpio_observation/wire.py": "87363b8c37375a66a51f8996b94414f3bc71e09e23106b674e5b6b5a08bd9a6d",
+      "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-12/evaluation/experiments/journal-version-comparison-20261010/v4/workloads.py": "5da3a3b41f859fc46f45638628a4deb67acdd4f6f804c9778821b823d2a0c821",
+      "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-12/evaluation/experiments/latency-v2-basis-20261012/workloads.py": "830c36a4dcbdc6101ca0f33e5f768dfc421462466d30a3bd4c0294f9a7ac0861",
+      "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-12/managed_system/__init__.py": "360d1627f4fb0839c05677aeda2a78beaac680461097d9e47e0a9d2166295848",
+      "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-12/managed_system/adapters/__init__.py": "d04ca5404d19d8f23b6172512204a94e890bf2670555b9718f00324f3f38b46c",
+      "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-12/managed_system/adapters/lightbox.py": "c6bb0af3438fda3266f75343b5b47943ee95c276e1b672fe1502b66df84b6f2a",
+      "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-12/managed_system/adapters/real.py": "977f1150b29c61aa955dc995a0f3233b145fc269582051dfd5518b95d798c2b7",
+      "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-12/managed_system/adapters/sim.py": "24ac0d456625ca0c6516f9fd10db1d4a943860bcd5e72bd8259a8885a941ace8",
+      "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-12/managed_system/config.yaml": "289ff0d264ae48a3d308f99e1d35911b781c93800b873a4a08a6c4e589335c89",
+      "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-12/managed_system/core.py": "9330589e0e863a35ed9eb7c3dbd2f2beea936895556319655046f994926809cb",
+      "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-12/managed_system/uq.py": "3d945ddf91b48e6457a08873542012489c730c9723a223ba55ab36f0f1c45f93",
+      "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-12/managing_system/__init__.py": "246ab7c56f99da5309d49bd8a81840286a13937edb1832fb5a5e5dc1cfe7f33a",
+      "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-12/managing_system/config.yaml": "8ad02493727051490ba500873d0a4fccbadfb199521634c1b16f563b6e520d31",
+      "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-12/managing_system/correlation.py": "7a203389ac61093e543a2838ed736764be588bb13752dc532f87383a402bc1b4",
+      "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-12/managing_system/messages.py": "8086fae385016e7fa24831af47595992f67252aad80d5c4c4c249ce8eb6122c3",
+      "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-12/managing_system/nodes.py": "09b0cc5ad6a9e3b3c9462ccfb15843f401038fe07898d93f47382690337d228e",
+      "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-12/managing_system/observation_codec.py": "ee6af7792db6253e99faeaa8002c592dacd93eac8978b97f10b2d3fe3b498b26",
+      "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-12/managing_system/observation_schema.json": "2292a312ad20667764f2c90c1fc17bc9071c36ceb89b34abcbf5f892a8676c58",
+      "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-12/managing_system/observation_trial.py": "0e7dce2d8985fbc054fb6a7b9483a808fe26253feae69104d7bf3dc2263452d3",
+      "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-12/managing_system/runtime.py": "f8e1643c0b42a4385898035cf101e02940c28d7f856edbb228063401f1a75f6e"
+    }
+  }
+}

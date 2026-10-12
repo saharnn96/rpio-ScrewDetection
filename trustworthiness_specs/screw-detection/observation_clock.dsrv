@@ -1,0 +1,4 @@
+// Default live deployment uses Redis server time. Offline replay freezes this
+// label from producer TrialRecord metadata when staging the property roots.
+use experimental::high_level_dsrv
+def label() -> Str = "redis.server.time"

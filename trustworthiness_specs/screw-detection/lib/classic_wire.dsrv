@@ -1,0 +1,97 @@
+// Native classic journal types, with prefixed names for the property facade.
+// Journal records with application-selected Knowledge (`K`), emitted-event
+// payloads (`E`) and trigger tags (`M`). Phase records name resolved Knowledge
+// versions. RawEmission identities and `caused_by` link activations causally;
+// cycle and episode identities are derived by the MAPLE-K libraries.
+use experimental::{modules, generics, tagged_unions, functions, pattern_matching}
+
+use std::option::{self, Option}
+
+type RawRole = Union<Monitor, Analysis, Plan, Legitimate, Execute>
+
+// An activation's identity, unique within a run and never reused.
+type RawActivationId = Str
+
+type RawServiceOutcome = Union<Delivered, NotDelivered>
+
+// One event published by an activation: the second thing activation 7
+// published is `{ activation_id: "7", ordinal: 2 }`. The identity travels in
+// the event envelope, so the activation it wakes can name it.
+type RawEmission = Struct<activation_id: RawActivationId, ordinal: Int>
+
+// One phase callback. `caused_by` names the emission that woke it, or is
+// absent for a direct call or a trigger from outside the loop.
+type RawActivation = Struct<
+  run_id: Str,
+  loop: RawLoopId,
+  role: RawRole,
+  producer: Str,
+  activation_id: RawActivationId,
+  caused_by: Option<RawEmission>,
+  ...
+>
+
+// The loop path, e.g. ["robot1", "navigation"]. Records can represent concurrent
+// loops and activations; each library instance defines the protocol it accepts.
+type RawLoopId = List<Str>
+
+type RawVersion = Struct<store_epoch: Str, global_write_sequence: Int, key: Str, ...>
+
+// Who wrote the Knowledge value: a phase activation, a startup source or an
+// external writer. RawActivation identities include their run; external writers
+// belong to no loop run. Properties can distinguish their provenance.
+type RawWriter = Union<
+  Activation: Struct<run_id: Str, activation_id: RawActivationId, ...>,
+  Node:       Struct<run_id: Str, name: Str, ...>,
+  External:   Struct<name: Str, ...>,
+>
+
+// A Knowledge version with its value and writer. The resolver obtains these
+// from the Knowledge record, including when a phase record names the version.
+type RawResolved<K> = Struct<ref: RawVersion, value: K, written_by: RawWriter, ...>
+
+// The Knowledge versions a phase record names: the version a Read read, the
+// version a Write wrote, or the versions an End outcome names. The Knowledge
+// resolver supplies each resolved value in place.
+type RawKnowledgeRefs<K> = Union<Nothing, One: RawResolved<K>, Several: List<RawResolved<K>>>
+
+type RawArrival = Struct<journal_time: Float, ...>
+
+// The decision recorded at callback End. Payload fields name Knowledge
+// versions, so a property can check the exact plan, evidence or applied value.
+// Applied and NotApplied describe recorded outcomes, not independent proof
+// that the managed system changed.
+type RawAbortReason<K> = Union<BudgetExhausted, Timeout, Failed: Str, Application: RawResolved<K>>
+type RawOutcome<K> = Union<
+  Monitored: Struct<observation: RawResolved<K>>,
+  Analysed: Union<Nominal, Anomaly: Struct<evidence: RawResolved<K>>>,
+  Planned: Union<Generated: Struct<plan: RawResolved<K>>, NoPlan>,
+  Legitimised: Union<
+    Accepted: Struct<plan: RawResolved<K>, legitimate_result: RawResolved<K>>,
+    Rejected: Struct<plan: RawResolved<K>, legitimate_result: RawResolved<K>>,
+  >,
+  Executed: Union<
+    Applied: Struct<plan: RawResolved<K>, effect: RawResolved<K>>,
+    NotApplied: Struct<plan: RawResolved<K>, reason: RawAbortReason<K>>,
+  >,
+  Aborted: Struct<reason: RawAbortReason<K>>,
+>
+
+// The wire decoder checks that the tag of `trigger` equals the trigger event,
+// that the tag of an event payload's detail equals `name`, and that a named
+// emission exists and was published by the activation it names.
+type RawStep<K, E, M> = Union<
+  Start: Struct<trigger: M, ...>,
+  Read: Struct<key: Str, ...>,
+  Write: Struct<key: Str, ...>,
+  Event: Struct<name: Str, payload: E, emission: RawEmission, ...>,
+  ServiceStarted: Struct<service: Str, request_id: Str, ...>,
+  ServiceCompleted: Struct<service: Str, request_id: Str, outcome: RawServiceOutcome, ...>,
+  End: Struct<outcome: RawOutcome<K>, ...>,
+>
+
+type RawRecord<K, E, M> = Union<
+  Phase: Struct<activation: RawActivation, step: RawStep<K, E, M>, knowledge: RawKnowledgeRefs<K>, arrival: RawArrival, ...>,
+  Knowledge: Struct<version: RawResolved<K>, arrival: RawArrival, ...>,
+  Incomplete: Struct<activation: RawActivation, arrival: RawArrival, ...>,
+>

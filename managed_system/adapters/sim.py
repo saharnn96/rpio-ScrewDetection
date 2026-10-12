@@ -22,13 +22,14 @@ class SimulatedCamera:
     """
 
     def __init__(self, width=1280, height=720, bright_level=150, dim_level=45,
-                 drift_after=12):
+                 drift_after=12, seed=None):
         self.width = width
         self.height = height
         self.bright_level = bright_level
         self.dim_level = dim_level
         self.drift_after = drift_after
         self._tick = 0
+        self._rng = np.random.default_rng(seed)
 
     def get_color_image(self):
         import cv2
@@ -36,7 +37,7 @@ class SimulatedCamera:
         self._tick += 1
 
         frame = np.full((self.height, self.width, 3), level, dtype=np.uint8)
-        noise = np.random.randint(-8, 8, frame.shape, dtype=np.int16)
+        noise = self._rng.integers(-8, 8, frame.shape, dtype=np.int16)
         frame = np.clip(frame.astype(np.int16) + noise, 0, 255).astype(np.uint8)
 
         cx, cy = self.width // 2, self.height // 2

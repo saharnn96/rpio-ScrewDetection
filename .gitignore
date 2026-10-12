@@ -24,3 +24,6 @@ htmlcov/
 .claude
 Thumbs.db
 Desktop.ini
+
+# Local design and validation artifacts
+.local-design/

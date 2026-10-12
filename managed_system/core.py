@@ -181,6 +181,16 @@ class ScrewDetectionCore:
     # `DETECTION_TYPE_TO_MODEL` (dict[str,int]). The SimulatedDetector exposes
     # neither, so the sim keeps its old behaviour: every frame is "adaptive"
     # and always uses the MAPLE-K-owned active model id.
+    def adaptive_model_ids(self):
+        """Approved interchangeable variants, never fixed task-routing models.
+
+        Adapters may narrow the set. Existing adapters use variants 1 and 2;
+        scripted legacy detectors retain that compatibility default.
+        """
+        ids = getattr(self.detector, "ADAPTIVE_MODEL_IDS", (1, 2))
+        loaded = getattr(self.detector, "_models", None)
+        return tuple(mid for mid in ids if loaded is None or mid in loaded)
+
     def is_adaptive(self, detection_type):
         """True if the MAPLE-K swap loop should run for this detection type."""
         adaptive = getattr(self.detector, "ADAPTIVE_DETECTION_TYPES", None)

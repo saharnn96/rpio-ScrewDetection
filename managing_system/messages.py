@@ -13,7 +13,15 @@ Contract (from reading `rpclpy/node.py` for real deployment):
 """
 
 
-class FrameRef:
+class Correlation:
+    """Identity defaults for old pickles; writers stamp actual causal values."""
+    run_id = ""
+    cycle_id = ""
+    episode_id = ""
+    attempt_id = ""
+
+
+class FrameRef(Correlation):
     """Pointer to the image captured this cycle (written by Monitor)."""
     name = "FrameRef"
 
@@ -25,24 +33,31 @@ class FrameRef:
         self.brightness = None
 
 
-class Detections:
+class Detections(Correlation):
     """Latest detection summary (written by Analysis). JSON-friendly."""
     name = "Detections"
 
     def __init__(self):
         self.items = []
         self.screw_entropy = None
+        self.adaptive_cycle = False
+        self.model_id = -1   # declared Int: always set before a write
+        self.detection_type = ""
+        self.frame_path = ""
 
 
-class EntropyHistory:
+class EntropyHistory(Correlation):
     """Rolling window of recent screw/noscrew entropies."""
     name = "EntropyHistory"
 
     def __init__(self):
         self.values = []
+        self.cycle_ids = []
+        self.frame_paths = []
+        self.model_id = None
 
 
-class RunningAvgEntropy:
+class RunningAvgEntropy(Correlation):
     """Running average over EntropyHistory (drives the anomaly decision)."""
     name = "RunningAvgEntropy"
 
@@ -50,7 +65,7 @@ class RunningAvgEntropy:
         self.value = None
 
 
-class ActiveModel:
+class ActiveModel(Correlation):
     """The model currently deployed for detection."""
     name = "ActiveModel"
 
@@ -58,7 +73,7 @@ class ActiveModel:
         self.model_id = 1
 
 
-class CandidateModel:
+class CandidateModel(Correlation):
     """A proposed replacement model produced by Plan, validated by Legitimate."""
     name = "CandidateModel"
 
@@ -67,7 +82,7 @@ class CandidateModel:
         self.reason = None
 
 
-class InPlanning:
+class InPlanning(Correlation):
     """True while an adaptation (Plan -> Legitimate -> Execute) is in flight."""
     name = "InPlanning"
 
@@ -75,7 +90,7 @@ class InPlanning:
         self.in_planning = False
 
 
-class ReplanningCounter:
+class ReplanningCounter(Correlation):
     """How many times Legitimate has rejected a candidate this episode."""
     name = "ReplanningCounter"
 
@@ -83,7 +98,7 @@ class ReplanningCounter:
         self.count = 0
 
 
-class LegitResult:
+class LegitResult(Correlation):
     """Outcome of Legitimate's validation (the /plan_validated data payload)."""
     name = "LegitResult"
 
@@ -92,9 +107,14 @@ class LegitResult:
         self.candidate_model_id = None
         self.candidate_avg_entropy = None
         self.current_avg_entropy = None
+        self.evidence_paths = []
+        self.evidence_count = 0
+        self.evidence_complete = False
+        self.evidence_matches_window = False
+        self.evidence_unique = False
 
 
-class ActionCommand:
+class ActionCommand(Correlation):
     """The action Execute applied to the live system (the /plan_executed payload)."""
     name = "ActionCommand"
 
@@ -102,3 +122,5 @@ class ActionCommand:
         self.command = None
         self.model_id = None
         self.timestamp = None
+        self.effect_model_id = None
+        self.effect_acknowledged = False

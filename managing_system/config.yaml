@@ -13,6 +13,8 @@
 #                                                       --> plan_rejected  (re-plan loop)
 #   plan_rejected                       --> Plan       --> plan_generated
 #   plan_validated                      --> Execute    --> plan_executed
+#   (Analysis also publishes cycle_completed every cycle; Plan or Legitimate
+#   publish adaptation_aborted when no distinct candidate / budget is left.)
 #
 # All hosts are 127.0.0.1 on purpose: "localhost" resolves to ::1 first on
 # Windows and stalls ~21s per connection when redis only listens on IPv4.
@@ -33,6 +35,16 @@ Adaptation_Config:
   entropy_threshold: 0.35
   candidate_model_id: 2
   max_replans: 3
+
+# Observation journal (rpio_observation, classic reference journal). This is the
+# template of one observed trial, not a node setting: an observed trial
+# (managing_system/observation_trial.py) copies it into every node section with
+# a fresh `namespace` (role and producer default to the node class name).
+# Nodes built from this file directly are not observed. The value types of the
+# Knowledge keys and messages are declared in observation_schema.json, which
+# the TC generator turns into DSRV declarations.
+Observation_Config:
+  loop: [screw_detection]
 
 Monitor_Config:
   Logger_Config:
@@ -62,7 +74,7 @@ Monitor_Config:
           type: event
           name: sensor_data_received
           class: "-"
-          topic: /sensor_data_received
+          topic: sensor_data_received
           QoS: 10
   eventOut:
     properties:
@@ -70,7 +82,7 @@ Monitor_Config:
           type: event
           name: observation_recorded
           class: "-"
-          topic: /observation_recorded
+          topic: observation_recorded
           QoS: 10
   Event_Manager_Config:
     protocol: redis
@@ -132,7 +144,7 @@ Analysis_Config:
           type: event
           name: observation_recorded
           class: "-"
-          topic: /observation_recorded
+          topic: observation_recorded
           QoS: 10
   eventOut:
     properties:
@@ -140,13 +152,19 @@ Analysis_Config:
           type: event
           name: detection_completed
           class: "-"
-          topic: /detection_completed
+          topic: detection_completed
           QoS: 10
       - property:
           type: event
           name: anomaly_detected
           class: "-"
-          topic: /anomaly_detected
+          topic: anomaly_detected
+          QoS: 10
+      - property:
+          type: event
+          name: cycle_completed
+          class: "-"
+          topic: cycle_completed
           QoS: 10
   Event_Manager_Config:
     protocol: redis
@@ -202,13 +220,13 @@ Plan_Config:
           type: event
           name: anomaly_detected
           class: "-"
-          topic: /anomaly_detected
+          topic: anomaly_detected
           QoS: 10
       - property:
           type: event
           name: plan_rejected
           class: "-"
-          topic: /plan_rejected
+          topic: plan_rejected
           QoS: 10
   eventOut:
     properties:
@@ -216,7 +234,13 @@ Plan_Config:
           type: event
           name: plan_generated
           class: "-"
-          topic: /plan_generated
+          topic: plan_generated
+          QoS: 10
+      - property:
+          type: event
+          name: adaptation_aborted
+          class: "-"
+          topic: adaptation_aborted
           QoS: 10
   Event_Manager_Config:
     protocol: redis
@@ -272,7 +296,7 @@ Legitimate_Config:
           type: event
           name: plan_generated
           class: "-"
-          topic: /plan_generated
+          topic: plan_generated
           QoS: 10
   eventOut:
     properties:
@@ -280,13 +304,19 @@ Legitimate_Config:
           type: event
           name: plan_validated
           class: "-"
-          topic: /plan_validated
+          topic: plan_validated
           QoS: 10
       - property:
           type: event
           name: plan_rejected
           class: "-"
-          topic: /plan_rejected
+          topic: plan_rejected
+          QoS: 10
+      - property:
+          type: event
+          name: adaptation_aborted
+          class: "-"
+          topic: adaptation_aborted
           QoS: 10
   Event_Manager_Config:
     protocol: redis
@@ -342,7 +372,7 @@ Execute_Config:
           type: event
           name: plan_validated
           class: "-"
-          topic: /plan_validated
+          topic: plan_validated
           QoS: 10
   eventOut:
     properties:
@@ -350,7 +380,7 @@ Execute_Config:
           type: event
           name: plan_executed
           class: "-"
-          topic: /plan_executed
+          topic: plan_executed
           QoS: 10
   Event_Manager_Config:
     protocol: redis
@@ -409,7 +439,7 @@ RobotBridge_Config:
           type: event
           name: detection_completed
           class: "-"
-          topic: /detection_completed
+          topic: detection_completed
           QoS: 10
   eventOut:
     properties:
@@ -417,7 +447,7 @@ RobotBridge_Config:
           type: event
           name: sensor_data_received
           class: "-"
-          topic: /sensor_data_received
+          topic: sensor_data_received
           QoS: 10
   Event_Manager_Config:
     protocol: redis

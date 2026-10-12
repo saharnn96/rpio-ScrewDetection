@@ -141,15 +141,30 @@ python tests/test_real_bridge.py           # step 4: pendant XML-RPC contract
 python tests/test_real_adapters.py         # step 5: field-deployment checks
 ```
 
-### Trustworthiness specification (runtime verification)
+### Trustworthiness checker
 
-`trustworthiness_specs/` holds the runtime-verification specification for
-the loop — the properties a trustworthiness checker verifies before, during
-and after each adaptation (anomaly soundness, the Plan → Legitimate →
-Execute protocol and its deadlines/budgets, post-swap consistency and
-effectiveness). The spec is written in LOLA (`maple_k.lola`); the monitor
-itself is developed by the RV team against the stream contract documented
-in `trustworthiness_specs/README.md`.
+The current paper roots are [`sahar.dsrv`](trustworthiness_specs/screw-detection/sahar.dsrv)
+and [`strengthened.dsrv`](trustworthiness_specs/screw-detection/strengthened.dsrv).
+They read the classic Phase and Knowledge journals, including exact acquired evidence,
+callback activations, causal publications and service timing. The TC paper branch
+supplies the native input adapters and shared DSRV libraries.
+
+Put the RPIO paper worktree on `PYTHONPATH` and run
+`python -m pytest tests/test_observation_trials.py tests/test_correlation_contract.py`.
+Set `SD_TEST_REDIS=HOST:PORT` to include real Redis producer captures. Native
+checker replay uses the evaluation scripts: set `TC_CHECKER` to the frozen
+checker and `TC_ROOTS` to `trustworthiness_specs/screw-detection`.
+See [evaluation/README.md](evaluation/README.md) for the native-v2 rerun protocols and validation status. The three meeting PDFs are in
+[slides/](slides/), with exact evidence and source identities in their manifest.
+Sahar's original `maple_k.dsrv` and `maple_k.lola` remain available separately.
+
+An observed trial journals every MAPLE-K callback (activation Start/End,
+exact-version Knowledge reads/writes, emissions and SV-01..SV-10 service
+boundaries) as a classic reference-journal JSONL export: `python simulation.py --observe OUT`
+(add `--redis HOST:PORT` for Redis Knowledge and pub/sub). See the
+[observation architecture](docs/maple-observation-architecture.md) and
+[configuration](docs/observation-configuration.md). A deployment is observed
+only when its nodes carry an `Observation_Config`; the default simulation is not.
 
 ---
 

@@ -1,0 +1,25 @@
+\begin{frame}[t]{Consistency Properties}
+\small
+\normalfont\robosapiensbook\fontsize{10.5}{13}\selectfont
+\begin{itemize}\setlength{\itemsep}{.16cm}
+\item \textbf{C1 — Read Freshness:} Select the latest earlier commit for the key.
+\item \textbf{C2 — Consistent Read Selection:} Selected versions have overlapping validity intervals in one callback read-only region. Own Writes separate regions.
+\item \textbf{C3 — Monotonic Reads:} A reader does not regress to an older version or from presence to absence; readers are partitioned by epoch, loop, producer and key.
+\item \textbf{C4 — Causal Evidence Continuity:} Declared handoff evidence agrees with the exact publication that triggered the consumer.
+\item \textbf{C5 — Write Ownership:} Actual commits obey the declared role, producer and key policy, including the separate startup policy.
+\end{itemize}
+\evidence{Consistency requirements C1–C10.\hfill\hyperlink{overview}{Overview}}
+\end{frame}
+
+\begin{frame}[t]{Consistency Properties: Access and Provenance}
+\small
+\normalfont\robosapiensbook\fontsize{10.5}{13}\selectfont
+\begin{itemize}\setlength{\itemsep}{.16cm}
+\item \textbf{C6 — Declared Reads:} Every Read attempt uses an allowed key, including a Read returning no value.
+\item \textbf{C7 — Unrefreshed Update Base:} A declared read-modify-write commit does not follow an intervening version that displaced its last observed base. An own Write refreshes the base.
+\item \textbf{C8 — At-Most-Once Consumption:} A publication is not consumed repeatedly at its declared single-consumer boundary.
+\item \textbf{C9 — Observation Integrity:} Retained records, callback lifecycle and local acquisitions and citations form a consistent history.
+\item \textbf{C10 — Committed-Version Provenance:} An acquired or cited tuple matches an earlier actual commit in reference, key, typed value and writer.
+\end{itemize}
+\evidence{Consistency requirements C1–C10.\hfill\hyperlink{overview}{Overview}}
+\end{frame}

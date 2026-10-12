@@ -1,0 +1,145 @@
+{
+  "chartspec": 1,
+  "id": "ablation-survival",
+  "purpose": "analysis",
+  "data": {
+    "x": {
+      "kind": "nominal",
+      "values": [
+        "F  full journal",
+        "-W  no writers",
+        "-C  no causal links",
+        "-I  no version identity",
+        "-W-I-C  no writers, identity or causality",
+        "-R  no Read steps",
+        "-P  no Read or Write steps",
+        "-W-I-C-R  Write steps, events, digests",
+        "-W-P  no writers, reads or writes",
+        "-W-I-C-P  events and value digests"
+      ],
+      "names": {
+        "F  full journal": {
+          "latex": "\\texttt{F} full journal (6,778)",
+          "alternative": "F full journal (6,778)"
+        },
+        "-W  no writers": {
+          "latex": "\\texttt{-W} no writers (6,500)",
+          "alternative": "-W no writers (6,500)"
+        },
+        "-C  no causal links": {
+          "latex": "\\texttt{-C} no causal links (6,465)",
+          "alternative": "-C no causal links (6,465)"
+        },
+        "-I  no version identity": {
+          "latex": "\\shortstack[r]{\\texttt{-I} no version\\\\identity (5,894)}",
+          "alternative": "-I no version identity (5,894)"
+        },
+        "-W-I-C  no writers, identity or causality": {
+          "latex": "\\shortstack[r]{\\texttt{-W-I-C} no writers,\\\\identity or causality (5,230)}",
+          "alternative": "-W-I-C no writers, identity or causality (5,230)"
+        },
+        "-R  no Read steps": {
+          "latex": "\\texttt{-R} no Read steps (2,326)",
+          "alternative": "-R no Read steps (2,326)"
+        },
+        "-P  no Read or Write steps": {
+          "latex": "\\shortstack[r]{\\texttt{-P} no Read or\\\\Write steps (2,270)}",
+          "alternative": "-P no Read or Write steps (2,270)"
+        },
+        "-W-I-C-R  Write steps, events, digests": {
+          "latex": "\\shortstack[r]{\\texttt{-W-I-C-R} Write steps,\\\\events, digests (1,416)}",
+          "alternative": "-W-I-C-R Write steps, events, digests (1,416)"
+        },
+        "-W-P  no writers, reads or writes": {
+          "latex": "\\shortstack[r]{\\texttt{-W-P} no writers,\\\\reads or writes (1,162)}",
+          "alternative": "-W-P no writers, reads or writes (1,162)"
+        },
+        "-W-I-C-P  events and value digests": {
+          "latex": "\\shortstack[r]{\\texttt{-W-I-C-P} events and\\\\value digests (411)}",
+          "alternative": "-W-I-C-P events and value digests (411)"
+        }
+      }
+    },
+    "measure": {
+      "name": "share still flagged (of 6,778 mutants)",
+      "kind": "percent",
+      "zero": "meaningful",
+      "min": 0,
+      "max": 100,
+      "unit": {
+        "suffix": "%",
+        "noun": "of violating mutants still flagged"
+      }
+    },
+    "series": [
+      {
+        "id": "flagged",
+        "name": "Still flagged",
+        "values": [
+          100.0,
+          95.9,
+          95.4,
+          87.0,
+          77.2,
+          34.3,
+          33.5,
+          20.9,
+          17.1,
+          6.1
+        ],
+        "intervals": [
+          {
+            "lo": 100.0,
+            "hi": 100.0
+          },
+          {
+            "lo": 94.8,
+            "hi": 96.4
+          },
+          {
+            "lo": 94.7,
+            "hi": 96.6
+          },
+          {
+            "lo": 85.4,
+            "hi": 89.1
+          },
+          {
+            "lo": 75.5,
+            "hi": 79.7
+          },
+          {
+            "lo": 32.4,
+            "hi": 35.2
+          },
+          {
+            "lo": 31.6,
+            "hi": 34.3
+          },
+          {
+            "lo": 19.9,
+            "hi": 21.5
+          },
+          {
+            "lo": 14.9,
+            "hi": 18.4
+          },
+          {
+            "lo": 4.9,
+            "hi": 7.0
+          }
+        ]
+      }
+    ]
+  },
+  "chart": {
+    "type": "interval_bar",
+    "orientation": "horizontal",
+    "sort": "given",
+    "interval": {
+      "kind": "confidence",
+      "level": 0.95,
+      "method": "scenario-clustered bootstrap, 2000 resamples"
+    }
+  }
+}

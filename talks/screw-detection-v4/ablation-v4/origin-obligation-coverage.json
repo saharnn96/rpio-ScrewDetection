@@ -1,0 +1,243 @@
+{
+  "witnessed_property_cases_by_origin": {
+    "api-execution": {
+      "p6": 67,
+      "p5": 69,
+      "p2": 13,
+      "p7": 13,
+      "p8": 1,
+      "p9": 1,
+      "p4": 1
+    },
+    "application-execution": {
+      "p6": 741,
+      "p5": 756,
+      "p4": 63,
+      "p7": 30,
+      "p8": 14,
+      "p9": 14,
+      "p2": 8
+    },
+    "capture-defect": {
+      "p10": 4004,
+      "p1": 3822,
+      "p4": 1413,
+      "p9": 1100,
+      "p7": 513,
+      "p3": 1195,
+      "p2": 1581
+    }
+  },
+  "application_rmw_cases": [
+    {
+      "scenario": "abort",
+      "transport": "local",
+      "role": "Analysis",
+      "key": "EntropyHistory",
+      "cases": 1
+    },
+    {
+      "scenario": "abort",
+      "transport": "local",
+      "role": "Legitimate",
+      "key": "ReplanningCounter",
+      "cases": 1
+    },
+    {
+      "scenario": "abort",
+      "transport": "redis-store",
+      "role": "Analysis",
+      "key": "EntropyHistory",
+      "cases": 1
+    },
+    {
+      "scenario": "abort",
+      "transport": "redis-store",
+      "role": "Legitimate",
+      "key": "ReplanningCounter",
+      "cases": 1
+    },
+    {
+      "scenario": "abort_interleaved",
+      "transport": "local",
+      "role": "Analysis",
+      "key": "EntropyHistory",
+      "cases": 1
+    },
+    {
+      "scenario": "abort_interleaved",
+      "transport": "local",
+      "role": "Legitimate",
+      "key": "ReplanningCounter",
+      "cases": 1
+    },
+    {
+      "scenario": "abort_interleaved",
+      "transport": "redis-store",
+      "role": "Analysis",
+      "key": "EntropyHistory",
+      "cases": 1
+    },
+    {
+      "scenario": "abort_interleaved",
+      "transport": "redis-store",
+      "role": "Legitimate",
+      "key": "ReplanningCounter",
+      "cases": 1
+    },
+    {
+      "scenario": "clean",
+      "transport": "local",
+      "role": "Analysis",
+      "key": "EntropyHistory",
+      "cases": 1
+    },
+    {
+      "scenario": "clean",
+      "transport": "redis-store",
+      "role": "Analysis",
+      "key": "EntropyHistory",
+      "cases": 1
+    },
+    {
+      "scenario": "identity",
+      "transport": "local",
+      "role": "Analysis",
+      "key": "EntropyHistory",
+      "cases": 1
+    },
+    {
+      "scenario": "identity",
+      "transport": "local",
+      "role": "Legitimate",
+      "key": "ReplanningCounter",
+      "cases": 1
+    },
+    {
+      "scenario": "identity",
+      "transport": "redis-store",
+      "role": "Analysis",
+      "key": "EntropyHistory",
+      "cases": 1
+    },
+    {
+      "scenario": "identity",
+      "transport": "redis-store",
+      "role": "Legitimate",
+      "key": "ReplanningCounter",
+      "cases": 1
+    },
+    {
+      "scenario": "recovery",
+      "transport": "local",
+      "role": "Analysis",
+      "key": "EntropyHistory",
+      "cases": 1
+    },
+    {
+      "scenario": "recovery",
+      "transport": "local",
+      "role": "Legitimate",
+      "key": "ReplanningCounter",
+      "cases": 1
+    },
+    {
+      "scenario": "recovery",
+      "transport": "redis-store",
+      "role": "Analysis",
+      "key": "EntropyHistory",
+      "cases": 1
+    },
+    {
+      "scenario": "recovery",
+      "transport": "redis-store",
+      "role": "Legitimate",
+      "key": "ReplanningCounter",
+      "cases": 1
+    },
+    {
+      "scenario": "retry",
+      "transport": "local",
+      "role": "Analysis",
+      "key": "EntropyHistory",
+      "cases": 1
+    },
+    {
+      "scenario": "retry",
+      "transport": "local",
+      "role": "Legitimate",
+      "key": "ReplanningCounter",
+      "cases": 1
+    },
+    {
+      "scenario": "retry",
+      "transport": "redis-store",
+      "role": "Analysis",
+      "key": "EntropyHistory",
+      "cases": 1
+    },
+    {
+      "scenario": "retry",
+      "transport": "redis-store",
+      "role": "Legitimate",
+      "key": "ReplanningCounter",
+      "cases": 1
+    },
+    {
+      "scenario": "retry_interleaved",
+      "transport": "local",
+      "role": "Analysis",
+      "key": "EntropyHistory",
+      "cases": 1
+    },
+    {
+      "scenario": "retry_interleaved",
+      "transport": "local",
+      "role": "Legitimate",
+      "key": "ReplanningCounter",
+      "cases": 1
+    },
+    {
+      "scenario": "retry_interleaved",
+      "transport": "redis-store",
+      "role": "Analysis",
+      "key": "EntropyHistory",
+      "cases": 1
+    },
+    {
+      "scenario": "retry_interleaved",
+      "transport": "redis-store",
+      "role": "Legitimate",
+      "key": "ReplanningCounter",
+      "cases": 1
+    },
+    {
+      "scenario": "starvation",
+      "transport": "local",
+      "role": "Analysis",
+      "key": "EntropyHistory",
+      "cases": 1
+    },
+    {
+      "scenario": "starvation",
+      "transport": "local",
+      "role": "Legitimate",
+      "key": "ReplanningCounter",
+      "cases": 1
+    },
+    {
+      "scenario": "starvation",
+      "transport": "redis-store",
+      "role": "Analysis",
+      "key": "EntropyHistory",
+      "cases": 1
+    },
+    {
+      "scenario": "starvation",
+      "transport": "redis-store",
+      "role": "Legitimate",
+      "key": "ReplanningCounter",
+      "cases": 1
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "chartspec": 1,
+  "id": "ablation-v4-diagnosability",
+  "purpose": "analysis",
+  "data": {
+    "x": {
+      "kind": "nominal",
+      "values": [
+        "F",
+        "-W",
+        "-C",
+        "-I",
+        "-W-I-C",
+        "-R",
+        "-steps",
+        "-W-I-C-R",
+        "-W-steps",
+        "-W-I-C-steps",
+        "-W-I"
+      ],
+      "names": {
+        "F": "F (8,678)",
+        "-W": "-W (7,489)",
+        "-C": "-C (8,326)",
+        "-I": "-I (1,952)",
+        "-W-I-C": "-W-I-C (1,633)",
+        "-R": "-R (3,350)",
+        "-steps": "-S (813)",
+        "-W-I-C-R": "-W-I-C-R (825)",
+        "-W-steps": "-W-S (813)",
+        "-W-I-C-steps": "-W-I-C-S (0)",
+        "-W-I": "-W-I (1,952)"
+      }
+    },
+    "measure": {
+      "name": "Independently witnessed faults detected",
+      "kind": "percent",
+      "zero": "meaningful",
+      "min": 0,
+      "max": 100,
+      "unit": {
+        "suffix": "%",
+        "noun": "of independently witnessed faults"
+      }
+    },
+    "series": [
+      {
+        "id": "detected",
+        "name": "C1\u2013C10",
+        "values": [
+          100.0,
+          86.29868633325651,
+          95.94376584466467,
+          22.49366213413229,
+          18.817699930859646,
+          38.60336483060613,
+          9.368518091726203,
+          9.50679880156718,
+          9.368518091726203,
+          0.0,
+          22.49366213413229
+        ]
+      }
+    ]
+  },
+  "chart": {
+    "type": "bar",
+    "orientation": "horizontal",
+    "sort": "given",
+    "value_labels": "off"
+  }
+}

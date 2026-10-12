@@ -1,0 +1,23 @@
+{
+  "controls_executed": 18,
+  "controls_quiet": 18,
+  "executed_trials": 576,
+  "expected_measurements_selected": 540,
+  "fatal_error": null,
+  "finding_timeouts": 0,
+  "full_matrix_complete": false,
+  "full_matrix_trials": 1536,
+  "invalid_measurements": 0,
+  "measurements_executed": 540,
+  "no_finding_trials": 0,
+  "remaining_selected_trials": 0,
+  "schedule_complete": true,
+  "schema_version": 1,
+  "selected_schedule_trials": 576,
+  "trace_incomplete": 0,
+  "trial_errors": 0,
+  "valid_measurements": 540,
+  "variant": "v4",
+  "warmups_executed": 18,
+  "warmups_quiet": 18
+}

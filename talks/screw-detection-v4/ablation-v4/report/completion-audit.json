@@ -1,0 +1,10 @@
+{
+  "manifest_sha256": "1aaa302773e2132380340e161ab547b883ee7a02b40ea0e8e0eed6ca9c4a124b",
+  "cases": 11815,
+  "pairs": 104797,
+  "artifacts_verified": 349836,
+  "all_generation_attempts_resolved": true,
+  "scoring_attempts_repaired": 0,
+  "sources_verified": true,
+  "performance_complete": true
+}

@@ -1,0 +1,61 @@
+{
+  "pdf_sha256": "bde5fcf5e618aba28f906c67aadaef2b83f7050b3f37e8be4dd0a9d85199639c",
+  "pages": 37,
+  "internal_links_checked": 62,
+  "source_hashes_checked": 17,
+  "reference_files_unchanged": 39,
+  "scenario_count": 10,
+  "detailed_scenarios": [
+    "SC-03",
+    "SC-04"
+  ],
+  "selected_fault_leaves": 15,
+  "consistency_properties": 9,
+  "closed_loop_failure_slides": 0,
+  "example_outputs": [
+    "v_tw_i03_proposal",
+    "v_tw_i03_same_evidence_reproposal",
+    "v_mf03_05_budget",
+    "v_mf03_09_budget",
+    "v_tw_i06_effect"
+  ],
+  "results_pages": [
+    33,
+    34,
+    35,
+    36
+  ],
+  "campaign_detected": 2997,
+  "campaign_scheduled": 3000,
+  "heatmap_cells_verified": 81,
+  "latency_pooled_rows_verified": 2,
+  "overfull_boxes": 0,
+  "underfull_boxes": 0,
+  "text_outside_page": 0,
+  "body_text_in_footer": 0,
+  "visual_review": "Changed pages inspected individually. Slide 4 restored to original paper Figure 4, scaled proportionally to fit, with no extra body text.",
+  "example_validation": "Illustrative property outputs checked against the pinned equations; no experiment rerun.",
+  "timing_validation": "No rehearsal or meeting-duration estimate.",
+  "build": "Native LuaLaTeX via latexmk",
+  "font_warnings": "Inherited mathematics fonts substitute 10.95 pt for 10.5 pt (maximum difference 0.45 pt).",
+  "section_start_pages": [
+    8,
+    32
+  ],
+  "consistency_overview_page": 31,
+  "responsibilities_repeated_on_pages": [
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+  ],
+  "scenario_diagrams_on_pages": [
+    11,
+    12
+  ],
+  "budget_success_ms": 150,
+  "budget_failure_ms": 250,
+  "budget_ms": 200
+}

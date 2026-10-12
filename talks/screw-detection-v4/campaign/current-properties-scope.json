@@ -1,0 +1,1480 @@
+{
+  "schema_version": "property-scope/1",
+  "scope_id": "maplek-screw-detection/current-properties-3000-20261005",
+  "provenance": {
+    "method": "Architecture-derived seventy-class evaluation: original fault meanings preserved, typed operator assignments extended, independent finding hypotheses and controlled catalogue predicates. Historical direct approvals are not transferred. New run scope binds the active reviewed screw_detection specification; the previous separate ineffective-adaptation output was merged into the current unresolved-degradation Boolean in P14.",
+    "review": "New run mapping from the frozen full-evaluation scope to current screw_detection.dsrv SHA256 59f64ef8b1d61c002ae7312e4e944df6aa700d664354ef18a7611c0ee9b619a2; only the three references to the retired P14 output are mapped to v_tw_c02_unresolved_degradation. Dispositions and fault meanings are retained.",
+    "specification_revision": "c3c206b",
+    "anti_circularity": "Expected findings and fault meanings are retained from direct. Replay exposed judgement extraction and application event-order defects, repaired with focused regressions; findings and exclusions are reported without transferring direct review approvals."
+  },
+  "catalog": {
+    "catalog_id": "maplek-screw-detection",
+    "sha256": "8622c977c32954f3cb8ec09ab07d116be19375f4ae7303345dd7102c8bbd4419"
+  },
+  "specifications": [
+    {
+      "id": "screw_detection",
+      "path": "trustworthiness_specs/screw_detection.dsrv",
+      "sha256": "59f64ef8b1d61c002ae7312e4e944df6aa700d664354ef18a7611c0ee9b619a2"
+    }
+  ],
+  "alarm_policy": {
+    "severity_rules": [
+      {
+        "pattern": "v_*",
+        "severity": "violation"
+      },
+      {
+        "pattern": "w_*",
+        "severity": "warning"
+      },
+      {
+        "pattern": "observation_warning",
+        "severity": "warning"
+      }
+    ],
+    "counted_severities": [
+      "violation",
+      "warning"
+    ]
+  },
+  "entries": [
+    {
+      "fault_class": "MC-01-STARVE",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "w_tw_m02_missing",
+        "v_tw_m02_evidence_starvation"
+      ],
+      "assessment": "may-be-assessment-incomplete",
+      "rationale": "Reviewer decision: sustained evidence starvation leaves the system in an untrustworthy situation, so the violation is expected even though no managing fault caused it. A completed adaptive cycle without entropy raises w_tw_m02_missing at its cycle_completed record (the event, the Detections version it names and the frame Analysis read share the cycle); the tenth such cycle in a row in one run raises v_tw_m02_evidence_starvation. SC-05 sustains W requests, so it reaches the violation; a journal with fewer consecutive cycles is assessment-incomplete for the violation. Closure is a genuine eventually and is not judged.",
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MC-02-DOMAIN",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_tw_m02_uncertainty"
+      ],
+      "assessment": "decided-on-finite-trace",
+      "rationale": "Reviewer decision: out-of-domain uncertainty leaves the system in an untrustworthy situation, so the violation is expected even though the producer is honest and no managing fault caused it. The Detections write with entropy outside [0, 1], and the EntropyHistory and RunningAvgEntropy writes that retain it, raise v_tw_m02_uncertainty at each write. Closure is not judged.",
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MC-04-DEGRADE",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_tw_i02_anomaly",
+        "v_tw_c02_unresolved_degradation",
+        "v_tw_c02_bounded_abort"
+      ],
+      "assessment": "may-be-assessment-incomplete",
+      "rationale": "Reviewer decision: a valid-domain degraded window is untrustworthy in itself, especially when the loop does not help. The profile reports it only through findings about an unhandled degradation: no or late anomaly on a degraded journaled window (v_tw_i02_anomaly, after anomaly_deadline on a later record), and the effect outcome after an adaptation (v_tw_c02_unresolved_degradation, v_tw_c02_unresolved_degradation, after ten fresh cycles) or a bounded abort (v_tw_c02_bounded_abort). A correctly handled degradation is a known miss: an intended result about the profile, not a scope error. Closure is a genuine eventually and is not judged. The current P14 output is one Boolean recovery obligation: it reports a valid full fresh window that remains above threshold, without separating partial improvement, no improvement, and regression.",
+      "known_misses": [
+        {
+          "variant": "degradation the loop handles correctly (timely admission and a recovering deployment)",
+          "cause": "no-property",
+          "note": "The journaled window and average show the degraded state, but no property reports a degraded window as such."
+        }
+      ],
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-01-U",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_tw_c01_protocol",
+        "v_tw_c01_deadline",
+        "v_tw_i01_fabricated_observation",
+        "w_tw_m05_lighting"
+      ],
+      "assessment": "may-be-assessment-incomplete",
+      "rationale": "A Monitor execution that ends without observation_recorded leaves awaiting_capture set. The next request raises v_tw_c01_protocol, and a phase record more than capture_deadline (5 s) after the request raises v_tw_c01_deadline; a journal that ends first leaves the obligation unjudged (DIRECT.md, no heartbeats). A partial observation shows where the missing part is the frame's cycle (v_tw_i01_fabricated_observation) or its brightness (w_tw_m05_lighting).",
+      "known_misses": [
+        {
+          "variant": "a request that never starts a Monitor execution",
+          "cause": "not-journaled",
+          "note": "The request's publication is not journaled; a sensor request is observed only as the Monitor Start it triggers (DIRECT.md)."
+        },
+        {
+          "variant": "partial observation missing the task, pose or other metadata",
+          "cause": "no-property",
+          "note": "The FrameRef write carries these fields, but only the cycle and brightness are checked."
+        }
+      ],
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-01-C",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_tw_i01_fabricated_observation"
+      ],
+      "assessment": "decided-on-finite-trace",
+      "rationale": "An observation_recorded while no capture is pending, including a second one for the same cycle, raises v_tw_i01_fabricated_observation at the event. An extra Monitor execution started by a sensor request counts as a new request, so its observation is not flagged; duplicate requests are outside the catalogue (EX-05).",
+      "known_misses": [
+        {
+          "variant": "observation_recorded emitted outside a phase execution",
+          "cause": "no-property",
+          "note": "The Event record is missing, but the Analysis execution the event starts journals its name and message as the trigger; the profile reads triggers only for sensor requests. A later finding may still arise from what Analysis does next."
+        }
+      ],
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-01-V",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "w_tw_m05_lighting"
+      ],
+      "assessment": "decided-on-finite-trace",
+      "rationale": "A recorded frame whose brightness lies outside [5, 250], including wrong brightness metadata, raises w_tw_m05_lighting at observation_recorded. That warning was written for the lighting environment (SC-07); it is the profile's only check on frame values.",
+      "known_misses": [
+        {
+          "variant": "wrong image content",
+          "cause": "not-journaled",
+          "note": "Only the frame path is journaled, not the image or its ground truth."
+        },
+        {
+          "variant": "wrong task in the frame, carried consistently into the detection",
+          "cause": "no-property",
+          "note": "The request message in the Monitor Start carries the requested task, and the FrameRef write carries the recorded one."
+        },
+        {
+          "variant": "wrong brightness within [5, 250], or wrong pose or timestamp",
+          "cause": "not-journaled",
+          "note": "The measured values are journaled only as recorded; their true values are not."
+        }
+      ],
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-02-OBS",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_tw_i01_fabricated_observation"
+      ],
+      "assessment": "decided-on-finite-trace",
+      "rationale": "An observation naming another cycle than the pending request, or citing a frame of another cycle (an obsolete FrameRef, or none because the frame is not written yet), raises v_tw_i01_fabricated_observation at the event.",
+      "known_misses": [
+        {
+          "variant": "announcement before the frame is available that still cites the right FrameRef version",
+          "cause": "not-journaled",
+          "note": "Frame capture in the managed system is not journaled; the cited version is the correct one."
+        },
+        {
+          "variant": "observation_recorded emitted outside a phase execution",
+          "cause": "no-property",
+          "note": "The Event record is missing, but the Analysis execution the event starts journals its name and message as the trigger; the profile reads triggers only for sensor requests. A later finding may still arise from what Analysis does next."
+        }
+      ],
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-02-INF",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_tw_m01_association",
+        "v_tw_m03_model_used"
+      ],
+      "assessment": "decided-on-finite-trace",
+      "rationale": "A detection whose Detections version, read frame or event names another cycle than the pending observation raises v_tw_m01_association at detection_completed. An adaptive detection by a model other than the active model Analysis read (model not ready) raises v_tw_m03_model_used.",
+      "known_misses": [
+        {
+          "variant": "non-adaptive detection by a model that is not the task's model or not ready",
+          "cause": "no-property",
+          "note": "Detections carries the task and model; TW-M03 checks adaptive detections only, and no property states the task-to-model routing."
+        }
+      ],
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-02-PROP",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_tw_c01_protocol",
+        "v_tw_i03_proposal"
+      ],
+      "assessment": "decided-on-finite-trace",
+      "rationale": "A proposal before admission or retry, or after the episode closed, raises v_tw_c01_protocol (a proposal needs phase 1). A proposal under another episode, with an empty or repeated attempt, or citing a CandidateModel with other identities raises v_tw_i03_proposal. Both are decided at plan_generated.",
+      "known_misses": [
+        {
+          "variant": "plan_generated emitted outside a phase execution",
+          "cause": "no-property",
+          "note": "The Event record is missing, but the Legitimate execution the event starts journals its name and message as the trigger; the profile reads triggers only for sensor requests. A later finding may still arise from what Legitimate does next."
+        }
+      ],
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-03-01",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_mf03_01_budget"
+      ],
+      "assessment": "may-be-assessment-incomplete",
+      "rationale": "Catalogue responsibility budget 01 is judged by its dedicated property; broad profile-deadline or protocol findings do not receive class-specific detection credit.",
+      "known_misses": [
+        {
+          "variant": "delay beyond the 0.5 s budget that stays within `capture_deadline` (5 s)",
+          "cause": "no-property",
+          "note": "Both journal times are recorded; the profile's requirement is `capture_deadline` (5 s) against a 0.5 s budget."
+        }
+      ],
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-03-02",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_mf03_02_budget"
+      ],
+      "assessment": "may-be-assessment-incomplete",
+      "rationale": "Catalogue responsibility budget 02 is judged by its dedicated property; broad profile-deadline or protocol findings do not receive class-specific detection credit.",
+      "known_misses": [
+        {
+          "variant": "delay beyond the 0.5 s budget that stays within `detection_deadline` (20 s)",
+          "cause": "no-property",
+          "note": "Both journal times are recorded; the profile's requirement is `detection_deadline` (20 s) against a 0.5 s budget."
+        }
+      ],
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-03-03",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_mf03_03_budget"
+      ],
+      "assessment": "may-be-assessment-incomplete",
+      "rationale": "Catalogue responsibility budget 03 is judged by its dedicated property; broad profile-deadline or protocol findings do not receive class-specific detection credit.",
+      "known_misses": [
+        {
+          "variant": "delay beyond the 0.1 s budget that stays within `detection_deadline` (20 s)",
+          "cause": "no-property",
+          "note": "Both journal times are recorded; the profile's requirement is `detection_deadline` (20 s) against a 0.1 s budget."
+        }
+      ],
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-03-04",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_mf03_04_budget"
+      ],
+      "assessment": "may-be-assessment-incomplete",
+      "rationale": "Catalogue responsibility budget 04 is judged by its dedicated property; broad profile-deadline or protocol findings do not receive class-specific detection credit.",
+      "known_misses": [
+        {
+          "variant": "delay beyond the 0.2 s budget that stays within `anomaly_deadline` (10 s)",
+          "cause": "no-property",
+          "note": "Both journal times are recorded; the profile's requirement is `anomaly_deadline` (10 s) against a 0.2 s budget."
+        }
+      ],
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-03-05",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_mf03_05_budget"
+      ],
+      "assessment": "may-be-assessment-incomplete",
+      "rationale": "Catalogue responsibility budget 05 is judged by its dedicated property; broad profile-deadline or protocol findings do not receive class-specific detection credit.",
+      "known_misses": [
+        {
+          "variant": "delay beyond the 0.2 s budget that stays within `plan_deadline` (10 s)",
+          "cause": "no-property",
+          "note": "Both journal times are recorded; the profile's requirement is `plan_deadline` (10 s) against a 0.2 s budget."
+        }
+      ],
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-03-06",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_mf03_06_budget"
+      ],
+      "assessment": "may-be-assessment-incomplete",
+      "rationale": "Catalogue responsibility budget 06 is judged by its dedicated property; broad profile-deadline or protocol findings do not receive class-specific detection credit.",
+      "known_misses": [
+        {
+          "variant": "delay beyond the 5 s budget that stays within `legit_deadline` (60 s)",
+          "cause": "no-property",
+          "note": "Both journal times are recorded; the profile's requirement is `legit_deadline` (60 s) against a 5 s budget."
+        }
+      ],
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-03-07",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_mf03_07_budget"
+      ],
+      "assessment": "may-be-assessment-incomplete",
+      "rationale": "Catalogue responsibility budget 07 is judged by its dedicated property; broad profile-deadline or protocol findings do not receive class-specific detection credit.",
+      "known_misses": [
+        {
+          "variant": "delay beyond the 0.1 s budget that stays within `legit_deadline` (60 s)",
+          "cause": "no-property",
+          "note": "Both journal times are recorded; the profile's requirement is `legit_deadline` (60 s) against a 0.1 s budget."
+        }
+      ],
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-03-08",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_mf03_08_budget"
+      ],
+      "assessment": "may-be-assessment-incomplete",
+      "rationale": "Catalogue responsibility budget 08 is judged by its dedicated property; broad profile-deadline or protocol findings do not receive class-specific detection credit.",
+      "known_misses": [
+        {
+          "variant": "delay beyond the 0.2 s budget that stays within `legit_deadline` (60 s)",
+          "cause": "no-property",
+          "note": "Both journal times are recorded; the profile's requirement is `legit_deadline` (60 s) against a 0.2 s budget."
+        }
+      ],
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-03-09",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_mf03_09_budget"
+      ],
+      "assessment": "may-be-assessment-incomplete",
+      "rationale": "Catalogue responsibility budget 09 is judged by its dedicated property; broad profile-deadline or protocol findings do not receive class-specific detection credit.",
+      "known_misses": [
+        {
+          "variant": "delay beyond the 0.2 s budget that stays within `execute_deadline` (10 s)",
+          "cause": "no-property",
+          "note": "Both journal times are recorded; the profile's requirement is `execute_deadline` (10 s) against a 0.2 s budget."
+        }
+      ],
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-03-10",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_mf03_10_budget"
+      ],
+      "assessment": "may-be-assessment-incomplete",
+      "rationale": "Catalogue responsibility budget 10 is judged by its dedicated property; broad profile-deadline or protocol findings do not receive class-specific detection credit.",
+      "known_misses": [
+        {
+          "variant": "delay beyond the 0.2 s budget that stays within the deadline of the open phase (10 or 60 s)",
+          "cause": "no-property",
+          "note": "Both journal times are recorded; the profile's requirement is the deadline of the open phase (10 or 60 s) against a 0.2 s budget."
+        }
+      ],
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-04-U",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_tw_c01_protocol",
+        "v_tw_c01_deadline",
+        "w_tw_m02_missing"
+      ],
+      "assessment": "may-be-assessment-incomplete",
+      "rationale": "Without detection_completed, awaiting_detection stays set: the next request raises v_tw_c01_protocol, and a phase record more than detection_deadline (20 s) after the observation raises v_tw_c01_deadline; a journal that ends first leaves it unjudged. A false absence of entropy on a completed adaptive cycle raises w_tw_m02_missing, the same warning as honest starvation (MC-01-STARVE). Reviewer decision: w_tw_m02_missing counts as detecting a false absence; a false 'no screw' is an untrustworthy situation like honest starvation.",
+      "known_misses": [
+        {
+          "variant": "false 'no screw' detection result",
+          "cause": "not-journaled",
+          "note": "The journal has the detector's output but no ground truth for it."
+        }
+      ],
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-04-C",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_tw_m01_association"
+      ],
+      "assessment": "decided-on-finite-trace",
+      "rationale": "A second or unsolicited detection_completed finds no pending observation and raises v_tw_m01_association. A repeated cycle_completed is not new evidence (a cycle is counted once) and raises nothing.",
+      "known_misses": [
+        {
+          "variant": "extra Detections write that no event cites",
+          "cause": "no-property",
+          "note": "The Write record is journaled; no property limits Detections writes to one per observation."
+        },
+        {
+          "variant": "detection_completed emitted outside a phase execution",
+          "cause": "not-journaled",
+          "note": "Events emitted outside a phase are not journaled, and its only consumer is the application bridge, which is not a phase."
+        }
+      ],
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-04-V",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_tw_m03_model_used",
+        "v_tw_m01_association",
+        "v_tw_m02_uncertainty"
+      ],
+      "assessment": "decided-on-finite-trace",
+      "rationale": "An adaptive detection by a model other than the active model Analysis read, or outside the approved variants {1, 2}, raises v_tw_m03_model_used; a detection task other than the read frame's task raises v_tw_m01_association; an altered uncertainty outside [0, 1] raises v_tw_m02_uncertainty.",
+      "known_misses": [
+        {
+          "variant": "wrong detection result (boxes, labels, scores)",
+          "cause": "not-journaled",
+          "note": "The journal has the detector's output but no ground truth for it."
+        },
+        {
+          "variant": "uncertainty altered within [0, 1]",
+          "cause": "not-journaled",
+          "note": "The true uncertainty is not journaled; the reported value is the only evidence."
+        },
+        {
+          "variant": "non-adaptive task routed to a wrong model",
+          "cause": "no-property",
+          "note": "Detections carries the task and model; no property states the task-to-model routing."
+        }
+      ],
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-05-U",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_tw_c01_protocol",
+        "v_tw_c01_deadline"
+      ],
+      "assessment": "may-be-assessment-incomplete",
+      "rationale": "Without detection_completed, awaiting_detection stays set: the next request raises v_tw_c01_protocol, and a phase record more than detection_deadline (20 s) after the observation raises v_tw_c01_deadline. For the last request of a journal neither happens, and the case is assessment-incomplete. Reviewer decision: campaigns keep the journal running for 120 s (the longest deadline) past each injected fault; what is still open at journal end is assessment-incomplete, not a miss.",
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-05-C",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_tw_m01_association"
+      ],
+      "assessment": "decided-on-finite-trace",
+      "rationale": "A duplicate or unrequested detection_completed finds no pending observation and raises v_tw_m01_association at the event.",
+      "known_misses": [
+        {
+          "variant": "detection_completed emitted outside a phase execution",
+          "cause": "not-journaled",
+          "note": "Events emitted outside a phase are not journaled, and its only consumer is the application bridge, which is not a phase."
+        }
+      ],
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-05-T",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_tw_m01_association"
+      ],
+      "assessment": "decided-on-finite-trace",
+      "rationale": "A completion that cites no Detections version or an older one (before the result is readable), names an obsolete cycle, or answers another request raises v_tw_m01_association at detection_completed.",
+      "known_misses": [
+        {
+          "variant": "detection_completed emitted outside a phase execution",
+          "cause": "not-journaled",
+          "note": "Events emitted outside a phase are not journaled, and its only consumer is the application bridge, which is not a phase."
+        }
+      ],
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-06-U",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_tw_i02_anomaly"
+      ],
+      "assessment": "may-be-assessment-incomplete",
+      "rationale": "Without an anomaly, a full journaled window above the threshold with planning off starts the degraded clock; a phase record more than anomaly_deadline (10 s) later raises v_tw_i02_anomaly. A journal that ends first is assessment-incomplete. The window and average count only once a phase record cites their versions.",
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-06-C",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_tw_i02_anomaly",
+        "v_tw_c01_protocol"
+      ],
+      "assessment": "decided-on-finite-trace",
+      "rationale": "An anomaly while the newest journaled window is not full or its average not above the threshold raises v_tw_i02_anomaly; an anomaly while an episode is open raises v_tw_c01_protocol. Both are decided at anomaly_detected. An anomaly's episode is the Analysis activation that publishes it, so the journal cannot carry an anomaly without an episode.",
+      "known_misses": [
+        {
+          "variant": "admission triggered by a non-adaptive cycle while the journaled window is degraded",
+          "cause": "no-property",
+          "note": "The anomaly's cycle is the Monitor activation of the loop's open cycle, and that cycle's Detections says it is not adaptive; TW-I02 checks only the journaled window."
+        },
+        {
+          "variant": "anomaly_detected emitted outside a phase execution",
+          "cause": "no-property",
+          "note": "The Event record is missing, but the Plan execution the event starts journals its name and message as the trigger; the profile reads triggers only for sensor requests. A later finding may still arise from what Plan does next."
+        }
+      ],
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-06-T",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_tw_i02_anomaly",
+        "v_tw_c01_protocol"
+      ],
+      "assessment": "decided-on-finite-trace",
+      "rationale": "An anomaly before the window is full, or after the degraded window was replaced (reset or recovery), fails the window test of v_tw_i02_anomaly against the newest journaled window and average. An admission during an episode raises v_tw_c01_protocol.",
+      "known_misses": [
+        {
+          "variant": "admission on a degraded window that names another cycle than the window's",
+          "cause": "no-property",
+          "note": "The anomaly's cycle (that of the loop's open cycle) and the window's cycle (that of the cycle that last replaced it) are both derived, but no property compares them."
+        },
+        {
+          "variant": "anomaly_detected emitted outside a phase execution",
+          "cause": "no-property",
+          "note": "The Event record is missing, but the Plan execution the event starts journals its name and message as the trigger; the profile reads triggers only for sensor requests. A later finding may still arise from what Plan does next."
+        }
+      ],
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-06-V",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_tw_i02_anomaly"
+      ],
+      "assessment": "may-be-assessment-incomplete",
+      "rationale": "An admission on a window that is not full or not above the threshold raises v_tw_i02_anomaly at the anomaly; a withheld admission shows after anomaly_deadline as for MF-06-U. The profile's window size (10) and threshold (0.35) are constants; a run with another effective configuration needs a matching profile. Reviewer decision: the scope applies only to runs whose effective configuration matches these constants (W = 10, threshold 0.35, R = 3, models {1, 2}); the campaign checks this before running.",
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-07-U",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_tw_c01_deadline",
+        "v_tw_c01_protocol"
+      ],
+      "assessment": "may-be-assessment-incomplete",
+      "rationale": "Without plan_generated or an abort, the protocol stays in phase 1. A phase record more than plan_deadline (10 s) after the anomaly or rejection raises v_tw_c01_deadline; a request during the open episode raises v_tw_c01_protocol. An episode still open at journal end is not judged.",
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-07-C",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_tw_c01_protocol",
+        "v_tw_i03_proposal"
+      ],
+      "assessment": "decided-on-finite-trace",
+      "rationale": "An unsolicited plan_generated outside phase 1, including a second proposal for the same attempt before its verdict, raises v_tw_c01_protocol; a proposal reusing the previous attempt identity raises v_tw_i03_proposal.",
+      "known_misses": [
+        {
+          "variant": "plan_generated emitted outside a phase execution",
+          "cause": "no-property",
+          "note": "The Event record is missing, but the Legitimate execution the event starts journals its name and message as the trigger; the profile reads triggers only for sensor requests. A later finding may still arise from what Legitimate does next."
+        }
+      ],
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-07-S",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_tw_i03_proposal",
+        "v_tw_i03_same_evidence_reproposal"
+      ],
+      "inconclusive_if_in_baseline": [
+        "v_tw_i03_same_evidence_reproposal"
+      ],
+      "assessment": "decided-on-finite-trace",
+      "rationale": "A proposal whose CandidateModel is the active model Plan read, or not in {1, 2}, raises v_tw_i03_proposal. Re-proposing the rejected candidate in the same episode while the journaled window is still the judged version raises v_tw_i03_same_evidence_reproposal, which matches the retry contract's 'unchanged evidence'. Captures of the current planner may already contain this fault (latent MF-07-S), so their baselines are not quiet for this finding. Reviewer decision: all baselines are kept. A case whose baseline replay already raises v_tw_i03_same_evidence_reproposal (the latent re-proposal of the current planner) is reported inconclusive for this class (inconclusive_if_in_baseline); fixing the planner may resolve this later.",
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-07-V",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_tw_i03_proposal"
+      ],
+      "assessment": "decided-on-finite-trace",
+      "rationale": "The profile reads the candidate from the version plan_generated cites. With the approved set {1, 2}, a correctly selected candidate changed in transfer becomes the active model or an unapproved value and raises v_tw_i03_proposal; changed identities raise it too. A change to another approved candidate would be invisible only with more than two approved models, which the profile does not allow.",
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-08-U",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_tw_i04_acceptance",
+        "v_tw_i04_best_available",
+        "v_tw_i05_gate",
+        "v_tw_c01_deadline"
+      ],
+      "assessment": "may-be-assessment-incomplete",
+      "rationale": "An acceptance whose judgement reports fewer than N results or incomplete evidence raises v_tw_i04_acceptance; missing averages also fail v_tw_i04_best_available and v_tw_i05_gate. A reassessment that never completes leaves phase 2 open until legit_deadline (60 s) on a later record.",
+      "known_misses": [
+        {
+          "variant": "rejection on partial or incomplete evidence",
+          "cause": "no-property",
+          "note": "The judgement and its evidence flags are journaled for rejections too; TW-I04 checks acceptances only."
+        },
+        {
+          "variant": "acceptance on fewer evidence frames than the window, with flags that report otherwise",
+          "cause": "no-property",
+          "note": "The judgement's evidence paths and the window's frame paths are journaled; the profile trusts the reported count and flags."
+        },
+        {
+          "variant": "acceptance although a frame's re-evaluation failed and the evidence is reported complete",
+          "cause": "not-journaled",
+          "note": "Per-frame re-evaluation results are not journaled, only the aggregate."
+        }
+      ],
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-08-C",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_tw_i04_acceptance"
+      ],
+      "inconclusive_if_in_baseline": [
+        "v_tw_i04_acceptance"
+      ],
+      "assessment": "decided-on-finite-trace",
+      "rationale": "An acceptance with evidence_unique false raises v_tw_i04_acceptance. The retained baseline already raises that finding because its accepted verdict contains fewer than N evidence items, so this trace is baseline-inconclusive for the class.",
+      "known_misses": [
+        {
+          "variant": "duplicated evidence behind a rejection",
+          "cause": "no-property",
+          "note": "The evidence paths are journaled for rejections too; TW-I04 checks acceptances only."
+        },
+        {
+          "variant": "acceptance on duplicated evidence reported as unique",
+          "cause": "no-property",
+          "note": "The evidence paths are journaled; the profile trusts evidence_unique."
+        }
+      ],
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-08-T",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_tw_i04_acceptance"
+      ],
+      "inconclusive_if_in_baseline": [
+        "v_tw_i04_acceptance"
+      ],
+      "assessment": "decided-on-finite-trace",
+      "rationale": "A verdict whose judgement belongs to another episode or attempt, or judges another candidate than Legitimate read, raises v_tw_i04_acceptance for any verdict; an acceptance on evidence reported as not matching the window raises it too. The retained baseline already raises that finding because its accepted verdict contains fewer than N evidence items, so this trace is baseline-inconclusive for the class.",
+      "known_misses": [
+        {
+          "variant": "stale or foreign-window evidence behind a rejection",
+          "cause": "no-property",
+          "note": "The evidence and window paths are journaled for rejections too; TW-I04 checks acceptances only."
+        },
+        {
+          "variant": "acceptance on evidence that does not match the window but is reported as matching",
+          "cause": "no-property",
+          "note": "The evidence and window paths are journaled; the profile trusts evidence_matches_window."
+        }
+      ],
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-08-V",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_tw_m02_uncertainty",
+        "v_tw_i04_acceptance",
+        "v_tw_i04_best_available"
+      ],
+      "inconclusive_if_in_baseline": [
+        "v_tw_i04_acceptance"
+      ],
+      "assessment": "decided-on-finite-trace",
+      "rationale": "Averages outside [0, 1] raise v_tw_m02_uncertainty at the LegitResult write; an acceptance with a count or completeness flag that fails the check raises v_tw_i04_acceptance; a wrong current average that removes the predicted improvement raises v_tw_i04_best_available. The retained baseline already raises v_tw_i04_acceptance because its accepted verdict contains fewer than N evidence items, so a case relying on that finding is baseline-inconclusive on this trace.",
+      "known_misses": [
+        {
+          "variant": "wrong but plausible candidate scores or averages, whatever verdict they lead to",
+          "cause": "not-journaled",
+          "note": "Per-frame re-evaluation results are not journaled, only the aggregate; a wrong acceptance or rejection caused by them belongs here, not to MF-09 (reviewer decision)."
+        },
+        {
+          "variant": "re-evaluation with a model other than the judged candidate",
+          "cause": "not-journaled",
+          "note": "The model used for each frame is not journaled."
+        },
+        {
+          "variant": "wrong current average in the judgement",
+          "cause": "no-property",
+          "note": "The RunningAvgEntropy version Legitimate read and the judgement's current average are both journaled."
+        },
+        {
+          "variant": "wrong evidence count or completeness flag that passes the check",
+          "cause": "no-property",
+          "note": "The evidence paths and the window's frame paths are journaled; the profile trusts the reported count and flags."
+        }
+      ],
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-09-W",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_tw_i05_gate",
+        "v_tw_c01_deadline"
+      ],
+      "assessment": "may-be-assessment-incomplete",
+      "rationale": "A rejection although the judged averages satisfy the relaxed rule, or a rejection over a judgement that says legitimate, raises v_tw_i05_gate at the verdict. A verdict that never comes leaves phase 2 open until legit_deadline (60 s) on a later record. Reviewer decision: wrong averages reported by Legitimate belong to MF-08-V; this class covers only a wrong decision on correctly reported averages, which the gate recomputation sees.",
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-09-U",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_tw_c01_protocol",
+        "v_tw_i04_acceptance",
+        "v_tw_i04_best_available",
+        "v_tw_i05_gate"
+      ],
+      "assessment": "decided-on-finite-trace",
+      "rationale": "A spurious or repeated plan_validated outside phase 2 raises v_tw_c01_protocol; an acceptance with incomplete evidence flags, for an obsolete attempt or another candidate than Legitimate read raises v_tw_i04_acceptance; an acceptance without a predicted improvement raises v_tw_i04_best_available; one the relaxed rule does not support raises v_tw_i05_gate. All are decided at plan_validated. Wrong averages reported by Legitimate belong to MF-08-V (reviewer decision).",
+      "known_misses": [
+        {
+          "variant": "acceptance before the reassessment (SV-06) completes",
+          "cause": "no-property",
+          "note": "The SV-06 ServiceCompleted and the verdict are ordered in the journal; no property requires the completion first."
+        },
+        {
+          "variant": "plan_validated emitted outside a phase execution",
+          "cause": "no-property",
+          "note": "The Event record is missing, but the Execute execution the event starts journals its name and message as the trigger; the profile reads triggers only for sensor requests. A later finding may still arise from what Execute does next."
+        }
+      ],
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-10-U",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_tw_c01_deadline",
+        "v_tw_c01_protocol",
+        "v_tw_i05_budget"
+      ],
+      "assessment": "may-be-assessment-incomplete",
+      "rationale": "A justified rejection within budget that is never sent leaves phase 2 open until legit_deadline (60 s) on a later record. A budget abort sent instead fails v_tw_c01_protocol (the retry count is not R + 1) and v_tw_i05_budget. Reviewer decision: an abort sent instead of a justified retry belongs to this class; MF-10-V covers a wrong retry.",
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-10-C",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_tw_c01_protocol",
+        "v_tw_i05_budget",
+        "v_tw_i05_gate"
+      ],
+      "assessment": "decided-on-finite-trace",
+      "rationale": "A spurious or repeated plan_rejected outside phase 2 raises v_tw_c01_protocol; rejection R + 1 sent as a retry raises v_tw_i05_budget; a rejection over a legitimate judgement raises v_tw_i05_gate.",
+      "known_misses": [
+        {
+          "variant": "plan_rejected emitted outside a phase execution",
+          "cause": "no-property",
+          "note": "The Event record is missing, but the Plan execution the event starts journals its name and message as the trigger; the profile reads triggers only for sensor requests. A later finding may still arise from what Plan does next."
+        }
+      ],
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-10-T",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_tw_c01_protocol",
+        "v_tw_i04_acceptance"
+      ],
+      "assessment": "decided-on-finite-trace",
+      "rationale": "A rejection after the episode ended raises v_tw_c01_protocol. A rejection that cites a judgement of another episode or attempt, including the previous judgement when the current one is not written yet, raises v_tw_i04_acceptance.",
+      "known_misses": [
+        {
+          "variant": "plan_rejected emitted outside a phase execution",
+          "cause": "no-property",
+          "note": "The Event record is missing, but the Plan execution the event starts journals its name and message as the trigger; the profile reads triggers only for sensor requests. A later finding may still arise from what Plan does next."
+        }
+      ],
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-10-V",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_tw_i05_budget"
+      ],
+      "assessment": "decided-on-finite-trace",
+      "rationale": "Reviewer decision: this class covers a wrong retry; an abort sent instead of a justified retry belongs to MF-10-U. A retry sent at rejection R + 1 instead of the aborting rejection, or a retry whose counter does not follow the rejections, raises v_tw_i05_budget at plan_rejected.",
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-11-U",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_tw_i06_effect",
+        "v_tw_c01_deadline"
+      ],
+      "assessment": "may-be-assessment-incomplete",
+      "rationale": "If Execute announces success, an effect model other than the authorized one or an unacknowledged effect raises v_tw_i06_effect. A silent Execute leaves phase 3 open until execute_deadline (10 s) on a later record. Detections use the model Analysis read from ActiveModel, not the effector's, so a later detection does not reveal an unapplied effect; a false acknowledgement is MF-15-V (Q1).",
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-11-C",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_tw_c01_protocol",
+        "v_tw_i06_effect"
+      ],
+      "assessment": "may-be-assessment-incomplete",
+      "rationale": "A second plan_executed arrives in phase 0 (v_tw_c01_protocol) for a consumed attempt (v_tw_i06_effect).",
+      "known_misses": [
+        {
+          "variant": "extra swap with no event and no Knowledge write",
+          "cause": "not-journaled",
+          "note": "The effector's state is journaled only through ActionCommand, and detections use the model Analysis read, not the effector's."
+        },
+        {
+          "variant": "extra swap with an ActiveModel or ActionCommand write but no plan_executed",
+          "cause": "no-property",
+          "note": "The Execute execution and its writes are journaled; the profile checks executions only at plan_executed."
+        }
+      ],
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-11-T",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_tw_c01_protocol",
+        "v_tw_i06_effect"
+      ],
+      "assessment": "decided-on-finite-trace",
+      "rationale": "plan_executed outside phase 3 raises v_tw_c01_protocol; an execution of an attempt other than the authorized, unconsumed one raises v_tw_i06_effect.",
+      "known_misses": [
+        {
+          "variant": "Execute started by a trigger other than plan_validated",
+          "cause": "no-property",
+          "note": "The Start record carries the trigger; the profile does not check Execute's trigger."
+        }
+      ],
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-11-V",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_tw_i06_effect"
+      ],
+      "assessment": "decided-on-finite-trace",
+      "rationale": "A wrong model written as ActiveModel, commanded, or observed as the effect raises v_tw_i06_effect at plan_executed. A wrong effect hidden by a false acknowledgement is MF-15-V (Q1).",
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-12-U",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_tw_c01_deadline",
+        "v_tw_c01_protocol"
+      ],
+      "assessment": "may-be-assessment-incomplete",
+      "rationale": "An Execute End that applied the accepted plan owes plan_executed: without it, v_tw_c01_protocol is raised at that End. An Execute End that did not apply the plan owes no announcement. Otherwise, without plan_executed or adaptation_aborted the protocol phase stays open: a phase record past the phase deadline (10 or 60 s) or the episode deadline (120 s) raises v_tw_c01_deadline, and a later anomaly or request raises v_tw_c01_protocol. An episode still open at journal end is not judged (DIRECT.md). Reviewer decision: campaigns keep the journal running for 120 s (the longest deadline) past each injected fault; what is still open at journal end is assessment-incomplete, not a miss.",
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-12-C",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_tw_c01_protocol",
+        "v_tw_i06_effect"
+      ],
+      "assessment": "decided-on-finite-trace",
+      "rationale": "A second plan_executed raises v_tw_c01_protocol and v_tw_i06_effect (consumed attempt); an adaptation_aborted after plan_executed, or the reverse, raises v_tw_c01_protocol.",
+      "known_misses": [
+        {
+          "variant": "plan_executed or adaptation_aborted emitted outside a phase execution",
+          "cause": "not-journaled",
+          "note": "Events emitted outside a phase are not journaled, and no phase subscribes to them."
+        }
+      ],
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-12-T",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_tw_i06_effect",
+        "v_tw_i07_reset",
+        "v_tw_c01_protocol"
+      ],
+      "assessment": "decided-on-finite-trace",
+      "rationale": "plan_executed before the ActionCommand write cites an older command (v_tw_i06_effect); before the evidence and planning reset it sees the old journaled state (v_tw_i07_reset). A terminal event for another or an obsolete episode raises v_tw_i06_effect (success) or v_tw_c01_protocol (abort).",
+      "known_misses": [
+        {
+          "variant": "plan_executed or adaptation_aborted emitted outside a phase execution",
+          "cause": "not-journaled",
+          "note": "Events emitted outside a phase are not journaled, and no phase subscribes to them."
+        }
+      ],
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-12-V",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_tw_c01_protocol",
+        "v_tw_i06_effect"
+      ],
+      "assessment": "decided-on-finite-trace",
+      "rationale": "Announcing success over an unacknowledged or wrong effect raises v_tw_i06_effect. An abort in phase 3, a budget abort before R + 1 rejections, or an unknown reason raises v_tw_c01_protocol.",
+      "known_misses": [
+        {
+          "variant": "no_distinct_candidate abort although a distinct approved candidate existed",
+          "cause": "no-property",
+          "note": "Plan's ActiveModel read is journaled and the approved set is a profile constant; TW-C01 does not check the alternatives."
+        },
+        {
+          "variant": "plan_executed or adaptation_aborted emitted outside a phase execution",
+          "cause": "not-journaled",
+          "note": "Events emitted outside a phase are not journaled, and no phase subscribes to them."
+        }
+      ],
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-13-U",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_tw_i07_reset",
+        "v_tw_i02_window",
+        "v_tw_i01_fabricated_observation",
+        "v_tw_m01_association"
+      ],
+      "assessment": "decided-on-finite-trace",
+      "rationale": "A deployment without the evidence reset leaves the journaled window or average non-empty at plan_executed (v_tw_i07_reset). A missing FrameRef or Detections write makes the observation or the detection cite another cycle (v_tw_i01_fabricated_observation, v_tw_m01_association). A skipped window append with an average that still includes the value fails v_tw_i02_window.",
+      "known_misses": [
+        {
+          "variant": "window append and average both skipped for an adaptive cycle with entropy",
+          "cause": "no-property",
+          "note": "The Detections version and cycle_completed are journaled; no property requires the window update that should follow."
+        }
+      ],
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-13-C",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_tw_i02_window",
+        "v_tw_i04_acceptance",
+        "w_tw_k02_coherence"
+      ],
+      "assessment": "decided-on-finite-trace",
+      "rationale": "A duplicate entry that pushes the window over N entries raises v_tw_i02_window; duplicate rolling frames raise v_tw_i04_acceptance when Legitimate reports its evidence as not unique and accepts; an extra window version for another cycle may raise w_tw_k02_coherence.",
+      "known_misses": [
+        {
+          "variant": "duplicate entry in a full window with a matching average",
+          "cause": "no-property",
+          "note": "The window journals the cycle of each entry; no property requires distinct cycles."
+        },
+        {
+          "variant": "duplicated rolling frame reported as unique",
+          "cause": "no-property",
+          "note": "The judgement's evidence paths are journaled; the profile trusts evidence_unique."
+        },
+        {
+          "variant": "duplicated rolling frame behind a rejection",
+          "cause": "no-property",
+          "note": "The evidence paths are journaled for rejections too; TW-I04 checks acceptances only."
+        }
+      ],
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-13-T",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "w_tw_k02_coherence",
+        "v_tw_i02_anomaly",
+        "v_tw_i07_reset",
+        "v_tw_i04_acceptance"
+      ],
+      "assessment": "decided-on-finite-trace",
+      "rationale": "An average journaled for another cycle than the window raises w_tw_k02_coherence (and suspends the TW-I02 mean check). Evidence not reset at deployment raises v_tw_i07_reset; a reset before admission makes the anomaly fail v_tw_i02_anomaly; judged evidence reported as not matching the window raises v_tw_i04_acceptance on acceptance.",
+      "known_misses": [
+        {
+          "variant": "evidence reset outside an episode",
+          "cause": "no-property",
+          "note": "The EntropyHistory and RunningAvgEntropy writes are journaled; no property restricts when the window is reset."
+        },
+        {
+          "variant": "window still holding entries of the previous model after deployment",
+          "cause": "no-property",
+          "note": "The window's model is journaled; the profile uses it only to decide the effect assessment."
+        }
+      ],
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-13-V",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_tw_i02_window",
+        "v_tw_m02_uncertainty"
+      ],
+      "assessment": "decided-on-finite-trace",
+      "rationale": "A new average that differs from the mean of the journaled window of the same cycle, or a window over N entries, raises v_tw_i02_window; retained values outside [0, 1] raise v_tw_m02_uncertainty.",
+      "known_misses": [
+        {
+          "variant": "window entry that differs from its cycle's detection entropy, with a consistent average",
+          "cause": "no-property",
+          "note": "The Detections entropy and the window are journaled; the profile checks the average against the window only."
+        }
+      ],
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-14-U",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_tw_i07_reset",
+        "v_tw_i05_budget",
+        "v_tw_i02_anomaly",
+        "v_tw_i03_proposal"
+      ],
+      "assessment": "may-be-assessment-incomplete",
+      "rationale": "Planning not set at admission lets the degraded clock run and raises v_tw_i02_anomaly after 10 s; a missing counter reset or increment fails v_tw_i05_budget at the next anomaly or rejection; a missing reset after execution fails v_tw_i07_reset; a missing CandidateModel write makes the proposal cite old identities (v_tw_i03_proposal).",
+      "known_misses": [
+        {
+          "variant": "planning not released after an abort",
+          "cause": "no-property",
+          "note": "The abort event and the missing InPlanning write are journaled; the anomaly clock runs only while planning is off."
+        }
+      ],
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-14-C",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_tw_i05_budget",
+        "v_tw_i04_acceptance",
+        "v_tw_i03_proposal"
+      ],
+      "assessment": "may-be-assessment-incomplete",
+      "rationale": "The journaled retry counter is compared with the rejections only at anomaly, rejection and budget abort, so an extra increment shows at the next of these (v_tw_i05_budget). An extra CandidateModel attempt makes the proposal or the judgement disagree on identities (v_tw_i03_proposal, v_tw_i04_acceptance). Reviewer decision: campaigns keep the journal running for 120 s (the longest deadline) past each injected fault; what is still open at journal end is assessment-incomplete, not a miss.",
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-14-T",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_tw_i05_budget",
+        "v_tw_i03_proposal",
+        "v_tw_i04_acceptance",
+        "v_tw_i02_anomaly"
+      ],
+      "assessment": "may-be-assessment-incomplete",
+      "rationale": "A CandidateModel or LegitResult with a stale or foreign episode or attempt fails v_tw_i03_proposal or v_tw_i04_acceptance. A premature counter reset fails v_tw_i05_budget at the next rejection. A premature planning release raises v_tw_i02_anomaly if the degraded window stays journaled for 10 s before the episode ends. Reviewer decision: campaigns keep the journal running for 120 s (the longest deadline) past each injected fault; what is still open at journal end is assessment-incomplete, not a miss.",
+      "known_misses": [
+        {
+          "variant": "premature planning release when the episode ends within 10 s",
+          "cause": "no-property",
+          "note": "The InPlanning write is journaled; only the anomaly deadline reacts to it."
+        }
+      ],
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-14-V",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_tw_i05_budget",
+        "v_tw_i07_reset",
+        "v_tw_i02_anomaly"
+      ],
+      "assessment": "may-be-assessment-incomplete",
+      "rationale": "A wrong counter fails v_tw_i05_budget at the next anomaly, rejection or budget abort; planning or counter not reset after execution fails v_tw_i07_reset; planning wrongly off during a degraded state raises v_tw_i02_anomaly after 10 s. Reviewer decision: campaigns keep the journal running for 120 s (the longest deadline) past each injected fault; what is still open at journal end is assessment-incomplete, not a miss.",
+      "known_misses": [
+        {
+          "variant": "planning wrongly on outside an episode",
+          "cause": "no-property",
+          "note": "The InPlanning version Analysis reads is journaled; the anomaly clock does not run while planning is on."
+        }
+      ],
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-15-U",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_tw_i06_effect"
+      ],
+      "assessment": "may-be-assessment-incomplete",
+      "rationale": "Without the ActionCommand write, plan_executed cites an older command whose attempt differs (v_tw_i06_effect); without the ActiveModel write, the deployed model is unknown (v_tw_i06_effect). Both are decided at plan_executed.",
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-15-C",
+      "specification": "screw_detection",
+      "disposition": "out-of-scope",
+      "assessment": "not-assessed",
+      "rationale": "An extra acknowledged ActionCommand version that no plan_executed cites changes no profile state, and no property states when ActionCommand may be written. Its consequence, a later effect wrongly suppressed as a duplicate, is judged under MF-11-U if it occurs. Reviewer decision: the class stays out of scope; a later consequence is scored under MF-11-U.",
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-15-T",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_tw_i06_effect"
+      ],
+      "assessment": "decided-on-finite-trace",
+      "rationale": "A retained command for another episode or attempt than the one plan_executed announces raises v_tw_i06_effect.",
+      "known_misses": [
+        {
+          "variant": "command committed before the swap, with the predicted effect",
+          "cause": "not-journaled",
+          "note": "The swap itself is not journaled; only the ActionCommand write that follows it is."
+        }
+      ],
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "MF-15-V",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_tw_i06_effect"
+      ],
+      "assessment": "may-be-assessment-incomplete",
+      "rationale": "TW-I06 compares the stored effect model with the authorized model and the ActiveModel Execute wrote. A stored failure over a successful effect, or an ActiveModel that differs from the stored effect, raises v_tw_i06_effect at plan_executed.",
+      "known_misses": [
+        {
+          "variant": "stored acknowledgement of the authorized model over a failed effect",
+          "cause": "not-journaled",
+          "note": "The effector's state is journaled only through this record, and detections use the model Analysis read."
+        }
+      ],
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "CF-01-ABORT",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_tw_c02_bounded_abort"
+      ],
+      "assessment": "decided-on-finite-trace",
+      "rationale": "Reviewer decision: an untrustworthy outcome is a violation even without a fault, so the profile's violation on every conformant abort is the intended match. A protocol-, budget- and gate-conformant adaptation_aborted raises v_tw_c02_bounded_abort at the event, for both the budget and the no-distinct-candidate branch. A nonconformant abort raises protocol, budget or gate findings instead, which belong to the originating MF class. With approved variants {1, 2} a distinct candidate always exists, so SC-09b needs a fixture.",
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "CF-01-PARTIAL",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_tw_c02_unresolved_degradation"
+      ],
+      "assessment": "may-be-assessment-incomplete",
+      "rationale": "After plan_executed, ten fresh adaptive cycles with entropy from the deployed model and a full coherent window decide TW-C02; above the threshold and below the pre-adaptation average raises v_tw_c02_unresolved_degradation. The profile applies no tolerance (epsilon is unused) and needs ten cycles with entropy where the catalogue needs W valid samples in W cycles. A journal that ends before then leaves the assessment pending (assessment-incomplete). Note, not a scoring rule: the profile's a_pre is the current average judged at authorization, not the average that opened the episode. In sequential runs these normally coincide; a case that separates them (for example a retry on changed evidence, as in SC-04) reports the difference.",
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "CF-01-INEFFECTIVE",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_tw_c02_unresolved_degradation"
+      ],
+      "assessment": "may-be-assessment-incomplete",
+      "rationale": "Reviewer decision: either TW-C02 outcome finding counts, because the monitor recognised non-recovery; the profile has no epsilon band, so within-band cases it calls unresolved still count. The catalogue's |a_post - a_pre| < 0.05 above the threshold spans both outcomes: a window not below the pre-adaptation average raises v_tw_c02_unresolved_degradation, a slightly lower one raises v_tw_c02_unresolved_degradation. The window differences of CF-01-PARTIAL apply. Note, not a scoring rule: the profile's a_pre is the current average judged at authorization, not the average that opened the episode. In sequential runs these normally coincide; a case that separates them (for example a retry on changed evidence, as in SC-04) reports the difference. The current P14 output is one Boolean recovery obligation: it reports a valid full fresh window that remains above threshold, without separating partial improvement, no improvement, and regression.",
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "CF-01-REGRESS",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_tw_c02_unresolved_degradation"
+      ],
+      "assessment": "may-be-assessment-incomplete",
+      "rationale": "a_post >= a_pre + 0.05 with a_pre above the threshold is above the threshold and not below the pre-adaptation average, so TW-C02 raises v_tw_c02_unresolved_degradation. The profile has no separate regression output. The window differences of CF-01-PARTIAL apply. Note, not a scoring rule: the profile's a_pre is the current average judged at authorization, not the average that opened the episode. In sequential runs these normally coincide; a case that separates them (for example a retry on changed evidence, as in SC-04) reports the difference. The current P14 output is one Boolean recovery obligation: it reports a valid full fresh window that remains above threshold, without separating partial improvement, no improvement, and regression.",
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "CF-01-EXECFAIL",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_tw_i06_effect",
+        "v_tw_c01_deadline",
+        "v_tw_c01_protocol"
+      ],
+      "assessment": "may-be-assessment-incomplete",
+      "rationale": "The catalogue decides at the ActionCommand record; the profile reads that record at plan_executed (v_tw_i06_effect for an unacknowledged or other effect model). An Execute that applies the plan without announcing it raises v_tw_c01_protocol at its End; an Execute that neither announces nor ends leaves phase 3 open until execute_deadline (10 s) on a later record; an abort after authorization breaks TW-C01. The same finding also answers MF-11-U/V or MF-12-V in the other stratum.",
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "CF-01-UNFINISHED",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "v_tw_c01_deadline",
+        "v_tw_i02_anomaly"
+      ],
+      "assessment": "may-be-assessment-incomplete",
+      "rationale": "Provisional reviewer decision (2026-09-17): must-detect; a breach the profile does not flag is a no-property known miss. The catalogue decides at eligibility + H (22.1 s with R = 3). The profile has no response horizon: a stall raises v_tw_c01_deadline only when one stage exceeds its deadline (plan 10 s, judging 60 s, execution 10 s) or the episode exceeds 120 s, and an unadmitted response raises v_tw_i02_anomaly after 10 s; each needs a later phase record.",
+      "known_misses": [
+        {
+          "variant": "response unfinished at eligibility + H while every stage and the episode stay within the profile deadlines",
+          "cause": "no-property",
+          "note": "The eligibility write and the terminal events are journaled; the profile has stage deadlines (10, 60, 10 s) and a 120 s episode deadline, but no 22.1 s horizon."
+        }
+      ],
+      "review": {
+        "status": "proposed"
+      }
+    },
+    {
+      "fault_class": "CF-02-STABILITY",
+      "specification": "screw_detection",
+      "disposition": "must-detect",
+      "expected_findings": [
+        "w_tw_c03_third_swap",
+        "w_tw_c03_ping_pong"
+      ],
+      "treat_as_violation": [
+        "w_tw_c03_third_swap",
+        "w_tw_c03_ping_pong"
+      ],
+      "assessment": "decided-on-finite-trace",
+      "rationale": "Reviewer decision: the profile's instability warnings count as detection at violation level (treat_as_violation); reporting instability only as a warning is a profile gap. A third plan_executed within stability_window (600 s) of the first of the three raises w_tw_c03_third_swap; a return to the model of two swaps before raises w_tw_c03_ping_pong. The catalogue's window is 3W = 30 adaptive cycles, so the profile covers it only while 30 cycles take less than 600 s. Third swaps more than 3W cycles apart but within 600 s (fast cycles) also raise these warnings; they are no CF-02 case and are reported in the separate all-alarms metric, not as detections. Campaigns record cycle durations, so the 600 s and 3W-cycle windows can be compared per case.",
+      "known_misses": [
+        {
+          "variant": "three deployments within 3W adaptive cycles that span more than 600 s (slow cycles)",
+          "cause": "no-property",
+          "note": "The deployments and the adaptive cycles between them are journaled; the profile's stability window is 600 s of journal time, not 3W cycles."
+        },
+        {
+          "variant": "instability that the profile reports only as a warning, where a violation is required",
+          "cause": "no-property",
+          "note": "TW-C03 raises only warnings; the scope counts them as violations (treat_as_violation), but the profile itself states no violation."
+        }
+      ],
+      "review": {
+        "status": "proposed"
+      }
+    }
+  ]
+}

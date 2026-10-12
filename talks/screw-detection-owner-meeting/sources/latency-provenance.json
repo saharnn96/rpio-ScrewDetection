@@ -1,0 +1,49 @@
+{
+  "schema_version": "tc-latency-slide-evidence/1",
+  "source_directory": "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-05/evaluation/experiments/latency/results-20261005",
+  "primary_selection": {
+    "phase": "measurement",
+    "policy": "synchronous"
+  },
+  "source_sha256": {
+    "summary.json": "12dbb8c88141db04ccb5f49a0e5d57c50bf0b541fb2b301b167d7452acb3b982",
+    "samples.csv": "af8cd54d8f428c035ef88b4a68609ea66be89c2bb13eff5f92a8fd2cb36fae1e",
+    "protocol.json": "c56043c47c7ff13126395b889897d10c55c08b354358386b248911a5e464b06d",
+    "schedule.json": "29cf7b33f2b4a6c4f1013d7ee5e16312b913abdfd4393180b1b79c6d187204b9",
+    "trials.jsonl": "d7e7d217e89e36a11aa980c4759e7558fbd55d03576425e77858cf33cd0116b2",
+    "completion.json": "1a4118e5b6c729821b83d82ebb68abf0f4ac2b7da9408d7511833ed83b66df10",
+    "validation.json": "cb3d9033578386173011d691cbf9b6ab4b88dea76b3a20d9ce5192e7ef297ef3",
+    "RESULTS.md": "f168bf3fabec6ce8e82324026b45ea41db4677e8ddb9d2612dd5e6d7b3066c08",
+    "CHECKS.md": "cf375b379b6a63c4cfb5bd34a1fed8d6f51075f82b1e05616538d3f45140edb3",
+    "artifact-manifest.json": "7e255b022015c759334cae8e0ebf7f7d589cb29c914ed7a2b2ea0e63fe46456c"
+  },
+  "checker_revision": "be10568d74b76a6c228ac9aa37452e2468092dda",
+  "case_study_revision": "0c10d85e12a2ec38765e78529c6400dc5c973094",
+  "checker_sha256": "2563f60bdd0d4cc619d413b40c1e2bc4788ddfd49436e6bea078211a26c30f72",
+  "specification_sha256": "4aa70b9f76eaf974e4fe02bf6f103d0b8755ef3e7829c21f26c228cb27811022",
+  "schema_sha256": "49321bbe01c0dea5d11c78aec930578bbf64b59cae60fbf4b5da85208f4ebc6d",
+  "profile": "bench-fast",
+  "features": [
+    "default",
+    "jemalloc"
+  ],
+  "runtime": "dataflow",
+  "semantics": "typed-untimed",
+  "execution_policy": "synchronous",
+  "measurement": "before independent decisive XADD call to first true Redis Pub/Sub finding receipt, monotonic ns",
+  "concurrent_load": "Separate 3,000-case fault campaign running, as explicitly requested",
+  "raw_validation": {
+    "valid": true,
+    "checked_trials": 816,
+    "measured_trials": 720,
+    "quiet_controls": 24,
+    "correctly_attributed_detections": 720,
+    "detections_with_ordinal_offset": 3
+  },
+  "primary_counts": {
+    "detections": 360,
+    "quiet_controls": 12,
+    "excluded_warmups": 36,
+    "ordinal_offsets": 2
+  }
+}

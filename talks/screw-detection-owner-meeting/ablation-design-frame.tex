@@ -1,0 +1,35 @@
+\begin{frame}{Ablation Design: Remove One Journal Capability at a Time}
+\begin{columns}[T]
+\column{.44\textwidth}
+{\normalfont\robosapiensbook\fontsize{9}{11}\selectfont
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+View & Removed from the journal \\
+\midrule
+F & nothing \\
+\texttt{-W} & writers of each version \\
+\texttt{-I} & version identity (key + value digest) \\
+\texttt{-C} & causal links (waker guessed by role) \\
+\texttt{-R} & Read steps \\
+\texttt{-P} & Read and Write steps \\
+\midrule
+\multicolumn{2}{@{}l@{}}{\texttt{-W-P}, \texttt{-W-I-C}, \texttt{-W-I-C-R}, \texttt{-W-I-C-P}} \\
+\bottomrule
+\end{tabularx}}
+\column{.52\textwidth}
+\small
+\textbf{Fault sources written against the properties}
+\begin{itemize}
+\setlength{\itemsep}{0cm}
+\item stale reads, undeclared reads and writes
+\item concurrent updates, read--modify--write races
+\item wrong plan/result association
+\item duplicated, stale or delayed delivery
+\item dropped or rewritten journal records
+\item nested episodes and concurrent loops
+\end{itemize}
+\par\smallskip
+\textbf{\AblationGenerated} mutants; \textbf{\AblationApplied} applied; \textbf{\AblationViolating} violate a property in F.
+\end{columns}
+\evidence{Every verdict is the Trustworthiness Checker's, running \texttt{consistency.dsrv}; its source applies each view. A Python reference agrees on all \AblationAgreePairs\ (mutant, view) pairs.}
+\end{frame}

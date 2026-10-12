@@ -1,0 +1,10 @@
+% Shared font context for chartgen measurement and native PGF inclusion.
+\RequirePackage{fontspec}
+\providecommand{\chartgenfontpath}{include/fonts/}
+\newfontfamily\chartgenfont[
+  Path=\chartgenfontpath,
+  UprightFont=Gotham-Book.ttf,
+  BoldFont=Gotham-Bold.ttf,
+  ItalicFont=Gotham-BookItalic.ttf,
+  BoldItalicFont=Gotham-BoldItalic.ttf
+]{Gotham}

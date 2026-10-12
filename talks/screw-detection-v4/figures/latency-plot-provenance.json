@@ -1,0 +1,44 @@
+{
+  "schema_version": "latency-slide-plots/2",
+  "source_sha256": {
+    "completion-latency-all.json": "3778a49cc6ee7dd68d2e0f8a449018dde1c4414808ee206e6335b9eaa2f03cf4",
+    "completion-latency-saturation.json": "c520c2c9446e864c6d0a28e958e39c01cfa06e9d3d2b8ff64298f5e264976d39",
+    "replay.csv": "22ac6ed6aa54051dcbb95a7d53f5f1bd0d32744e3bcba14f1fc9c9c79c4413d2",
+    "samples.csv": "69c7cdd5f25b655ce8ae3e432f892b0acfe6102028a93ded68d0dd96e4f6f331",
+    "steady.csv": "c0c3aefcc92f6d6afaa0795e3e25c5daaf1bc5e10eaae957448401eaeac7eb42"
+  },
+  "adapter_sha256": "97713727a2209aa2c149d7805c7e24c6ee1631c59504b9acd57da4323429f0b1",
+  "aggregation": "Six equally represented witnesses; 30 trials per witness and input rate",
+  "ecdf": "F_n(x) = count(latency_ms <= x) / n; all 180 samples per curve, ties merged",
+  "chart_rates": [
+    256,
+    1152,
+    1280,
+    1408
+  ],
+  "reference_lines": "Horizontal empirical cumulative shares 0.50 and 0.95",
+  "summary_p95_method": "nearest rank; renderer auxiliary quantile metadata uses linear/type 7",
+  "within_5ms": {
+    "256": {
+      "count": 180,
+      "n": 180
+    },
+    "1152": {
+      "count": 159,
+      "n": 180
+    },
+    "1280": {
+      "count": 144,
+      "n": 180
+    },
+    "1408": {
+      "count": 124,
+      "n": 180
+    }
+  },
+  "charts_sha256": {
+    "latency-ecdf": "8e9e7a3120134fab58b7c2a7274b579a47017239caacc68305c32658f3493653",
+    "latency-witness-median": "fae04ea779a35462e210f58b172692b76f7a1562785c06de393d0118ccb8b7cb",
+    "latency-witness-p95": "cd733cce877de4be36bf2fa3dc7ff27695f78091dcdafcffe160df79aa75a023"
+  }
+}

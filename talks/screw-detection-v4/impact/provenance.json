@@ -1,0 +1,56 @@
+{
+  "schema_version": "impact-slide-sources/1",
+  "source_directory": "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005",
+  "snapshots": {
+    "campaign-report.md": {
+      "source": "campaign-report.md",
+      "source_sha256": "4cfd492390cfd23b3c7bb680a8b9fd56c5db084b58ce5df7ecea2ce138660e68",
+      "snapshot_sha256": "4cfd492390cfd23b3c7bb680a8b9fd56c5db084b58ce5df7ecea2ce138660e68"
+    },
+    "parent-independent-audit.json": {
+      "source": "parent-independent-audit.json",
+      "source_sha256": "10e0b07cd956dbc60ac3888ae2a86af16a346bc4b174609d58d270fb8b94389b",
+      "snapshot_sha256": "10e0b07cd956dbc60ac3888ae2a86af16a346bc4b174609d58d270fb8b94389b"
+    },
+    "preparation-manifest.json": {
+      "source": "preparation-manifest.json",
+      "source_sha256": "bd160f24eef285a624ce3b025482ba6d2c6074d9cc994f6dabbf857c76a87970",
+      "snapshot_sha256": "bd160f24eef285a624ce3b025482ba6d2c6074d9cc994f6dabbf857c76a87970"
+    },
+    "status.json": {
+      "source": "status.json",
+      "source_sha256": "881b9ed4c24cdec8f94a152e4b966b83422ed54055d3f224c2291026cd384869",
+      "snapshot_sha256": "881b9ed4c24cdec8f94a152e4b966b83422ed54055d3f224c2291026cd384869"
+    },
+    "run-manifest.json": {
+      "source": "results/run-manifest.json",
+      "source_sha256": "d6339cf5eb35017c6ee56e8e93c8497cea05a1d7c1d80d04793ad41bb43c9729",
+      "snapshot_sha256": "d6339cf5eb35017c6ee56e8e93c8497cea05a1d7c1d80d04793ad41bb43c9729"
+    },
+    "summaries.json": {
+      "source": "results/summaries.json",
+      "source_sha256": "008eb430d8c9be266e2be8d3e93ce69d68f2aaa5f1728dbf5c32d30ecab44ebb",
+      "snapshot_sha256": "008eb430d8c9be266e2be8d3e93ce69d68f2aaa5f1728dbf5c32d30ecab44ebb"
+    },
+    "cases.jsonl.gz": {
+      "source": "results/cases.jsonl",
+      "source_sha256": "15d1c6d530769486c4fae44a814aebb5ffcd95ce623e9ff88293635d9a351f15",
+      "snapshot_sha256": "90b1601d30cc1bbc74fd5984ebdbb82f1524e2f6cef2d2063473a7fcb166c7fc"
+    },
+    "observed-horizons.json": {
+      "source": "results/observed-horizons.json",
+      "source_sha256": "014d24d405866082f312a1864d49661a7f6a7103b21eed4398b5472cf68977c6",
+      "snapshot_sha256": "014d24d405866082f312a1864d49661a7f6a7103b21eed4398b5472cf68977c6"
+    },
+    "scope.json": {
+      "source": "inputs/inference-provenance-scope.json",
+      "source_sha256": "45726f8f952b208de16048068a196539884df06512bb60b92742d53d112d0148",
+      "snapshot_sha256": "45726f8f952b208de16048068a196539884df06512bb60b92742d53d112d0148"
+    },
+    "predeclared-schedule.json": {
+      "source": "inputs/predeclared-schedule.json",
+      "source_sha256": "dff0ea622043e894ae094a18972481efb418bfe0eefda1781c71ea061eb3cee5",
+      "snapshot_sha256": "dff0ea622043e894ae094a18972481efb418bfe0eefda1781c71ea061eb3cee5"
+    }
+  }
+}

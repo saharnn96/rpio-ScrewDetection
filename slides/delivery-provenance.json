@@ -1,0 +1,133 @@
+{
+  "branch": "seams-2027-twright",
+  "source_revisions": {
+    "trustworthiness_checker_presentation": "aa68e3f3a1a8a8fc424935ae7e75d3559220d830",
+    "archived_latest_implementation": {
+      "tc": "a63564ea2832b3e948cec247d83f08a71265f042",
+      "rpio": "9d01a2e311169f7b1efb1a771371428e4bca2e5e",
+      "screw_detection": "7a2f23d9bea489789b7a0c7810120a588721fcfd"
+    },
+    "measured_v2_candidate": "d99a080020e018c05594fb440a4245c2d2fa22f6"
+  },
+  "presentations": [
+    {
+      "file": "reference.pdf",
+      "title": "ScrewDetection Trustworthiness \u2014 Evaluation, Ablation and TC Extensions",
+      "pages": 59,
+      "sha256": "e2b2a147e270c2dd39a26135b2defe806e883a6597bf3c7b3316229af9606a33",
+      "source": "talks/screw-detection-v4/talk.pdf"
+    },
+    {
+      "file": "owner-review.pdf",
+      "title": "ScrewDetection Trustworthiness \u2014 Scenarios, SHARD and Properties",
+      "pages": 131,
+      "sha256": "c972981bd00beb8731206db2ec6d622fd8c30e961a45f82f1786edf44f9ce042",
+      "source": "talks/screw-detection-owner-review/talk.pdf"
+    },
+    {
+      "file": "owner-meeting.pdf",
+      "title": "ScrewDetection Trustworthiness \u2014 Workflow and Fault Derivation",
+      "pages": 41,
+      "sha256": "c9f696596e3789655fb4e8fdb084b2df41c67c5c1b08019c12b5257b9e6e23c9",
+      "source": "talks/screw-detection-owner-meeting/talk.pdf"
+    }
+  ],
+  "evidence": {
+    "latency": {
+      "measured_detections": 1800,
+      "controls": 60,
+      "excluded_warmups": 60,
+      "provenance_source": "talks/screw-detection-v4/latency/provenance.json",
+      "provenance_sha256": "d60681b48f419c29050d4c959bc09f27e8b6d217f592dc3dc7a12a69de546098"
+    },
+    "ablation": {
+      "cases": 11815,
+      "paired_replays": 104797,
+      "provenance_source": "talks/screw-detection-v4/ablation-v4/provenance.json",
+      "provenance_sha256": "96927eabdfda925a7159ad5b47ffc924ebef6fb14968ce339e6258631712f0d9"
+    },
+    "shard": "Historical campaign results retain their original subject identities. The current overnight pilot is separate; wider catalogue revisions are deferred."
+  },
+  "pending_scenarios": [
+    "SC-04",
+    "SC-05",
+    "SC-06",
+    "SC-09"
+  ],
+  "validation": {
+    "presentations": "All three rebuilt; changed pages visually inspected; no overfull boxes or unresolved references. Eleven language/property excerpts verified against archived source a63564ea.",
+    "archived_latest_implementation": {
+      "tc": "Default and all-feature suites passed; formatting and source excerpt checks passed.",
+      "rpio": "22 tests passed with memory and Redis coverage.",
+      "screw_detection": "297 tests passed against the current checker and observation roots."
+    }
+  },
+  "selected_design": "Two-stream v2 observation journal plus later TC language/runtime, producer and property improvements",
+  "observation_path": "Durable phase/callback/event and Knowledge Redis streams, with exact-version joins. Independent subscription to original application Pub/Sub topics is not asserted.",
+  "technical_wire_example": "Illustrative combined-design excerpts; exact v2 Knowledge ref/value/written_by structure and later named publication evidence.",
+  "experimental_results_status": {
+    "latency_and_memory": "Original numerical results unchanged; rerun pending on selected design.",
+    "ablation": "Original numerical results unchanged; rerun pending on selected design.",
+    "shard": "Historical campaign retains its original provenance; broader catalogue changes deferred."
+  },
+  "previous_shard_trial": {
+    "user_service": "seams-2027-twright-shard-trial.service",
+    "runner": "evaluation/experiments/shard-v4-trial/run_trial.py",
+    "status": "evaluation/_sim_out/shard-paper-20261012/trial-001/status.json",
+    "protocol": "evaluation/_sim_out/shard-paper-20261012/trial-001/protocol.json",
+    "basis": "Archived implementation; not the selected v2-based study reruns."
+  },
+  "reference_evaluation_order": [
+    "RQ1: fault coverage",
+    "RQ2: latency and memory",
+    "RQ3: consistency ablation"
+  ],
+  "property_comparison": {
+    "source_worktree": "/home/twright/Documents/Research/Repositories/robosapiens-trustworthiness-checker2-worktree-2026-10-12-b",
+    "source_head": "c98da6ba538d7f8e0b06e07744df2ee315b2afb0",
+    "source_path": "talks/screw-detection-v4/property-correspondence-frames.tex",
+    "source_status": "untracked, uncommitted authored property table",
+    "sha256": "8c5415d47051d021a8b6d1dbfef4ecb425e1fe67f91bf02e9b2d16d429066d7c",
+    "import": "Authored table imported; repositioned after the scenario catalogue with matching scenario identifiers and colour highlights.",
+    "presentation_pages": [
+      14,
+      15,
+      16,
+      17
+    ],
+    "finding_outputs": 24,
+    "original_property_ids": "Sahar P1-P15",
+    "imported_source_sha256": "c8a96f5a2a040611929c3896925a1adf995273ec4e04348be0d44a96de727486",
+    "provisional_scenario_links": [
+      "SC-04",
+      "SC-05",
+      "SC-06",
+      "SC-09"
+    ],
+    "build": {
+      "machine": "d59500",
+      "engine": "LuaLaTeX TeX Live 2025",
+      "renderer_sha256": "8d84aca4a88b599353edbc0736c9caab67df37b5e23df8d63d4212f5af4dd4dd",
+      "reason": "Keep benchmark host quiet during real paper reruns."
+    },
+    "catalogue_scope": "SC-01 through SC-09; SC-10 conformance-only scenario omitted from the SHARD presentation catalogue.",
+    "unhighlighted_scenario_links": [
+      "SC-07",
+      "SC-08"
+    ]
+  },
+  "pending_managed_conditions": [
+    "MC-01-STARVE",
+    "MC-02-DOMAIN"
+  ],
+  "ablation_display_labels": "S denotes actual Read and commit steps; -S and combined S labels used consistently.",
+  "editable_sources": {
+    "repository": "rpio-ScrewDetection",
+    "path": "talks/",
+    "imported_from": {
+      "repository": "robosapiens-trustworthiness-checker2",
+      "commit": "e4c2902d4cc6e58afcd99be352f8d8665dfe891e"
+    },
+    "relocation": "Editable sources, shared assets, scripts and retained evidence moved together; delivered PDF bytes and historical measurement identities are preserved."
+  }
+}

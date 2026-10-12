@@ -1,0 +1,167 @@
+{
+  "schema_version": "two-part-restoration/1",
+  "source_worktree": "/home/twright/Documents/Research/Repositories/robosapiens-trustworthiness-checker2-worktree-2026-10-05",
+  "source_deck_sha256": "78d87b34ae2784e51d313f98bd5dd7a662833ce09995e6db6ff3c9c303410630",
+  "campaign": "campaign/provenance.json",
+  "latency": "latency/provenance.json",
+  "preserved_review_decisions": [
+    "No campaign-design frame",
+    "No expanded campaign/discussion ending",
+    "SHARD example footer shortened",
+    "Category chart footer removed",
+    "Overview identifies measured detections during journal replay",
+    "Knowledge-obligations table has no explanatory footer",
+    "RQ2 asks how quickly TC detects property violations after faults occur",
+    "Managed-condition slide retains table with no generation footnotes",
+    "Live-pipeline exclusion retained in speaker notes and documentation",
+    "Ablation table closes Part I, before the TC section",
+    "Recovery footer removed",
+    "Reference Points slide removed",
+    "Validity and Supported Conclusions slide removed; qualifications retained in speaker notes and documentation",
+    "Ablation footer retained only in speaker notes",
+    "Concurrent-load paragraph retained only in speaker notes and documentation",
+    "Current reconciled campaign outcomes are the main results; no campaign-history comparison rows. Evidence basis: 653 replayed and 2,347 retained case results.",
+    "Label campaign outcomes Results and omit campaign-stage distinctions from slides and speaker notes; evidence construction remains in repository documentation and figure provenance.",
+    "Centre the shared ablation table vertically and horizontally in both decks.",
+    "Use the supplied chartgen statistical-chart patch for every native plot.",
+    "Add a raw-sample latency ECDF after the RQ2 results table; derive all plots and captions from retained evaluation data."
+  ],
+  "library_listing_root": "/home/twright/Documents/Research/Repositories/robosapiens-trustworthiness-checker2-worktree-2026-10-05",
+  "case_study_listing_root": "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-05",
+  "inference_provenance_impact": "impact/provenance.json",
+  "execution_boundary_diagram": {
+    "source_frame": "execution-boundary-frames.tex",
+    "selected_execution_numbers": [
+      9,
+      10,
+      12
+    ],
+    "activation_start_indices": {
+      "m0": 205,
+      "a0": 212,
+      "m1": 230,
+      "a1": 237,
+      "p1": 262,
+      "l1": 272,
+      "p2": 287,
+      "l2": 297,
+      "e1": 312,
+      "m2": 353,
+      "a2": 360
+    },
+    "read_indices": [
+      247,
+      298,
+      364,
+      370
+    ],
+    "version_refs": [
+      {
+        "global_write_sequence": 40,
+        "key": "EntropyHistory",
+        "store_epoch": "E3"
+      },
+      {
+        "global_write_sequence": 44,
+        "key": "EntropyHistory",
+        "store_epoch": "E3"
+      },
+      {
+        "global_write_sequence": 51,
+        "key": "CandidateModel",
+        "store_epoch": "E3"
+      },
+      {
+        "global_write_sequence": 54,
+        "key": "ActiveModel",
+        "store_epoch": "E3"
+      },
+      {
+        "global_write_sequence": 56,
+        "key": "EntropyHistory",
+        "store_epoch": "E3"
+      }
+    ],
+    "sources": [
+      {
+        "path": "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-05-b/docs/figures/execution-boundary-exact-versions.svg",
+        "sha256": "089ed9d4a8b61cee32da1dab398ebcada7920b52b79483e0ecf9761d803d66bc"
+      },
+      {
+        "path": "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-05-b/docs/ablation-evaluation-design.md",
+        "sha256": "f9fa9dfa6d92861a769d6db26c95af90f3642a479c3c687704e3c4b0ccb4cc9b"
+      },
+      {
+        "path": "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-05-b/managing_system/nodes.py",
+        "sha256": "c8027d48f84daa91e49787d6ed40ba84bb1c3636f21dba87848f1194988e3e79"
+      },
+      {
+        "path": "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-05-b/tests/fixtures/maple_observation/scheduled_producer_trace.jsonl",
+        "sha256": "daf21702c79d5727b476c5b9f8998edb5ee73b3fa48ca65fca28a41ceeb35167"
+      }
+    ],
+    "omissions": "Other accesses and initialization are omitted. Request 11 has no qualifying entropy sample. Layout has no clock scale.",
+    "deployment_reset": "Execute writes EntropyHistory E3/56; the later Analysis reads that reset, not E3/44."
+  },
+  "campaign_result_projection": "figures/campaign-provenance.json",
+  "latency_plot_projection": "figures/latency-plot-provenance.json",
+  "workflow_sequence": {
+    "source": "/home/twright/Documents/Research/Repositories/robosapiens-trustworthiness-checker2-worktree-2026-10-12/talks/screw-detection-owner-meeting/workflow-sequence-frames.tex",
+    "placement": "Before service-obligation tables",
+    "figures_sha256": {
+      "workflow-sensing.pdf": "ffe6773e87170d03fde9e84672947e3571cfc509eabdfeccd474c1d789dca757",
+      "workflow-decision.pdf": "526a58718d7411eede707cb942ff2577b577897692693ccb6a88bc4ef505cae1"
+    }
+  },
+  "historical_listing_sources": [
+    {
+      "path": "../robosapiens-trustworthiness-checker2-worktree-2026-10-05/src/lang/dsrv/std/stream.dsrv",
+      "sha256": "db27b7fef341c31133c84c0faf145a759d06bc31ea16ff96623ac7683907d127"
+    },
+    {
+      "path": "../rpio-ScrewDetection-worktree-2026-10-05/trustworthiness_specs/detection.dsrv",
+      "sha256": "49321bbe01c0dea5d11c78aec930578bbf64b59cae60fbf4b5da85208f4ebc6d"
+    },
+    {
+      "path": "../rpio-ScrewDetection-worktree-2026-10-05/trustworthiness_specs/screw_detection.dsrv",
+      "sha256": "4aa70b9f76eaf974e4fe02bf6f103d0b8755ef3e7829c21f26c228cb27811022"
+    }
+  ],
+  "listing_sources": [
+    {
+      "path": "examples/screw-detection/strengthened.dsrv",
+      "sha256": "3351ff7b98c5096d48e1ad6ee49189fbc7fc3a1dea62feed50329f7bfd3a4f7e"
+    },
+    {
+      "path": "examples/screw-detection/evidence.dsrv",
+      "sha256": "df51399100b7eb9f9c460b9fb22bbb93976b6063f797be23a9d5ab736a335d49"
+    },
+    {
+      "path": "evaluation/ablation-v4/consistency.dsrv",
+      "sha256": "11342eae3344d0f734acf2084c144bc98939964682699b98a8854a75c41e0599"
+    },
+    {
+      "path": "src/lang/dsrv/std/rpio/journal.dsrv",
+      "sha256": "e7804033199ec52669a73aa6bbb2c256161e23754e6ced76d956b5bd5ded8e62"
+    }
+  ],
+  "current_ablation": "ablation-v4/provenance.json",
+  "current_structure": "latency and memory; ablation; provisional scenarios, hazard analysis and SHARD; TC extensions",
+  "revision_pending": [
+    "SC-04",
+    "SC-05",
+    "SC-06",
+    "SC-09"
+  ],
+  "historical_source": "Earlier diagrams and results retain their original identities; archived a63564ea excerpts are checked against the bundled SHA-pinned sources/listing-snapshot by talks/tools/check_listings.py.",
+  "owner_intro_figures": {
+    "paper-fig1.pdf": {
+      "source": "talks/screw-detection-owner-meeting/figures/paper-fig1.pdf",
+      "sha256": "f2ef0fd7169f5d121d33cf341d3bcaed5d424a379562e4043d45dc5e54b93709"
+    },
+    "paper-fig4.pdf": {
+      "source": "talks/screw-detection-owner-meeting/figures/paper-fig4.pdf",
+      "sha256": "cb871ea7f265b97093df892e0e71d9501f186abaad1dd27b3665afdc34d65512"
+    }
+  }
+}

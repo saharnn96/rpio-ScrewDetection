@@ -1,0 +1,60 @@
+{
+  "utc": "2026-10-10T22:17:00Z",
+  "requirements": {
+    "fresh_current_schema4_sources_and_frozen_provenance": "Verified by manifest, source checks and copied executable hash",
+    "eight_workloads_three_transports_and_three_origins": "24 fresh nominals; application and capture matrix checked; intact API origin retained separately",
+    "p1_p10_and_same_corpus_p1_p9": "Both analyses present in audited results and PDF",
+    "independent_diagnosability_and_full_alarm_survival": "Fixed raw-certificate labels and separate denominators; coincidence for P1-P10 explained",
+    "eleven_views_and_both_p7_obligations": "104797 completed paired replays; both raw obligation targets verified",
+    "natural_frequency_values_and_retained_attempts": "Frozen repeated-version pool and generation ledger;743 unchanged attempts retained; original001 failure and versioned repair preserved",
+    "counts_property_origin_strata_and_cluster_intervals": "Numerators/denominators, paired losses/gains, property/origin/value tables,2000 seeded scenario resamples, detailed family/scenario/transport data",
+    "separate_native_rejection_and_secondary_effects": "2288 native rejections outside projected denominators; effects only for application execution with nested-schedule limits",
+    "exploratory_performance": "440 replay measurements and30 matched producer pairs audited; scripted-input scope explained",
+    "complete_artifact_audit": "All11815 original journals and349836 compressed/uncompressed archives checked",
+    "final_typst_pdf_and_visible_delivery": "All10 final pages inspected through Marginalium renders; mainresults visible on physical/printed page4",
+    "repository_checks": "cargo fmt and both diff checks passed; frozen heads and package list reverified at delivery"
+  },
+  "all_required_work_complete": true,
+  "pdf_pages_reviewed": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "reader_view": {
+    "page": 3,
+    "visible": [
+      2,
+      3
+    ],
+    "zoom": 1.7246914,
+    "selection": null,
+    "windowed": true
+  },
+  "evidence_sha256": {
+    "manifest.json": "1aaa302773e2132380340e161ab547b883ee7a02b40ea0e8e0eed6ca9c4a124b",
+    "manifest-hash.json": "24cd146700e626f422aefe1b76d2f5bb4c129eb68c65a0f8308b5d312655360d",
+    "frozen-population-audit.json": "40295f5eb90dab4b06c43688c9c6a3e05d5238d697dc959ccfcdcbb5b37146e2",
+    "origin-obligation-coverage.json": "248d3079a0f98b726d21f027fd7ed245496baa8731df388f0a1075f3c8f47366",
+    "scoring-complete.json": "490b6ed6b171b3d9b8934e3f14c30e1dfbe33a9c8755c214002d1ae531eaad90",
+    "performance/complete.json": "8e1f7d766c5cdc30efcd5faf56b7c8caa1c03abe90162daff5ca9127473c5cbb",
+    "performance/measurements.json": "0f5e1d1b06d73d28cb5e34742c087a7c92d290774f4d87134f39dbb16d40bcc9",
+    "performance/environment.json": "76653e4dbb4c2cb26cb260d54a7260846e5d78f8f2fd064f0c3febb8d10a67c5",
+    "final-repository-checks.json": "71de6c465ae8d81b5b3a023bcea77d8ba513618c61775f7ffb728ecee85806d0",
+    "report/completion-audit.json": "1c2d0e4922421ebc45d8b49b0811a5081163421ec3fc8a5cf30c253b500b0810",
+    "report/delivery-data-audit.json": "8db3444c9b1b26a6770e8b2c79ae1df89de363d08088016dd27da710be8136c7",
+    "report/results.json": "1db360755ffd54fc34c817f39b786ed5bb5c2b0d6723514561f8ba0eeddf7cce",
+    "report/readability-provenance.json": "0202c0401256ef72c7044f667817e965796abf237ed236341432dc37a1007f01",
+    "report/full-trial-results.typ": "ead2d299dc319eed3ea67bed81ba291318e8e8c29af7b707182e7b342a4e1531",
+    "report/full-trial-results.pdf": "c614bd5b1ec9df6fffb73acf5f8d92800a9c8d250bd35f104920310c7ec551d1",
+    "report/rendered/source.json": "8cfe60fac1fe1d5d942ba120b07e4dcf88a64fdde75c607fb82a241eff439a8c",
+    "pilot/repaired-schedule-full-campaign-check.json": "0aef0a125ae9d19e0b23b69931a0f4a87205788366f343d7a01d0e4f0bfdb7ba",
+    "pilot/repaired-schedule-full-campaign-redis-store-check.json": "168597ea4161be1cc08b514e683e9301223b2f80a7cb4ba7b797d968c1743bf1"
+  }
+}

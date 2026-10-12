@@ -1,0 +1,41 @@
+\begin{frame}[fragile,t]{Event Messages and Knowledge History}
+\small
+Monitor's \texttt{observation\_recorded} message wakes Analysis to read \texttt{FrameRef}.
+\par\medskip
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.45\textwidth}
+\textbf{Message delivered to Analysis}
+\begin{lstlisting}[basicstyle=\ttfamily\fontsize{8}{9.5}\selectfont,breaklines=true]
+{cycle_id: "c1", ...,
+ publisher: "m1", emission: 1}
+\end{lstlisting}
+\par\smallskip
+\textbf{Callback/event journal}
+\begin{lstlisting}[basicstyle=\ttfamily\fontsize{8}{9.5}\selectfont,breaklines=true]
+Event: observation_recorded
+  publisher: m1, emission: 1
+  evidence.frame: F8
+Start: a1, cause: m1/1
+Read: a1, FrameRef, version: F8
+\end{lstlisting}
+\end{column}
+\begin{column}{.51\textwidth}
+\textbf{Separate Knowledge history}
+\begin{lstlisting}[basicstyle=\ttfamily\fontsize{8}{9.5}\selectfont,breaklines=true]
+Knowledge:
+  ref: F8 = {store_epoch: "E",
+             global_write_sequence: 8,
+             key: "FrameRef"}
+  value: {frame_path: "frame-0001.jpg",
+          ...}
+  written_by: Activation m1
+\end{lstlisting}
+\par\smallskip
+TC resolves \texttt{F8} to this committed value and writer, then compares the cited evidence with Analysis's actual Read.
+\end{column}
+\end{columns}
+\par\medskip
+\textbf{Message:} business payload and cause.\quad
+\textbf{Journal:} execution facts and exact Knowledge references.
+\note{Illustrative excerpts of the selected combined design, rather than an exact serialized capture. The v2 Knowledge record's ref/value/written_by structure is verified against d99a0800:fixtures/rpio/nominal.jsonl and src/io/rpio/wire.rs; the later producer's named publication evidence and exact acquisition contracts are improvements to retain. F8 is shorthand for one committed version. The full phase/union wrappers, run identity and clocks are omitted; concrete generic envelope fields will follow the combined implementation. The wire payload does not carry all the Knowledge history. TC's resolver joins the references to committed values before the property libraries see typed observations.}
+\end{frame}

@@ -1,0 +1,240 @@
+{
+  "chartspec": 1,
+  "id": "ablation-capability",
+  "purpose": "analysis",
+  "data": {
+    "x": {
+      "kind": "nominal",
+      "values": [
+        "-W",
+        "-C",
+        "-I",
+        "-W-I-C",
+        "-R",
+        "-P",
+        "-W-I-C-R",
+        "-W-P",
+        "-W-I-C-P"
+      ],
+      "names": {
+        "-W": {
+          "latex": "\\texttt{-W}",
+          "alternative": "-W"
+        },
+        "-C": {
+          "latex": "\\texttt{-C}",
+          "alternative": "-C"
+        },
+        "-I": {
+          "latex": "\\texttt{-I}",
+          "alternative": "-I"
+        },
+        "-W-I-C": {
+          "latex": "\\texttt{-W-I-C}",
+          "alternative": "-W-I-C"
+        },
+        "-R": {
+          "latex": "\\texttt{-R}",
+          "alternative": "-R"
+        },
+        "-P": {
+          "latex": "\\texttt{-P}",
+          "alternative": "-P"
+        },
+        "-W-I-C-R": {
+          "latex": "\\texttt{-W-I-C-R}",
+          "alternative": "-W-I-C-R"
+        },
+        "-W-P": {
+          "latex": "\\texttt{-W-P}",
+          "alternative": "-W-P"
+        },
+        "-W-I-C-P": {
+          "latex": "\\texttt{-W-I-C-P}",
+          "alternative": "-W-I-C-P"
+        }
+      }
+    },
+    "measure": {
+      "name": "share still flagged",
+      "kind": "percent",
+      "zero": "meaningful",
+      "min": 0,
+      "max": 100,
+      "unit": {
+        "suffix": "%",
+        "noun": "of the property's violations still flagged"
+      }
+    },
+    "series": [
+      {
+        "id": "p1",
+        "name": {
+          "latex": "\\prop{P1} Freshness (3,170)",
+          "alternative": "P1 Freshness (3,170)"
+        },
+        "values": [
+          100,
+          100,
+          75,
+          75,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "p2",
+        "name": {
+          "latex": "\\prop{P2} Snapshot (2,665)",
+          "alternative": "P2 Snapshot (2,665)"
+        },
+        "values": [
+          100,
+          100,
+          64,
+          64,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "p3",
+        "name": {
+          "latex": "\\prop{P3} Monotonic reads (1,169)",
+          "alternative": "P3 Monotonic reads (1,169)"
+        },
+        "values": [
+          100,
+          100,
+          43,
+          43,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "p4",
+        "name": {
+          "latex": "\\prop{P4} Authorization (677)",
+          "alternative": "P4 Authorization (677)"
+        },
+        "values": [
+          100,
+          86,
+          74,
+          61,
+          71,
+          71,
+          43,
+          71,
+          43
+        ]
+      },
+      {
+        "id": "p5",
+        "name": {
+          "latex": "\\prop{P5} Write ownership (1,126)",
+          "alternative": "P5 Write ownership (1,126)"
+        },
+        "values": [
+          80,
+          100,
+          100,
+          80,
+          100,
+          100,
+          80,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "p6",
+        "name": {
+          "latex": "\\prop{P6} Declared reads (1,750)",
+          "alternative": "P6 Declared reads (1,750)"
+        },
+        "values": [
+          100,
+          100,
+          100,
+          100,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "p7",
+        "name": {
+          "latex": "\\prop{P7} No lost update (810)",
+          "alternative": "P7 No lost update (810)"
+        },
+        "values": [
+          100,
+          100,
+          64,
+          64,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "p8",
+        "name": {
+          "latex": "\\prop{P8} Exactly-once wake (586)",
+          "alternative": "P8 Exactly-once wake (586)"
+        },
+        "values": [
+          100,
+          0,
+          100,
+          0,
+          100,
+          100,
+          0,
+          100,
+          0
+        ]
+      },
+      {
+        "id": "p9",
+        "name": {
+          "latex": "\\prop{P9} Observation integrity (518)",
+          "alternative": "P9 Observation integrity (518)"
+        },
+        "values": [
+          46,
+          100,
+          100,
+          46,
+          100,
+          45,
+          45,
+          45,
+          24
+        ]
+      }
+    ]
+  },
+  "chart": {
+    "type": "heatmap",
+    "classing": "linear",
+    "sort": "given",
+    "value_labels": "on"
+  }
+}

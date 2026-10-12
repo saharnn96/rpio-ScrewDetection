@@ -1,0 +1,28 @@
+{
+  "schema_version": "consistency-ablation-deck-inputs/2",
+  "repository": "rpio-ScrewDetection",
+  "worktree": "rpio-ScrewDetection-worktree-2026-10-05-b (uncommitted changes on ablation-simplified)",
+  "study_directory": "evaluation/experiments/maplek/ablation-consistency-20261006",
+  "produced_by": "report_dsrv.py RUN_DIR REAL_JSONL --json results/dsrv-summary.json > results/dsrv-run.txt",
+  "report_sha256": "5a0967aade779165011d50a023ed3055228807886e3f8976307871c72c25f2dd",
+  "spec_sha256": "f9934417ded7f51950e3f65c06259f4a44aa68cd09c9c33e7eef724fd26305a2",
+  "checker": {
+    "worktree": "robosapiens-trustworthiness-checker2-consistency-dsrv (branch consistency/dsrv-evaluation, uncommitted)",
+    "sha256": "ef54732a81c64e463946b35d50544b3c7d742af3f6002d4f035df1b3885b8272"
+  },
+  "freeze_sha256": "9ecfdde22eedb4d868457d524c7468863266d3ccb0b1b68fa880113185b3dbf8",
+  "raw_runs": {
+    "directory": "/home/twright/Documents/Research/Backups/consistency-ablation-v2-runs",
+    "results_sha256": "b2e1785c5c0e4353ef3ea18df79c9f59ef04201b37dee37cdef64a528a591cb3",
+    "real_sha256": "c59c79a6e746dbf1542570247f4863f1354339d84d0d7b538691342ab4677eed"
+  },
+  "run_table": {
+    "file": "dsrv-run.txt",
+    "sha256": "c29f6316dbbf30d3a6380ad9946131708dcdea7a89275bda3a80330b4424896d"
+  },
+  "summary": {
+    "file": "summary.json",
+    "sha256": "11ab2b34618ee43001ad44833b762d0291e765bf8aab940010f33ccc846f6fbc"
+  },
+  "nominal": "nominal_dsrv.py: all nine properties silent on the 8 nominal journals in all 11 views"
+}

@@ -1,0 +1,88 @@
+% Requirement names and outputs from examples/screw-detection/strengthened.dsrv.
+% Counterparts refer to the current simplified sahar.dsrv, P1--P15.
+% Stars mark stricter checks or evidence conditions, not alarm-set containment.
+% Orange rows follow provisional SC-04/05/06/09.
+\newcommand{\propertytablelegend}{%
+  \par\medskip\small
+  $*$ Strengthened counterpart. \textbf{New}: no direct Sahar check.%
+}
+\newenvironment{propertytable}{%
+  \par\medskip\begingroup
+  \normalfont\robosapiensbook\fontsize{10}{12.5}\selectfont
+  \setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.23}%
+  \tabularx{\textwidth}{@{}>{\raggedright\arraybackslash}p{.12\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{.34\textwidth}>{\raggedright\arraybackslash}p{.13\textwidth}@{}}%
+  \toprule
+  ID & Property name & Simplified output & Sahar \\
+  \midrule
+}{%
+  \bottomrule\endtabularx\par\endgroup
+}
+
+\begin{frame}[t,label=property-correspondence]{Proposed Extended Properties (1/4)}
+\small
+Use the requested evidence, active model and usable uncertainty.
+\begin{propertytable}
+TW-I01 & Requested observation & \texttt{fabricated\_\allowbreak observation} & New \\
+TW-M01 & Frame and task association & \texttt{bad\_\allowbreak association} & New \\
+TW-M03 & Approved active model used & \texttt{wrong\_\allowbreak model} & New \\
+\rowcolor{orange!12}
+TW-M02\newline{\footnotesize\textbf{SC-06}} & Valid uncertainty & \texttt{bad\_\allowbreak uncertainty} & \prop{P2}$^*$ \\
+\rowcolor{orange!12}
+TW-M02\newline{\footnotesize\textbf{SC-05}} & Missing uncertainty evidence & \texttt{missing\_\allowbreak entropy} & New \\
+\rowcolor{orange!12}
+TW-M02\newline{\footnotesize\textbf{SC-05}} & Evidence starvation & \texttt{evidence\_\allowbreak starvation} & New \\
+\end{propertytable}
+\propertytablelegend
+\note{The table maps the current simplified strengthened and Sahar roots. TW IDs name requirement families; several outputs can share an ID. Requested observation means association with a recorded external Monitor request, not independent image authenticity. Valid uncertainty extends P2 to all relevant Knowledge Writes. Missing entropy warns; ten consecutive missing adaptive samples raise evidence starvation.}
+\end{frame}
+
+\begin{frame}[t]{Proposed Extended Properties (2/4)}
+\small
+Anomalies and acceptance must be supported by coherent, relevant evidence.
+\begin{propertytable}
+TW-I02 & Window consistency & \texttt{bad\_\allowbreak window} & \prop{P2}$^*$ \\
+TW-I02 & Anomaly soundness\newline and timeliness & \texttt{bad\_\allowbreak anomaly} & \prop{P4, P5} \\
+TW-K02 / K04 & Observation coherence and clock & \texttt{observation\_\allowbreak warning} & New \\
+TW-M05\newline{\footnotesize\textbf{SC-07}} & Lighting & \texttt{lighting\_\allowbreak warning} & \prop{P3} \\
+TW-I04 & Sufficient matching validation evidence & \texttt{bad\_\allowbreak validation\_\allowbreak evidence} & New \\
+TW-I04 & Candidate strictly improves & \texttt{not\_\allowbreak better} & \prop{P10}$^*$ \\
+\end{propertytable}
+\propertytablelegend
+\note{Window consistency requires a same-cycle pair and flags an absent average for nonempty history; a mismatched cycle pair instead produces an observation warning. That warning also covers incomplete startup and a backwards clock. Validation evidence adds candidate and exact proposal identity plus sufficient, complete, matching, unique evidence on acceptance. This is a new check related to P10. Strict improvement strengthens P10's relaxed acceptance condition.}
+\end{frame}
+
+\begin{frame}[t]{Proposed Extended Properties (3/4)}
+\small
+The proposed alternative, decision and acknowledged deployment must agree.
+\begin{propertytable}
+TW-I03 & Approved distinct proposal & \texttt{bad\_\allowbreak proposal} & \prop{P9}$^*$ \\
+\rowcolor{orange!12}
+TW-I03\newline{\footnotesize\textbf{SC-04}} & No unchanged rejected proposal & \texttt{repeated\_\allowbreak proposal} & New \\
+\rowcolor{orange!12}
+TW-I05\newline{\footnotesize\textbf{SC-04}} & Gate and verdict consistency & \texttt{bad\_\allowbreak gate} & \prop{P10} \\
+\rowcolor{orange!12}
+TW-I05\newline{\footnotesize\textbf{SC-04/09}} & Retry budget and accounting & \texttt{retry\_\allowbreak budget} & \prop{P11}$^*$ \\
+TW-I06 & Authorised acknowledged effect & \texttt{bad\_\allowbreak effect} & \prop{P12}$^*$ \\
+TW-I07 & Post-execution reset & \texttt{bad\_\allowbreak reset} & \prop{P13}$^*$ \\
+\end{propertytable}
+\propertytablelegend
+\note{P9 restricts candidates to approved models 1 and 2, rather than 1 through 4. Reproposal checks the last rejected model in the same episode against the same history version. P10 retains the relaxed gate, while the separate not_better output requires strict improvement. P11 adds exact observed counter agreement and budget-abort accounting. P12 adds exact plan version, swap_model command, effect-model agreement and acknowledgement, and catches NotApplied. P13 additionally requires the running average to be absent.}
+\end{frame}
+
+\begin{frame}[t]{Proposed Extended Properties (4/4)}
+\small
+The loop must progress, terminate explicitly and recover on fresh evidence.
+\begin{propertytable}
+TW-C01 & Response deadlines & \texttt{response\_\allowbreak late} & \prop{P1, P7, P8} \\
+MF-03 & Responsibility budgets & \texttt{responsibility\_\allowbreak late} & New \\
+\rowcolor{orange!12}
+TW-C01\newline{\footnotesize\textbf{SC-09}} & Protocol and abort policy & \texttt{protocol\_\allowbreak bad} & \prop{P6}$^*$ \\
+\rowcolor{orange!12}
+TW-C02\newline{\footnotesize\textbf{SC-09}} & Bounded unsuccessful termination & \texttt{bounded\_\allowbreak abort} & New \\
+TW-C02\newline{\footnotesize\textbf{SC-08}} & Recovery on fresh deployed-model evidence & \texttt{unresolved\_\allowbreak degradation} & \prop{P14}$^*$ \\
+TW-C03\newline{\footnotesize\textbf{SC-08}} & Adaptation stability & \texttt{stability\_\allowbreak warning} & \prop{P15}$^\dagger$ \\
+\end{propertytable}
+\par\smallskip\small
+$\dagger$ Same rapid-swap condition; changed from violation to warning.
+\note{Six overall deadlines retain Sahar's bounds. MF-03 adds ten responsibility budgets. Protocol adds sensing order, required publications and explicit abort policy. A bounded abort passes the protocol, retry and gate checks but still leaves adaptation unmet. Recovery requires ten fresh valid samples from the deployed model and a coherent full post-swap window; this can postpone a verdict relative to Sahar's first subsequent full window. A second execution replaces the pending assessment. Across these four tables: 24 finding outputs, 14 with Sahar counterparts (9 starred, 4 retaining the core rule, 1 changed severity), and 10 new. Status and aggregate outputs are excluded. Source: examples/screw-detection/sahar.dsrv, strengthened.dsrv and evidence.dsrv.}
+\end{frame}

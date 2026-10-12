@@ -1,0 +1,21 @@
+\RequirePackage{fix-cm}
+\documentclass{include/robosapienspresentation}
+\input{preamble.tex}
+\pdfstringdefDisableCommands{\def\translate#1{#1}}
+\title[ScrewDetection Owner Meeting]{ScrewDetection Trustworthiness\\Workflow and Fault Derivation}
+\author{Thomas Wright}
+\institute{Aarhus University}
+\date{Case-study owner discussion}
+\begin{document}
+\input{introduction.tex}
+\section{Evaluation}
+\input{../shared/owner-evaluation-summary-frames.tex}
+\section{Fault Coverage and Scaling Evaluation}
+\input{scenarios-frames.tex}
+\input{workflow-sequence-frames.tex}
+\input{derivation-frames.tex}
+\input{properties-frames.tex}
+\input{consistency-frames.tex}
+\input{results-frames.tex}
+\thanksslide
+\end{document}

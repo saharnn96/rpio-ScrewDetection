@@ -1,0 +1,244 @@
+{
+  "chartspec": 1,
+  "id": "ablation-v4-capability",
+  "purpose": "analysis",
+  "data": {
+    "x": {
+      "kind": "nominal",
+      "values": [
+        "-W",
+        "-C",
+        "-I",
+        "-W-I-C",
+        "-R",
+        "-steps",
+        "-W-I-C-R",
+        "-W-steps",
+        "-W-I-C-steps",
+        "-W-I"
+      ],
+      "names": {
+        "-W": "-W",
+        "-C": "-C",
+        "-I": "-I",
+        "-W-I-C": "-WIC",
+        "-R": "-R",
+        "-steps": "-S",
+        "-W-I-C-R": "-WICR",
+        "-W-steps": "-WS",
+        "-W-I-C-steps": "-WICS",
+        "-W-I": "-WI"
+      }
+    },
+    "measure": {
+      "name": "Witnessed property faults detected",
+      "kind": "percent",
+      "precision": 1,
+      "zero": "meaningful",
+      "min": 0,
+      "max": 100,
+      "unit": {
+        "suffix": "%",
+        "noun": "of independently witnessed property faults"
+      }
+    },
+    "series": [
+      {
+        "id": "p1",
+        "name": {
+          "latex": "\\prop{C1} Read freshness (3,822)",
+          "alternative": "C1 Read freshness (3,822)"
+        },
+        "values": [
+          100.0,
+          100.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "p2",
+        "name": {
+          "latex": "\\prop{C2} Consistent read selection (1,602)",
+          "alternative": "C2 Consistent read selection (1,602)"
+        },
+        "values": [
+          100.0,
+          100.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "p3",
+        "name": {
+          "latex": "\\prop{C3} Monotonic reads (1,195)",
+          "alternative": "C3 Monotonic reads (1,195)"
+        },
+        "values": [
+          100.0,
+          100.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "p4",
+        "name": {
+          "latex": "\\prop{C4} Causal evidence continuity (1,477)",
+          "alternative": "C4 Causal evidence continuity (1,477)"
+        },
+        "values": [
+          100.0,
+          0.0,
+          0.0,
+          0.0,
+          33.51387948544347,
+          33.51387948544347,
+          0.0,
+          33.51387948544347,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "p5",
+        "name": {
+          "latex": "\\prop{C5} Write ownership (825)",
+          "alternative": "C5 Write ownership (825)"
+        },
+        "values": [
+          100.0,
+          100.0,
+          100.0,
+          100.0,
+          100.0,
+          0.0,
+          100.0,
+          0.0,
+          0.0,
+          100.0
+        ]
+      },
+      {
+        "id": "p6",
+        "name": {
+          "latex": "\\prop{C6} Declared reads (808)",
+          "alternative": "C6 Declared reads (808)"
+        },
+        "values": [
+          100.0,
+          100.0,
+          100.0,
+          100.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          100.0
+        ]
+      },
+      {
+        "id": "p7",
+        "name": {
+          "latex": "\\prop{C7} Unrefreshed update base (556)",
+          "alternative": "C7 Unrefreshed update base (556)"
+        },
+        "values": [
+          100.0,
+          100.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "p8",
+        "name": {
+          "latex": "\\prop{C8} At-most-once consumption (15)",
+          "alternative": "C8 At-most-once consumption (15)"
+        },
+        "values": [
+          100.0,
+          0.0,
+          100.0,
+          0.0,
+          100.0,
+          100.0,
+          0.0,
+          100.0,
+          0.0,
+          100.0
+        ]
+      },
+      {
+        "id": "p9",
+        "name": {
+          "latex": "\\prop{C9} Observation integrity (1,115)",
+          "alternative": "C9 Observation integrity (1,115)"
+        },
+        "values": [
+          100.0,
+          71.39013452914799,
+          28.609865470852018,
+          0.0,
+          28.609865470852018,
+          28.609865470852018,
+          0.0,
+          28.609865470852018,
+          0.0,
+          28.609865470852018
+        ]
+      },
+      {
+        "id": "p10",
+        "name": {
+          "latex": "\\prop{C10} Committed-version provenance (4,004)",
+          "alternative": "C10 Committed-version provenance (4,004)"
+        },
+        "values": [
+          70.3046953046953,
+          100.0,
+          0.0,
+          0.0,
+          46.15384615384615,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    ]
+  },
+  "chart": {
+    "type": "heatmap",
+    "classing": "linear",
+    "sort": "given",
+    "value_labels": "on"
+  }
+}

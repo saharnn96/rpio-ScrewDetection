@@ -1,0 +1,650 @@
+[
+  {
+    "specification": "screw_detection",
+    "source_stratum": "managed-condition",
+    "fault_class": "MC-02-DOMAIN",
+    "population": "well-typed-adversarial",
+    "applicable_traces": 1,
+    "total_traces": 1,
+    "planned_cases": 496,
+    "attempted_cases": 496,
+    "valid_activated_completed_cases": 496,
+    "detected_cases": 496,
+    "excluded_cases": 0,
+    "attributions": {
+      "detected": 496,
+      "tolerated": 0,
+      "tolerance_breached": 0,
+      "permitted": 0,
+      "out_of_scope": 0,
+      "known_miss": 0,
+      "unexpected_miss": 0,
+      "baseline_inconclusive": 0,
+      "assessment_incomplete": 0,
+      "oracle_inconclusive": 0,
+      "runtime_inconclusive": 0,
+      "non_activation": 0,
+      "invalid_case": 0
+    },
+    "per_trace": {
+      "scheduled-producer-trace-r8": {
+        "planned": 496,
+        "attempted": 496,
+        "eligible": 496,
+        "detected": 496
+      }
+    }
+  },
+  {
+    "specification": "screw_detection",
+    "source_stratum": "managing-loop-fault",
+    "fault_class": "MF-01-C",
+    "population": "well-typed-adversarial",
+    "applicable_traces": 1,
+    "total_traces": 1,
+    "planned_cases": 62,
+    "attempted_cases": 62,
+    "valid_activated_completed_cases": 62,
+    "detected_cases": 62,
+    "excluded_cases": 0,
+    "attributions": {
+      "detected": 62,
+      "tolerated": 0,
+      "tolerance_breached": 0,
+      "permitted": 0,
+      "out_of_scope": 0,
+      "known_miss": 0,
+      "unexpected_miss": 0,
+      "baseline_inconclusive": 0,
+      "assessment_incomplete": 0,
+      "oracle_inconclusive": 0,
+      "runtime_inconclusive": 0,
+      "non_activation": 0,
+      "invalid_case": 0
+    },
+    "per_trace": {
+      "scheduled-producer-trace-r8": {
+        "planned": 62,
+        "attempted": 62,
+        "eligible": 62,
+        "detected": 62
+      }
+    }
+  },
+  {
+    "specification": "screw_detection",
+    "source_stratum": "managing-loop-fault",
+    "fault_class": "MF-01-V",
+    "population": "well-typed-adversarial",
+    "applicable_traces": 1,
+    "total_traces": 1,
+    "planned_cases": 620,
+    "attempted_cases": 620,
+    "valid_activated_completed_cases": 620,
+    "detected_cases": 620,
+    "excluded_cases": 0,
+    "attributions": {
+      "detected": 620,
+      "tolerated": 0,
+      "tolerance_breached": 0,
+      "permitted": 0,
+      "out_of_scope": 0,
+      "known_miss": 0,
+      "unexpected_miss": 0,
+      "baseline_inconclusive": 0,
+      "assessment_incomplete": 0,
+      "oracle_inconclusive": 0,
+      "runtime_inconclusive": 0,
+      "non_activation": 0,
+      "invalid_case": 0
+    },
+    "per_trace": {
+      "scheduled-producer-trace-r8": {
+        "planned": 620,
+        "attempted": 620,
+        "eligible": 620,
+        "detected": 620
+      }
+    }
+  },
+  {
+    "specification": "screw_detection",
+    "source_stratum": "managing-loop-fault",
+    "fault_class": "MF-02-INF",
+    "population": "well-typed-adversarial",
+    "applicable_traces": 1,
+    "total_traces": 1,
+    "planned_cases": 529,
+    "attempted_cases": 529,
+    "valid_activated_completed_cases": 529,
+    "detected_cases": 0,
+    "excluded_cases": 0,
+    "attributions": {
+      "detected": 0,
+      "tolerated": 0,
+      "tolerance_breached": 0,
+      "permitted": 0,
+      "out_of_scope": 0,
+      "known_miss": 0,
+      "unexpected_miss": 529,
+      "baseline_inconclusive": 0,
+      "assessment_incomplete": 0,
+      "oracle_inconclusive": 0,
+      "runtime_inconclusive": 0,
+      "non_activation": 0,
+      "invalid_case": 0
+    },
+    "per_trace": {
+      "scheduled-producer-trace-r8": {
+        "planned": 529,
+        "attempted": 529,
+        "eligible": 529,
+        "detected": 0
+      }
+    }
+  },
+  {
+    "specification": "screw_detection",
+    "source_stratum": "managing-loop-fault",
+    "fault_class": "MF-03-01",
+    "population": "well-typed-adversarial",
+    "applicable_traces": 1,
+    "total_traces": 1,
+    "planned_cases": 95,
+    "attempted_cases": 95,
+    "valid_activated_completed_cases": 95,
+    "detected_cases": 95,
+    "excluded_cases": 0,
+    "attributions": {
+      "detected": 95,
+      "tolerated": 0,
+      "tolerance_breached": 0,
+      "permitted": 0,
+      "out_of_scope": 0,
+      "known_miss": 0,
+      "unexpected_miss": 0,
+      "baseline_inconclusive": 0,
+      "assessment_incomplete": 0,
+      "oracle_inconclusive": 0,
+      "runtime_inconclusive": 0,
+      "non_activation": 0,
+      "invalid_case": 0
+    },
+    "per_trace": {
+      "scheduled-producer-trace-r8": {
+        "planned": 95,
+        "attempted": 95,
+        "eligible": 95,
+        "detected": 95
+      }
+    }
+  },
+  {
+    "specification": "screw_detection",
+    "source_stratum": "managing-loop-fault",
+    "fault_class": "MF-03-02",
+    "population": "well-typed-adversarial",
+    "applicable_traces": 1,
+    "total_traces": 1,
+    "planned_cases": 95,
+    "attempted_cases": 95,
+    "valid_activated_completed_cases": 95,
+    "detected_cases": 95,
+    "excluded_cases": 0,
+    "attributions": {
+      "detected": 95,
+      "tolerated": 0,
+      "tolerance_breached": 0,
+      "permitted": 0,
+      "out_of_scope": 0,
+      "known_miss": 0,
+      "unexpected_miss": 0,
+      "baseline_inconclusive": 0,
+      "assessment_incomplete": 0,
+      "oracle_inconclusive": 0,
+      "runtime_inconclusive": 0,
+      "non_activation": 0,
+      "invalid_case": 0
+    },
+    "per_trace": {
+      "scheduled-producer-trace-r8": {
+        "planned": 95,
+        "attempted": 95,
+        "eligible": 95,
+        "detected": 95
+      }
+    }
+  },
+  {
+    "specification": "screw_detection",
+    "source_stratum": "managing-loop-fault",
+    "fault_class": "MF-03-03",
+    "population": "well-typed-adversarial",
+    "applicable_traces": 1,
+    "total_traces": 1,
+    "planned_cases": 95,
+    "attempted_cases": 95,
+    "valid_activated_completed_cases": 95,
+    "detected_cases": 95,
+    "excluded_cases": 0,
+    "attributions": {
+      "detected": 95,
+      "tolerated": 0,
+      "tolerance_breached": 0,
+      "permitted": 0,
+      "out_of_scope": 0,
+      "known_miss": 0,
+      "unexpected_miss": 0,
+      "baseline_inconclusive": 0,
+      "assessment_incomplete": 0,
+      "oracle_inconclusive": 0,
+      "runtime_inconclusive": 0,
+      "non_activation": 0,
+      "invalid_case": 0
+    },
+    "per_trace": {
+      "scheduled-producer-trace-r8": {
+        "planned": 95,
+        "attempted": 95,
+        "eligible": 95,
+        "detected": 95
+      }
+    }
+  },
+  {
+    "specification": "screw_detection",
+    "source_stratum": "managing-loop-fault",
+    "fault_class": "MF-03-04",
+    "population": "well-typed-adversarial",
+    "applicable_traces": 1,
+    "total_traces": 1,
+    "planned_cases": 95,
+    "attempted_cases": 95,
+    "valid_activated_completed_cases": 95,
+    "detected_cases": 95,
+    "excluded_cases": 0,
+    "attributions": {
+      "detected": 95,
+      "tolerated": 0,
+      "tolerance_breached": 0,
+      "permitted": 0,
+      "out_of_scope": 0,
+      "known_miss": 0,
+      "unexpected_miss": 0,
+      "baseline_inconclusive": 0,
+      "assessment_incomplete": 0,
+      "oracle_inconclusive": 0,
+      "runtime_inconclusive": 0,
+      "non_activation": 0,
+      "invalid_case": 0
+    },
+    "per_trace": {
+      "scheduled-producer-trace-r8": {
+        "planned": 95,
+        "attempted": 95,
+        "eligible": 95,
+        "detected": 95
+      }
+    }
+  },
+  {
+    "specification": "screw_detection",
+    "source_stratum": "managing-loop-fault",
+    "fault_class": "MF-03-05",
+    "population": "well-typed-adversarial",
+    "applicable_traces": 1,
+    "total_traces": 1,
+    "planned_cases": 95,
+    "attempted_cases": 95,
+    "valid_activated_completed_cases": 95,
+    "detected_cases": 95,
+    "excluded_cases": 0,
+    "attributions": {
+      "detected": 95,
+      "tolerated": 0,
+      "tolerance_breached": 0,
+      "permitted": 0,
+      "out_of_scope": 0,
+      "known_miss": 0,
+      "unexpected_miss": 0,
+      "baseline_inconclusive": 0,
+      "assessment_incomplete": 0,
+      "oracle_inconclusive": 0,
+      "runtime_inconclusive": 0,
+      "non_activation": 0,
+      "invalid_case": 0
+    },
+    "per_trace": {
+      "scheduled-producer-trace-r8": {
+        "planned": 95,
+        "attempted": 95,
+        "eligible": 95,
+        "detected": 95
+      }
+    }
+  },
+  {
+    "specification": "screw_detection",
+    "source_stratum": "managing-loop-fault",
+    "fault_class": "MF-03-06",
+    "population": "well-typed-adversarial",
+    "applicable_traces": 1,
+    "total_traces": 1,
+    "planned_cases": 95,
+    "attempted_cases": 95,
+    "valid_activated_completed_cases": 95,
+    "detected_cases": 95,
+    "excluded_cases": 0,
+    "attributions": {
+      "detected": 95,
+      "tolerated": 0,
+      "tolerance_breached": 0,
+      "permitted": 0,
+      "out_of_scope": 0,
+      "known_miss": 0,
+      "unexpected_miss": 0,
+      "baseline_inconclusive": 0,
+      "assessment_incomplete": 0,
+      "oracle_inconclusive": 0,
+      "runtime_inconclusive": 0,
+      "non_activation": 0,
+      "invalid_case": 0
+    },
+    "per_trace": {
+      "scheduled-producer-trace-r8": {
+        "planned": 95,
+        "attempted": 95,
+        "eligible": 95,
+        "detected": 95
+      }
+    }
+  },
+  {
+    "specification": "screw_detection",
+    "source_stratum": "managing-loop-fault",
+    "fault_class": "MF-03-07",
+    "population": "well-typed-adversarial",
+    "applicable_traces": 1,
+    "total_traces": 1,
+    "planned_cases": 95,
+    "attempted_cases": 95,
+    "valid_activated_completed_cases": 95,
+    "detected_cases": 95,
+    "excluded_cases": 0,
+    "attributions": {
+      "detected": 95,
+      "tolerated": 0,
+      "tolerance_breached": 0,
+      "permitted": 0,
+      "out_of_scope": 0,
+      "known_miss": 0,
+      "unexpected_miss": 0,
+      "baseline_inconclusive": 0,
+      "assessment_incomplete": 0,
+      "oracle_inconclusive": 0,
+      "runtime_inconclusive": 0,
+      "non_activation": 0,
+      "invalid_case": 0
+    },
+    "per_trace": {
+      "scheduled-producer-trace-r8": {
+        "planned": 95,
+        "attempted": 95,
+        "eligible": 95,
+        "detected": 95
+      }
+    }
+  },
+  {
+    "specification": "screw_detection",
+    "source_stratum": "managing-loop-fault",
+    "fault_class": "MF-03-08",
+    "population": "well-typed-adversarial",
+    "applicable_traces": 1,
+    "total_traces": 1,
+    "planned_cases": 95,
+    "attempted_cases": 95,
+    "valid_activated_completed_cases": 95,
+    "detected_cases": 95,
+    "excluded_cases": 0,
+    "attributions": {
+      "detected": 95,
+      "tolerated": 0,
+      "tolerance_breached": 0,
+      "permitted": 0,
+      "out_of_scope": 0,
+      "known_miss": 0,
+      "unexpected_miss": 0,
+      "baseline_inconclusive": 0,
+      "assessment_incomplete": 0,
+      "oracle_inconclusive": 0,
+      "runtime_inconclusive": 0,
+      "non_activation": 0,
+      "invalid_case": 0
+    },
+    "per_trace": {
+      "scheduled-producer-trace-r8": {
+        "planned": 95,
+        "attempted": 95,
+        "eligible": 95,
+        "detected": 95
+      }
+    }
+  },
+  {
+    "specification": "screw_detection",
+    "source_stratum": "managing-loop-fault",
+    "fault_class": "MF-03-09",
+    "population": "well-typed-adversarial",
+    "applicable_traces": 1,
+    "total_traces": 1,
+    "planned_cases": 95,
+    "attempted_cases": 95,
+    "valid_activated_completed_cases": 95,
+    "detected_cases": 95,
+    "excluded_cases": 0,
+    "attributions": {
+      "detected": 95,
+      "tolerated": 0,
+      "tolerance_breached": 0,
+      "permitted": 0,
+      "out_of_scope": 0,
+      "known_miss": 0,
+      "unexpected_miss": 0,
+      "baseline_inconclusive": 0,
+      "assessment_incomplete": 0,
+      "oracle_inconclusive": 0,
+      "runtime_inconclusive": 0,
+      "non_activation": 0,
+      "invalid_case": 0
+    },
+    "per_trace": {
+      "scheduled-producer-trace-r8": {
+        "planned": 95,
+        "attempted": 95,
+        "eligible": 95,
+        "detected": 95
+      }
+    }
+  },
+  {
+    "specification": "screw_detection",
+    "source_stratum": "managing-loop-fault",
+    "fault_class": "MF-03-10",
+    "population": "well-typed-adversarial",
+    "applicable_traces": 1,
+    "total_traces": 1,
+    "planned_cases": 95,
+    "attempted_cases": 95,
+    "valid_activated_completed_cases": 95,
+    "detected_cases": 95,
+    "excluded_cases": 0,
+    "attributions": {
+      "detected": 95,
+      "tolerated": 0,
+      "tolerance_breached": 0,
+      "permitted": 0,
+      "out_of_scope": 0,
+      "known_miss": 0,
+      "unexpected_miss": 0,
+      "baseline_inconclusive": 0,
+      "assessment_incomplete": 0,
+      "oracle_inconclusive": 0,
+      "runtime_inconclusive": 0,
+      "non_activation": 0,
+      "invalid_case": 0
+    },
+    "per_trace": {
+      "scheduled-producer-trace-r8": {
+        "planned": 95,
+        "attempted": 95,
+        "eligible": 95,
+        "detected": 95
+      }
+    }
+  },
+  {
+    "specification": "screw_detection",
+    "source_stratum": "managing-loop-fault",
+    "fault_class": "MF-04-V",
+    "population": "well-typed-adversarial",
+    "applicable_traces": 1,
+    "total_traces": 1,
+    "planned_cases": 62,
+    "attempted_cases": 62,
+    "valid_activated_completed_cases": 62,
+    "detected_cases": 62,
+    "excluded_cases": 0,
+    "attributions": {
+      "detected": 62,
+      "tolerated": 0,
+      "tolerance_breached": 0,
+      "permitted": 0,
+      "out_of_scope": 0,
+      "known_miss": 0,
+      "unexpected_miss": 0,
+      "baseline_inconclusive": 0,
+      "assessment_incomplete": 0,
+      "oracle_inconclusive": 0,
+      "runtime_inconclusive": 0,
+      "non_activation": 0,
+      "invalid_case": 0
+    },
+    "per_trace": {
+      "scheduled-producer-trace-r8": {
+        "planned": 62,
+        "attempted": 62,
+        "eligible": 62,
+        "detected": 62
+      }
+    }
+  },
+  {
+    "specification": "screw_detection",
+    "source_stratum": "managing-loop-fault",
+    "fault_class": "MF-05-C",
+    "population": "well-typed-adversarial",
+    "applicable_traces": 1,
+    "total_traces": 1,
+    "planned_cases": 62,
+    "attempted_cases": 62,
+    "valid_activated_completed_cases": 62,
+    "detected_cases": 62,
+    "excluded_cases": 0,
+    "attributions": {
+      "detected": 62,
+      "tolerated": 0,
+      "tolerance_breached": 0,
+      "permitted": 0,
+      "out_of_scope": 0,
+      "known_miss": 0,
+      "unexpected_miss": 0,
+      "baseline_inconclusive": 0,
+      "assessment_incomplete": 0,
+      "oracle_inconclusive": 0,
+      "runtime_inconclusive": 0,
+      "non_activation": 0,
+      "invalid_case": 0
+    },
+    "per_trace": {
+      "scheduled-producer-trace-r8": {
+        "planned": 62,
+        "attempted": 62,
+        "eligible": 62,
+        "detected": 62
+      }
+    }
+  },
+  {
+    "specification": "screw_detection",
+    "source_stratum": "managing-loop-fault",
+    "fault_class": "MF-13-V",
+    "population": "well-typed-adversarial",
+    "applicable_traces": 1,
+    "total_traces": 1,
+    "planned_cases": 183,
+    "attempted_cases": 183,
+    "valid_activated_completed_cases": 183,
+    "detected_cases": 183,
+    "excluded_cases": 0,
+    "attributions": {
+      "detected": 183,
+      "tolerated": 0,
+      "tolerance_breached": 0,
+      "permitted": 0,
+      "out_of_scope": 0,
+      "known_miss": 0,
+      "unexpected_miss": 0,
+      "baseline_inconclusive": 0,
+      "assessment_incomplete": 0,
+      "oracle_inconclusive": 0,
+      "runtime_inconclusive": 0,
+      "non_activation": 0,
+      "invalid_case": 0
+    },
+    "per_trace": {
+      "scheduled-producer-trace-r8": {
+        "planned": 183,
+        "attempted": 183,
+        "eligible": 183,
+        "detected": 183
+      }
+    }
+  },
+  {
+    "specification": "screw_detection",
+    "source_stratum": "managing-loop-fault",
+    "fault_class": "MF-14-V",
+    "population": "well-typed-adversarial",
+    "applicable_traces": 1,
+    "total_traces": 1,
+    "planned_cases": 36,
+    "attempted_cases": 36,
+    "valid_activated_completed_cases": 36,
+    "detected_cases": 33,
+    "excluded_cases": 0,
+    "attributions": {
+      "detected": 33,
+      "tolerated": 0,
+      "tolerance_breached": 0,
+      "permitted": 0,
+      "out_of_scope": 0,
+      "known_miss": 0,
+      "unexpected_miss": 3,
+      "baseline_inconclusive": 0,
+      "assessment_incomplete": 0,
+      "oracle_inconclusive": 0,
+      "runtime_inconclusive": 0,
+      "non_activation": 0,
+      "invalid_case": 0
+    },
+    "per_trace": {
+      "scheduled-producer-trace-r8": {
+        "planned": 36,
+        "attempted": 36,
+        "eligible": 36,
+        "detected": 33
+      }
+    }
+  }
+]

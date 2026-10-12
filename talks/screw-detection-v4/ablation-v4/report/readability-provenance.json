@@ -1,0 +1,26 @@
+{
+  "editor_sha256": "62910a88ac1d37a43d4fcba8056bd87b8d12ca7342a649789d87d522b059e9f8",
+  "manifest_sha256": "1aaa302773e2132380340e161ab547b883ee7a02b40ea0e8e0eed6ca9c4a124b",
+  "results_sha256": "1db360755ffd54fc34c817f39b786ed5bb5c2b0d6723514561f8ba0eeddf7cce",
+  "originals": {
+    "full-trial-results.typ": "31a2589afa4e1193bb88af22dfc9a224e9fcc0b624eccce40ee8409795533bd2",
+    "full-trial-results.md": "4f0f3cd77c929aea494779fa7d12d544371067cda824bfec5ddcac353cdee5d3"
+  },
+  "edited": {
+    "full-trial-results.typ": "ead2d299dc319eed3ea67bed81ba291318e8e8c29af7b707182e7b342a4e1531",
+    "full-trial-results.md": "f5a10a6a818299a1eac6b2a5061861efacde78866cc9d6583c9c52ddb6eeebc8"
+  },
+  "scope": "Reading guide, admitted population counts, independently witnessed origin coverage and P10 incremental counts from the audited summary only; analyses, results.json, frozen sources and manifest unchanged.",
+  "prior_editorial_provenance_sha256": "5e981cf8b58d21e8ad8989d0c6ab10a07c89a3f7823c0f6715f2cda78bd46d2e",
+  "editorial_addendum": {
+    "utc": "2026-10-10T21:45:49Z",
+    "analysis_coincidence_note": "In this trial the two P1\u2013P10 columns coincide: the full view detected all 8,678 independently witnessed faults and alarmed on 0/849 controls, so the full-alarm set equals the witnessed-fault set. The P1\u2013P9 companion uses the same 8,678 faults for diagnosability and 6,659 full alarms for survival.",
+    "producer_scope_note": "Producer measurements use scripted managed-system inputs with the actual managing-system callbacks. Their ratios describe these simulations; robot and vision workload timings require separate measurements.",
+    "scope": "Explanation from audited results and frozen workload implementation; no changes to analysis, inputs or verdicts."
+  },
+  "value_scope_addendum": {
+    "prior_provenance_sha256": "4c1d26e54d7188dd37931e7591d4bc9967a8c70ca5a2bee6d3fe96a3d75fac53",
+    "value_scope_note": "These tables cover 4,311 faults with a recorded value comparison: 691 equal and 3,620 different. The other 4,367 faults have no value-comparison label. The generation ledger retains 743 unchanged attempts; they were not redrawn.",
+    "plain_effect_counts": "49/1,573 execution faults changed decision traces; 45/1,573 changed declared decision-value traces; 2/1,573 changed applied models. At least one observed difference occurred in 49/1,573 cases."
+  }
+}

@@ -1,0 +1,100 @@
+% Adapted from the case-study execution-boundary-exact-versions.svg.
+% The selected journal requests are not consecutive: the first request after
+% deployment has no qualifying entropy sample. The later Analysis shown here
+% reads Execute's reset history at record 370, not Analysis's pre-swap history.
+\begin{frame}[t,label=execution-links]{Causal Executions and Knowledge Versions}
+\small
+Each sensor request is associated with a causal tree. Exact versions connect reads to their writes across executions.
+\par\vspace{.25cm}\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+  font=\diagramfont\footnotesize,
+  activation/.style={talk box,minimum height=.62cm,inner sep=3pt},
+  version/.style={circle,draw=green!50!black,fill=white,line width=1.1pt,minimum size=.19cm,inner sep=0pt},
+  reference/.style={-{Latex[length=1.7mm]},draw=green!50!black,line width=1pt},
+  retained reference/.style={reference,dashed},
+  boundary/.style={draw=gray!65,dashed,rounded corners=2pt,line width=.8pt,fill=gray!6}]
+\hyphenpenalty=10000\relax\exhyphenpenalty=10000\relax
+
+% A boundary contains callback activations, not the lifetime of their values.
+\draw[boundary] (.05,2.38) rectangle (2.65,5.02);
+\draw[boundary] (2.90,2.38) rectangle (10.57,5.02);
+\draw[boundary] (10.82,2.38) rectangle (13.32,5.02);
+\node[anchor=west,font=\diagramfont\bfseries\footnotesize] at (.20,4.79) {Execution 9};
+\node[anchor=west,font=\diagramfont\bfseries\footnotesize] at (3.05,4.79) {Execution 10: one retry};
+\node[anchor=west,font=\diagramfont\bfseries\footnotesize] at (10.97,4.79) {Execution 12};
+
+% Rejection wakes a new Plan activation, then a new Legitimate activation.
+\node[activation,talk evidence,minimum width=1.08cm] (m0) at (1.30,4.05) {Monitor};
+\node[activation,talk evidence,minimum width=1.15cm] (a0) at (1.30,2.91) {Analysis};
+\node[activation,talk evidence,minimum width=1.08cm] (m1) at (3.88,4.05) {Monitor};
+\node[activation,talk evidence,minimum width=1.15cm] (a1) at (3.88,2.91) {Analysis};
+\node[activation,talk state,minimum width=1.0cm] (p1) at (5.52,4.05) {Plan\textsubscript{1}};
+\node[activation,fill=orange!26,draw=orange!65!black,minimum width=1.30cm] (l1) at (7.52,4.05) {Legitimate\textsubscript{1}};
+\node[activation,talk state,minimum width=1.0cm] (p2) at (5.52,2.91) {Plan\textsubscript{2}};
+\node[activation,talk result,minimum width=1.30cm] (l2) at (7.52,2.91) {Legitimate\textsubscript{2}};
+\node[activation,talk result,minimum width=1.08cm] (e1) at (9.68,2.91) {Execute};
+\node[activation,talk evidence,minimum width=1.08cm] (m2) at (12.07,4.05) {Monitor};
+\node[activation,talk evidence,minimum width=1.15cm] (a2) at (12.07,2.91) {Analysis};
+\draw[talk flow] (m0)--(a0);
+\draw[talk flow] (m1)--(a1);
+\draw[talk flow] (a1.north east)--(p1.south west);
+\draw[talk flow] (p1)--(l1);
+\draw[talk flow] (l1.south west)--node[fill=gray!6,inner sep=1pt,font=\diagramfont\footnotesize] {rejected} (p2.north east);
+\draw[talk flow] (p2)--(l2);
+\draw[talk flow] (l2)--(e1);
+\draw[talk flow] (m2)--(a2);
+
+% Selected writes and reads; version numbers are from the captured E3 epoch.
+\draw[gray!35] (.20,1.56)--(13.15,1.56);
+\node[version] (h0) at (1.30,1.56) {};
+\node[version] (h1) at (3.88,1.56) {};
+\node[version] (hr) at (9.20,1.56) {};
+\node[below=3pt of h0,align=center] {EntropyHistory\\v40};
+\node[below=3pt of h1] {v44};
+\node[below left=3pt and 0pt of hr] {reset: v56};
+\node[version] (candidate) at (5.52,.45) {};
+\node[version] (active) at (9.68,.45) {};
+\node[below=3pt of candidate,align=center] {CandidateModel\\v51};
+\node[below=3pt of active,align=center] {ActiveModel\\v54};
+
+\draw[reference] (a0.south)--(h0.north);
+\draw[reference] (a1.south)--node[left,pos=.6] {write} (h1.north);
+\draw[retained reference] (h0.north east) to[out=30,in=240] node[above,pos=.48] {read} (a1.south west);
+\draw[reference] (p2.south)--(candidate.north);
+\draw[reference] (candidate.north east) to[out=45,in=270] (l2.south);
+\draw[reference] (hr |- e1.south)--(hr.north);
+\draw[reference] (e1.south)--(active.north);
+\draw[retained reference] (hr.north east) to[out=30,in=255] (a2.south west);
+\draw[retained reference] (active.north east) to[out=25,in=285] (a2.south east);
+
+% Line style identifies boundary crossing; both styles retain exact identity.
+\draw[talk flow] (.20,-1.00)--(.70,-1.00);
+\node[anchor=west] at (.82,-1.00) {Causal wake};
+\draw[reference] (3.00,-1.00)--(3.50,-1.00);
+\node[anchor=west] at (3.62,-1.00) {Exact write/read};
+\draw[retained reference] (7.25,-1.00)--(7.75,-1.00);
+\node[anchor=west] at (7.87,-1.00) {Exact read across executions};
+\end{tikzpicture}\par
+\note{One execution is the causal tree associated with a sensor request. Black arrows
+are callback wake-ups established by an emission and caused_by, not arbitrary
+wall-clock adjacency. A retry creates distinct Plan and Legitimate activations
+within that same tree. Each Knowledge read resolves an exact
+(store_epoch, global_write_sequence, key) reference and its writer. Solid green
+arrows are selected writes or same-execution reads; dashed green arrows are
+selected reads of versions written in another execution. Every green link is
+exact in the full architecture.
+
+The drawing selects requests 9, 10 and 12 from
+../rpio-ScrewDetection-worktree-2026-10-05-b/tests/fixtures/maple_observation/scheduled_producer_trace.jsonl.
+Their Monitor starts are at zero-based records 205, 230 and 353; the later
+Analysis starts at 360. The intervening request has no qualifying entropy and
+is omitted. The adapting request writes EntropyHistory E3/44, retries from
+Legitimate at 272 to Plan at 287, writes CandidateModel E3/51 and deploys
+ActiveModel E3/54. Execute at 312 resets EntropyHistory to E3/56. Later Analysis
+reads E3/54 at 364 and E3/56 at 370. The other writes, reads and emissions are
+omitted; spatial separation is schematic, not a clock scale. Node-written
+initialization is not assigned to any of the displayed callback activations.
+Adapted from docs/figures/execution-boundary-exact-versions.svg and checked
+against the fixture, managing_system/nodes.py and the execution-boundary
+definition in docs/ablation-evaluation-design.md.}
+\end{frame}

@@ -1,0 +1,123 @@
+\begin{frame}[label=ablation]{RQ3: Consistency Properties in the Observation Journal}
+\small
+\textbf{Rerun pending on the selected design.}\par\smallskip
+{\normalfont\robosapiensbook\fontsize{9}{11}\selectfont
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Property & Observed consistency check \\
+\midrule
+\prop{C1} Read freshness & Select the latest earlier commit for the key. \\
+\prop{C2} Consistent read selection & Version validity intervals overlap within a callback's read-only region; own Writes separate regions. \\
+\prop{C3} Monotonic reads & A reader does not regress to an older version or from presence to absence. \\
+\prop{C4} Causal evidence continuity & Handoff evidence agrees with the exact publication that triggered the consumer. \\
+\prop{C5} Write ownership & Actual commits obey the declared role, producer and key policy. \\
+\bottomrule
+\end{tabularx}}
+\note{These C numbers belong to the consistency study; Sahar's application properties have a separate numbering.}
+\end{frame}
+
+\begin{frame}{Consistency Properties: Access, Integrity and Provenance}
+\small
+{\normalfont\robosapiensbook\fontsize{9}{11}\selectfont
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Property & Observed consistency check \\
+\midrule
+\prop{C6} Declared reads & Every Read attempt uses a key allowed by the reader policy, including absent values. \\
+\prop{C7} Unrefreshed update base & A read--modify--write commit does not follow an intervening version that displaced its last observed base. \\
+\prop{C8} At-most-once consumption & No repeated consumption at the declared single-consumer boundary. \\
+\prop{C9} Observation integrity & Records, lifecycle and callback-local acquisitions and citations agree. \\
+\prop{C10} Committed-version provenance & A cited tuple matches an earlier actual commit in reference, key, typed value and writer. \\
+\bottomrule
+\end{tabularx}}
+\note{C7 does not prove that a computed value was lost. C8 does not establish eventual delivery. Native source rejection is reported separately.}
+\end{frame}
+
+\begin{frame}{Ablation Population and Independent Fault Witnesses}
+\small
+Eight workload behaviours; local execution, Redis store and Redis pub/sub.
+\par\medskip
+{\centering\normalfont\robosapiensbook\fontsize{10}{12}\selectfont
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Origin & Witnessed faults & Controls & Source rejections \\
+\midrule
+\VFourOriginRows
+\bottomrule
+\end{tabular}\par}
+\par\medskip
+\VFourCases\ frozen cases; \VFourPairs\ paired replays across eleven views.
+\begin{itemize}
+\item Fault membership comes from independent raw-record certificates before scoring.
+\item Application execution, intact API programs and edited captures retain separate identities and denominators.
+\item \VFourRejected\ malformed captures receive native diagnostics and no projected verdicts.
+\end{itemize}
+\note{C1, C3 and C10 witnesses occur only in edited captures in this population; they are not demonstrated faults of the intact atomic producer.}
+\end{frame}
+
+\begin{frame}{Ablation Views: Remove Each Capability Everywhere}
+\small
+{\normalfont\robosapiensbook\fontsize{10}{12}\selectfont
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+View & Removed evidence \\
+\midrule
+\texttt{F} & None: all available evidence. \\
+\texttt{-W} & Embedded writer provenance and startup-node attribution. \\
+\texttt{-C} & Exact causal publication and emission information. \\
+\texttt{-I} & Committed-version references and their order. \\
+\texttt{-R} & Actual Read records. \\
+\texttt{-S} & Actual Read and commit records. \\
+Combined views & Remove every named capability, including its retained copies. \\
+\bottomrule
+\end{tabularx}}
+\par\medskip
+Events and Ends retain their evidence when Read records are removed.
+\note{Hidden scheduling ticks preserve input positions without exposing removed facts. Business identifiers do not replace version identity or causal emissions.}
+\end{frame}
+
+\begin{frame}{Diagnosability and Alarm Survival}
+\small
+\textbf{Diagnosability:} detected independently witnessed faults / all admitted witnessed faults. Full-view misses remain in the denominator.
+\par\smallskip
+\textbf{Survival:} retained alarms / cases alarmed in the full view. Its full-view row is 100\% by construction.
+\par\medskip
+{\centering\normalfont\robosapiensbook\fontsize{9}{11}\selectfont
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+View & C1--C10 detection & C1--C9 detection & C1--C9 survival \\
+\midrule
+\VFourComparisonRows
+\bottomrule
+\end{tabular}\par}
+\par\smallskip All views: 0/849 control alarms.
+\note{Same \VFourFaults\ witnessed faults in both analyses. Every view has 0/\VFourControls\ control alarms. C1--C10 detection and survival coincide in this trial because F detects every witnessed fault.}
+\end{frame}
+
+\begin{frame}{Consistency Faults Detected Under Each Observation View}
+\centering
+{\chartgenfont\resizebox{.94\textwidth}{!}{\chartgen[width=815bp,height=370bp,fit,theme=figures/projected-chart.theme.json]{figures/ablation-v4-diagnosability.spec.json}}}
+\color{black}
+\par\smallskip\small C1--C10; 8,678 independently witnessed faults.
+\note{C1--C10; fixed denominator of \VFourFaults\ independently witnessed faults. Descriptive all-origin counts; scenario-cluster intervals are retained separately in the full report.}
+\end{frame}
+
+\begin{frame}{Consistency Detection by Property and Observation View}
+\centering
+{\chartgenfont\resizebox{.98\textwidth}{!}{\chartgen[width=850bp,height=400bp,fit,theme=figures/projected-chart.theme.json]{figures/ablation-v4-capability.spec.json}}}
+\color{black}
+\par\smallskip\small Cells: witnessed property faults detected (\%). S = steps; combined labels remove each named capability.
+\note{Each row uses that property's independently witnessed faults; counts in parentheses. A case can witness more than one property. Missing premises yield unknown, not evidence of consistency.}
+\end{frame}
+
+\begin{frame}{RQ3: Ablation Results}
+\small
+\begin{itemize}
+\setlength{\itemsep}{.25cm}
+\item \textbf{Recorded consistency is diagnosable:} F detects 8,678/8,678 independently witnessed faults, with 0/849 control alarms, in this frozen population.
+\item \textbf{Capabilities expose different relations:} writer provenance, causal emissions, committed-version identity and actual access steps cannot be replaced by current values alone.
+\item \textbf{Provenance adds detections:} C10 exposes 2,019 faults beyond C1--C9 on the same population.
+\item \textbf{Consistency and application effects differ:} 49/1,573 execution faults changed observed traces; only 2 changed the applied model.
+\end{itemize}
+\note{Finite uncapped consistency replay. No conventional-monitor comparison or bounded-monitor claim is made by this trial.}
+\end{frame}

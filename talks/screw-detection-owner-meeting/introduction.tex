@@ -1,0 +1,101 @@
+% Opening content preserved from screw-detection-ablation; navigation retargeted.
+
+\begin{frame}\titlepage\end{frame}
+
+
+\begin{frame}[label=overview]{Paper and TC Progress}
+\small
+\begin{itemize}
+\setlength{\itemsep}{.1cm}
+\item \textbf{Fault-based evaluation:} a SHARD-derived catalogue, paired injections and controlled execution.
+\item \textbf{TC latency and capacity:} \LatencyMeasured\ measured detections via Redis at ten rates; sustained delivery up to \SteadyLastSustained\ records/s.
+\item \textbf{RPIO observation contract:} actual callback activations, causal events and the exact Knowledge versions read and written.
+\item \textbf{Consistency ablation:} \VFourCases\ independently classified cases; \VFourPairs\ paired replays.
+\item \textbf{Journal and TC input:} callback/event records and versioned Knowledge history, joined by exact references; live input and replay.
+\item \textbf{TC language extensions:} typed domain values and time, functions with private streams, lazy \texttt{if} and duration units.
+\end{itemize}
+\evidence{\hyperlink{scenarios}{Scenarios}\hfill\hyperlink{shard}{SHARD}\hfill\hyperlink{properties}{Properties}}
+\end{frame}
+
+\begin{frame}[t]{Refurbishment Cell: Managed and Managing Systems}
+\centering
+\includegraphics[width=\textwidth,height=.84\textheight,keepaspectratio]{figures/paper-fig1.pdf}
+\note{Paper draft on au-laptop, Fig. 1, 8 October 2026. Proportionally enlarged vector diagram; provenance in source-provenance.json.}
+\end{frame}
+
+\begin{frame}[t]{Trustworthiness Checker in the MAPLE-K Deployment}
+\centering
+\resizebox{.99\textwidth}{!}{\input{../shared/deployment-diagram.tex}}
+\par\medskip\raggedright\small
+\textbf{Proposed:}
+\begin{itemize}
+\setlength{\itemsep}{.08cm}
+\item Managed System/RPIO/TC Observation Contract
+\item MAPLE-K Observability Framework
+\item Evidence Journal
+\end{itemize}
+\note{Owner presentation Figure 4 composition, retaining separate phase and Knowledge streams with exact-version joining and named Boolean outputs. Editable corrections in talks/shared/deployment-diagram.tex.}
+\end{frame}
+
+\input{../shared/observation-contract-frame.tex}
+
+\begin{frame}[fragile,t]{Journal Evidence for One Adaptation}
+\small
+The journal is an ordered history of observed callback activity and versioned Knowledge. Activation, event and version identities connect what happened with its cause and evidence.
+\vfill
+\textbf{One recorded adaptation:} Analysis publishes an anomaly; Plan proposes a candidate; Legitimate judges it using the named evidence.
+\par\medskip\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\hyphenpenalty=10000\relax\exhyphenpenalty=10000\relax
+\node[talk evidence,text width=2.6cm,inner sep=3pt](analysis) at(1.2,2.3){Analysis \texttt{a1}\\anomaly evidence \texttt{v3}};
+\node[talk state,text width=2.6cm,inner sep=3pt](plan) at(5.55,2.3){Plan \texttt{p1}\\candidate \texttt{v4}};
+\node[talk result,text width=2.6cm,inner sep=3pt](legit) at(9.9,2.3){Legitimate \texttt{l1}\\decision about \texttt{v4}};
+\draw[talk flow](analysis)--node[above,font=\diagramfont\fontsize{7}{9}\selectfont]{anomaly}(plan);
+\draw[talk flow](plan)--node[above,font=\diagramfont\fontsize{7}{9}\selectfont]{proposal}(legit);
+\node[talk evidence,text width=3.6cm](window) at(2.1,.2){Knowledge \texttt{v3}\\entropy evidence + writer \texttt{a1}};
+\node[talk state,text width=3.6cm](candidate) at(8.0,.2){Knowledge \texttt{v4}\\candidate detector + writer \texttt{p1}};
+\draw[talk association](analysis.south)--(window.north west);
+\draw[talk association](plan.south)--(candidate.north west);
+\draw[talk association](legit.south)--(candidate.north east);
+\end{tikzpicture}\par
+\end{frame}
+
+\input{execution-boundary-frames.tex}
+
+\input{../shared/journal-message-diagram-frame.tex}
+
+\input{../shared/journal-role-alternative-frame.tex}
+
+\input{../shared/journal-message-frame.tex}
+
+\begin{frame}{Observation Architecture: RPIO and TC}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\hyphenpenalty=10000\relax\exhyphenpenalty=10000\relax
+\node[font=\diagramfont\bfseries\small] at(1.5,4.7){RPIO integration};
+\node[font=\diagramfont\bfseries\small] at(5.5,4.7){Recorded evidence};
+\node[font=\diagramfont\bfseries\small] at(9.6,4.7){Trustworthiness Checker};
+\node[talk evidence,text width=2.6cm](callback) at(1.5,3.8){RPIO node\\callbacks};
+\node[talk evidence,text width=2.6cm](phase) at(1.5,2.2){Phase context\\activations and events};
+\node[talk evidence,text width=2.6cm](store) at(1.5,.7){Monitored\\Knowledge store};
+\node[talk state,text width=2.1cm](phase_stream) at(5.5,2.2){Callback/event\\journal};
+\node[talk state,text width=2.1cm](knowledge_stream) at(5.5,.7){Versioned Knowledge\\history};
+\node[talk state,text width=3cm](resolve) at(9.6,2.2){Join exact versions;\\decode typed evidence};
+\node[talk state,text width=3cm](observation) at(9.6,.7){Typed observation\\record + clock};
+\node[talk result,text width=3cm](properties) at(9.6,-.6){DSRV libraries\\+ case study specs};
+\node[talk box,text width=2.1cm](clock) at(5.5,-.6){Clock samples};
+\draw[talk flow](callback)--(phase);
+\draw[talk flow](callback.west)
+  .. controls ([xshift=-1.1cm]callback.west) and ([xshift=-1.1cm]store.west)
+  .. (store.west);
+\draw[talk flow](phase)--(phase_stream);
+\draw[talk flow](store)--(knowledge_stream);
+\draw[talk flow](phase_stream)--(resolve);
+\draw[talk flow](knowledge_stream.east)--(resolve.south west);
+\draw[talk flow](resolve)--(observation);
+\draw[talk flow](clock.east)--(observation.south west);
+\draw[talk flow](observation)--(properties);
+\node[font=\diagramfont\fontsize{8}{10}\selectfont,align=center] at(5.5,3.8){Live Redis or\\file replay};
+\end{tikzpicture}
+\evidence{Two evidence inputs: callback/event records and Knowledge commits. TC joins exact versions before evaluating the properties.}
+\end{frame}

@@ -1,0 +1,36 @@
+{
+  "selected_design": "Two-stream v2 observation journal plus later TC language/runtime, producer and property improvements",
+  "archive_before_design_change": {
+    "tc": "a63564ea2832b3e948cec247d83f08a71265f042",
+    "rpio": "9d01a2e311169f7b1efb1a771371428e4bca2e5e",
+    "screw_detection": "7a2f23d9bea489789b7a0c7810120a588721fcfd"
+  },
+  "measured_v2_candidate": "d99a0800",
+  "v2_observation_path": "Durable phase/callback/event and Knowledge Redis streams, with exact-version joins. Independent subscription to original application Pub/Sub topics is not asserted.",
+  "technical_wire_example": "Illustrative combined-design excerpts; exact v2 Knowledge ref/value/written_by structure and later named publication evidence.",
+  "language_listings_source": "a63564ea2832b3e948cec247d83f08a71265f042",
+  "experimental_results_status": {
+    "latency_and_memory": "Original numerical results unchanged; rerun pending on selected design.",
+    "ablation": "Original numerical results unchanged; rerun pending on selected design.",
+    "shard": "Historical campaign retains its original provenance; broader catalogue changes deferred."
+  },
+  "evidence": {
+    "latency": {
+      "provenance_file": "talks/screw-detection-v4/latency/provenance.json",
+      "sha256": "d60681b48f419c29050d4c959bc09f27e8b6d217f592dc3dc7a12a69de546098"
+    },
+    "ablation-v4": {
+      "provenance_file": "talks/screw-detection-v4/ablation-v4/provenance.json",
+      "sha256": "96927eabdfda925a7159ad5b47ffc924ebef6fb14968ce339e6258631712f0d9"
+    }
+  },
+  "restored_intro_diagrams": {
+    "main_pages": [
+      6,
+      7
+    ],
+    "source_deck": "/home/twright/worktrees/robosapiens-trustworthiness-checker2-ablation-decks-backup-20261010/talks/screw-detection-ablation/talk.pdf",
+    "source_pdf_sha256": "de376b84ff0ce1e8640109b6ca687f2ed06a1580386b0c6080785e058139f5c3",
+    "meaning": "Original v2 examples retain concrete committed Knowledge version labels and execution identities. These figures are retained historical examples, not new study measurements."
+  }
+}

@@ -1,0 +1,158 @@
+\begin{frame}[t,label=shard]{SHARD: From Service Contracts to Faults}
+\small
+\normalfont\robosapiensbook\fontsize{10.5}{13}\selectfont
+SHARD means Software Hazard Analysis and Resolution in Design. It adapts HAZOP-style analysis to software information and control flows.\par\medskip
+\begin{itemize}\setlength{\itemsep}{.16cm}
+\item Start from a workflow interaction and its intended service: who owes what to whom, and under which prerequisites.
+\item Apply guidewords to suggest concrete deviations. Investigate causes, downstream effects and required evidence.
+\item Assign each deviation to the first responsibility whose correct input produces incorrect behaviour.
+\item Record distinct faults separately; group premature, stale and foreign-identity variants when they share one leaf.
+\end{itemize}
+\evidence{Fenelon et al., Towards Integrated Safety Analysis and Design (1994); local SHARD worksheet.\hfill\hyperlink{shard}{Derivation}}
+\end{frame}
+
+\begin{frame}[t]{SHARD Guidewords}
+\small
+\normalfont\robosapiensbook\fontsize{10.5}{13}\selectfont
+Apply all five worksheet guidewords at each selected responsibility.\par\medskip
+\begin{itemize}\setlength{\itemsep}{.16cm}
+\item \textbf{Omission:} an owed service or result is absent.
+\item \textbf{Commission:} an extra or unrequested service occurs.
+\item \textbf{Early:} the service precedes its permitted time or prerequisites.
+\item \textbf{Late:} delivery exceeds its budget, or obsolete evidence is used.
+\item \textbf{Value:} content or selection differs from the required value.
+\end{itemize}
+\evidence{Local worksheet: Value groups coarse/subtle incorrect values; Late includes causal staleness.\hfill\hyperlink{shard}{Derivation}}
+\end{frame}
+
+\begin{frame}[t]{Selected Responsibilities in the Workflow}
+\small
+{\normalfont\robosapiensbook\fontsize{10.5}{12.5}\selectfont
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{.18\textwidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{SV-05 / T06} & Plan \(\rightarrow\) Legitimate: one distinct approved candidate for a live attempt; after rejection, a different candidate or changed justifying evidence, or cancellation. \\
+\midrule
+\textbf{SV-09 / T09} & Execute / managed system \(\rightarrow\) loop: apply the authorized detector and observe its local effect. \\
+\midrule
+\textbf{KSV-03 / T10} & Execute \(\rightarrow\) later consumers: retain the active model, command, observed effect, acknowledgement and acknowledged attempt. \\
+\bottomrule
+\end{tabularx}}
+\evidence{Source: SHARD worksheet, observable contracts.\hfill\hyperlink{shard}{Derivation}}
+\end{frame}
+
+\begin{frame}[t]{SV-05: Proposal Provision and Order}
+\small
+\normalfont\robosapiensbook\fontsize{10.5}{13}\selectfont
+\textbf{Responsibility:} supply one distinct approved candidate for a live attempt; after rejection, change the candidate or justifying evidence, or cancel.\par\medskip
+{\normalfont\robosapiensbook\fontsize{10.5}{12.5}\selectfont
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{.16\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{.20\textwidth}@{}}
+\toprule
+\textbf{Guideword} & \textbf{Concrete deviation} & \textbf{Derived fault} \\
+\midrule
+Omission & The live attempt needs a proposal; model 2 is available, but Plan ends without supplying one. & MF-07-U \\
+\midrule
+Commission & One live attempt emits two proposals when it owes one. & MF-07-C \\
+\midrule
+Early & The proposal arrives before anomaly admission or before a justified retry. & MF-02-PROP \\
+\bottomrule\end{tabularx}}
+\evidence{Source: SHARD worksheet, selected responsibility row. Hypothetical deviations; timing budgets provisional.\hfill\hyperlink{shard}{Derivation}}
+\end{frame}
+
+\begin{frame}[t]{SV-05: Proposal Timing and Value}
+\small
+\normalfont\robosapiensbook\fontsize{10.5}{13}\selectfont
+\textbf{Responsibility:} supply one distinct approved candidate for a live attempt; after rejection, change the candidate or justifying evidence, or cancel.\par\medskip
+{\normalfont\robosapiensbook\fontsize{10.5}{12.5}\selectfont
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{.16\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{.20\textwidth}@{}}
+\toprule
+\textbf{Guideword} & \textbf{Concrete deviation} & \textbf{Derived fault} \\
+\midrule
+Late — time & Admission/retry at t = 0; proposal at t = 0.25 s exceeds b05 = 0.2 s. & MF-03-05 \\
+\midrule
+Late — order & Attempt a2 has superseded a1, but a1's proposal arrives as current. & MF-02-PROP \\
+\midrule
+Value — select & Select incumbent 1 or unapproved 3; after rejection, repeat candidate 2 with unchanged evidence. & MF-07-S \\
+\midrule
+Value — transfer & Plan selects 2, but transfers candidate 1 with the correct attempt identity. & MF-07-V \\
+\bottomrule\end{tabularx}}
+\evidence{Source: SHARD worksheet, selected responsibility row. Hypothetical deviations; timing budgets provisional.\hfill\hyperlink{shard}{Derivation}}
+\end{frame}
+
+\begin{frame}[t]{SV-09: Deployment Provision and Order}
+\small
+\normalfont\robosapiensbook\fontsize{10.5}{13}\selectfont
+\textbf{Responsibility:} apply the authorized detector swap once and observe its local effect for the current attempt.\par\medskip
+{\normalfont\robosapiensbook\fontsize{10.5}{12.5}\selectfont
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{.16\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{.20\textwidth}@{}}
+\toprule
+\textbf{Guideword} & \textbf{Concrete deviation} & \textbf{Derived fault} \\
+\midrule
+Omission & Attempt a2 authorizes detector 2, but Execute never applies that swap; detector 1 remains active. & MF-11-U \\
+\midrule
+Commission & Execute applies an unrequested swap, or applies the authorized swap twice. & MF-11-C \\
+\midrule
+Early & The swap takes effect before Legitimate authorizes it. & MF-11-T \\
+\bottomrule\end{tabularx}}
+\evidence{Source: SHARD worksheet, selected responsibility row. Hypothetical deviations; timing budgets provisional.\hfill\hyperlink{shard}{Derivation}}
+\end{frame}
+
+\begin{frame}[t]{SV-09: Deployment Timing and Value}
+\small
+\normalfont\robosapiensbook\fontsize{10.5}{13}\selectfont
+\textbf{Responsibility:} apply the authorized detector swap once and observe its local effect for the current attempt.\par\medskip
+{\normalfont\robosapiensbook\fontsize{10.5}{12.5}\selectfont
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{.16\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{.20\textwidth}@{}}
+\toprule
+\textbf{Guideword} & \textbf{Concrete deviation} & \textbf{Derived fault} \\
+\midrule
+Late — time & Authorization at t = 0; effect record at t = 0.25 s exceeds b09 = 0.2 s. & MF-03-09 \\
+\midrule
+Late — order & Execute acts on superseded attempt a1 after current attempt a2 replaces it. & MF-11-T \\
+\midrule
+Value & The applied/observed detector is different from the detector authorized by the current attempt. & MF-11-V \\
+\bottomrule\end{tabularx}}
+\evidence{Source: SHARD worksheet, selected responsibility row. Hypothetical deviations; timing budgets provisional.\hfill\hyperlink{shard}{Derivation}}
+\end{frame}
+
+\begin{frame}[t]{KSV-03: Retained Action Provision and Order}
+\small
+\normalfont\robosapiensbook\fontsize{10.5}{13}\selectfont
+\textbf{Responsibility:} retain the active model, command, observed effect, acknowledgement and acknowledged attempt for later consumers.\par\medskip
+{\normalfont\robosapiensbook\fontsize{10.5}{12.5}\selectfont
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{.16\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{.20\textwidth}@{}}
+\toprule
+\textbf{Guideword} & \textbf{Concrete deviation} & \textbf{Derived fault} \\
+\midrule
+Omission & The effect is observed, but required model, command or acknowledgement state is missing. & MF-15-U \\
+\midrule
+Commission & One effect creates an extra acknowledged command entry. & MF-15-C \\
+\midrule
+Early & Knowledge claims deployment before Execute observes the effect. & MF-15-T \\
+\bottomrule\end{tabularx}}
+\evidence{Source: SHARD worksheet, selected responsibility row. Hypothetical deviations; timing budgets provisional.\hfill\hyperlink{shard}{Derivation}}
+\end{frame}
+
+\begin{frame}[t]{KSV-03: Retained Action Timing and Value}
+\small
+\normalfont\robosapiensbook\fontsize{10.5}{13}\selectfont
+\textbf{Responsibility:} retain the active model, command, observed effect, acknowledgement and acknowledged attempt for later consumers.\par\medskip
+{\normalfont\robosapiensbook\fontsize{10.5}{12.5}\selectfont
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{.16\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{.20\textwidth}@{}}
+\toprule
+\textbf{Guideword} & \textbf{Concrete deviation} & \textbf{Derived fault} \\
+\midrule
+Late & No independent persistence budget applies. Stale use is analysed at the later consumer. & N/A \\
+\midrule
+Value — identity & Knowledge attributes a2's observed effect to old or foreign attempt a1. & MF-15-T \\
+\midrule
+Value — content & The local detector is 1 with acknowledgement false, but Knowledge stores model 2 or acknowledgement true. & MF-15-V \\
+\bottomrule\end{tabularx}}
+\evidence{Source: SHARD worksheet, selected responsibility row. Hypothetical deviations; timing budgets provisional.\hfill\hyperlink{shard}{Derivation}}
+\end{frame}

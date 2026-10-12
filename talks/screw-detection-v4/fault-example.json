@@ -1,0 +1,88 @@
+{
+  "schema_version": "campaign-fault-example/1",
+  "case_id": "mix-mf-03-01-delay-000",
+  "baseline_sha256": "daf21702c79d5727b476c5b9f8998edb5ee73b3fa48ca65fca28a41ceeb35167",
+  "budget_seconds": 0.5,
+  "start_record_index": 5,
+  "publication_record_index": 9,
+  "start_record": {
+    "$tag": "Phase",
+    "payload": {
+      "activation": {
+        "activation_id": "X00000000000000000000000000000006",
+        "caused_by": {
+          "$tag": "None"
+        },
+        "loop": [
+          "screw_detection"
+        ],
+        "role": "Monitor",
+        "run_id": "R8"
+      },
+      "arrival": {
+        "journal_time": 1002.0
+      },
+      "knowledge": {
+        "$tag": "Nothing"
+      },
+      "step": {
+        "$tag": "Start",
+        "payload": {
+          "trigger": {
+            "$tag": "SensorDataReceived",
+            "payload": {
+              "detection_type": {
+                "$tag": "Some",
+                "payload": "pc_screen"
+              }
+            }
+          }
+        }
+      }
+    },
+    "schema_version": 2
+  },
+  "publication_record": {
+    "$tag": "Phase",
+    "payload": {
+      "activation": {
+        "activation_id": "X00000000000000000000000000000006",
+        "caused_by": {
+          "$tag": "None"
+        },
+        "loop": [
+          "screw_detection"
+        ],
+        "role": "Monitor",
+        "run_id": "R8"
+      },
+      "arrival": {
+        "journal_time": 1002.015625
+      },
+      "knowledge": {
+        "$tag": "One",
+        "payload": {
+          "global_write_sequence": 6,
+          "key": "FrameRef",
+          "store_epoch": "E3"
+        }
+      },
+      "step": {
+        "$tag": "Event",
+        "payload": {
+          "emission": {
+            "activation_id": "X00000000000000000000000000000006",
+            "ordinal": 1
+          },
+          "name": "observation_recorded",
+          "payload": {
+            "detail": {
+              "$tag": "ObservationRecorded"
+            }
+          }
+        }
+      }
+    },
+    "schema_version": 2
+  }
+}

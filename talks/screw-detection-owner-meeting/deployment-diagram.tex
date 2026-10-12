@@ -1,0 +1,105 @@
+% Slide-shaped adaptation of paper Figure 4, laid out as three tiers:
+% the running loop (top), the journal (middle) and the checker (bottom).
+% Evidence runs downwards in bold; the loop's own control is thin;
+% the proposed feedback is dashed and labelled as not implemented.
+% Coordinates are in points; the origin is the bottom-left corner.
+\begin{tikzpicture}[x=1pt,y=1pt,
+  font=\diagramfont\fontsize{9}{10.5}\selectfont,
+  panel/.style={rounded corners=3pt,line width=1.1pt},
+  title/.style={align=left,font=\diagramfont\bfseries\fontsize{10}{11.5}\selectfont,inner sep=0pt},
+  note/.style={font=\diagramfont\fontsize{8.5}{10}\selectfont,text=black!62,inner sep=0pt},
+  box/.style={rounded corners=2pt,draw=black!60,fill=white,line width=.9pt,
+    align=center,inner xsep=4pt,inner ysep=3pt},
+  phase/.style={box,draw=cyan!55!black,minimum width=46pt,minimum height=19pt},
+  control/.style={-{Latex[length=1.7mm,width=1.4mm]},draw=black!60,line width=.7pt},
+  evidence/.style={-{Latex[length=2.3mm,width=2mm]},draw=black!85,line width=1.6pt},
+  proposed/.style={-{Latex[length=2mm,width=1.7mm]},draw=violet!45!black,line width=.9pt,
+    dash pattern=on 3.5pt off 2.5pt}]
+\hyphenpenalty=10000\relax\exhyphenpenalty=10000\relax
+
+% ---------------------------------------------------------------- top tier
+% Managed system and the synchronous RPC boundary.
+\draw[panel,draw=gray!60,fill=gray!7] (0,140) rectangle (76,222);
+\node[title,anchor=north west] at (5,217) {Managed\\system};
+\node[box,text width=58pt] (arm) at (38,180) {UR5 arm\\+ camera};
+\node[box,text width=58pt] (yolo) at (38,153)
+  {YOLO detectors\\{\color{black!62}\fontsize{8.5}{10}\selectfont adaptive pair\\\texttt{pc\_screen}}};
+\node[box,rotate=90,draw=gray!70,fill=gray!7,minimum width=74pt,minimum height=13pt,
+  inner sep=1pt,font=\diagramfont\fontsize{8.5}{10}\selectfont] (rpc) at (86.5,159) {synchronous RPC};
+
+% MAPLE-K managing system: the loop and the existing producer integration.
+\draw[panel,draw=cyan!55!black,fill=cyan!6] (97,118) rectangle (424,222);
+\node[title,anchor=west] at (104,213) {MAPLE-K managing system};
+
+\node[phase] (monitor) at (130,175) {Monitor};
+\node[phase] (analyze) at (194,175) {Analyze};
+\node[phase] (plan) at (252,175) {Plan};
+\node[phase,line width=1.3pt] (legitimate) at (316,175) {Legitimate};
+\node[phase] (execute) at (389,175) {Execute};
+
+\draw[control,<->] (yolo.east)--(yolo.east -| rpc.south);
+\draw[control] (rpc.south |- monitor)--(monitor.west);
+\draw[control] (monitor)--(analyze);
+\draw[control] (analyze)--(plan);
+\draw[control] (plan)--(legitimate);
+\draw[control] (legitimate)--(execute);
+\draw[control] ([xshift=-12pt]legitimate.north)--++(0,7)-|(plan.north);
+\node[note,anchor=south] at (279,192) {reject $\to$ replan};
+% Model swap: Execute back across the RPC boundary to the detectors.
+\draw[draw=black!60,line width=.7pt] (execute.north)--(execute.north |- 0,205)--(330,205);
+\draw[control] (322,205)--(rpc.east |- 0,205)--(rpc.east);
+\node[note,fill=cyan!6,inner xsep=2pt] at (150,205) {model swap};
+
+% Producer integration inside the managing system.
+\draw[panel,line width=.9pt,draw=cyan!55!black!70,fill=white!60!cyan!6] (104,122) rectangle (418,160);
+\node[anchor=west,inner sep=0pt] at (110,153)
+  {{\bfseries RPIO producer integration}\quad{\color{black!62}\fontsize{8.5}{10}\selectfont in this loop; reusable extraction proposed}};
+\foreach \n in {monitor,analyze,plan,legitimate,execute}
+  \draw[control] (\n.south)--(\n.south |- 0,160);
+\node[box,draw=cyan!55!black,minimum width=150pt,minimum height=20pt] (activations) at (186,134.5)
+  {Callback activations + events\\{\color{black!62}\fontsize{8.5}{10}\selectfont phase context, causal wake}};
+\node[box,draw=green!45!black,minimum width=140pt,minimum height=20pt] (knowledge) at (342,134.5)
+  {Knowledge reads + writes\\{\color{black!62}\fontsize{8.5}{10}\selectfont version, writer}};
+
+% ------------------------------------------------------------- middle tier
+\draw[panel,draw=orange!65!black,fill=orange!7] (0,79) rectangle (276,111);
+\node[title,anchor=north west] at (5,106) {Journal};
+\node[note,anchor=north west,align=left] at (5,94) {Redis Streams\\or file replay};
+\node[box,draw=orange!65!black,minimum width=48pt,minimum height=24pt] (phasestream) at (118,95) {Phase\\stream};
+\node[box,draw=green!45!black,minimum width=52pt,minimum height=24pt] (kstream) at (175,95) {Knowledge\\stream};
+\node[box,draw=orange!65!black,minimum width=56pt,minimum height=24pt] (clock) at (243,95) {Clock\\samples};
+
+\draw[evidence] (activations.south -| phasestream)--(phasestream.north);
+\draw[evidence] ([xshift=-40pt]knowledge.south)--++(0,-12)-|(kstream.north);
+
+% ------------------------------------------------------------- bottom tier
+\draw[panel,draw=violet!60!black,fill=violet!6] (0,0) rectangle (424,70);
+\node[title,anchor=north west] at (5,65) {Trustworthiness\\Checker};
+\node[note,anchor=north west,align=left] at (5,40) {out of loop,\\read-only};
+\node[box,draw=violet!60!black,minimum width=102pt,minimum height=40pt] (decode) at (147,26)
+  {Decode records;\\join reads to writes\\by exact version};
+\node[box,draw=violet!60!black,minimum width=68pt,minimum height=40pt] (typed) at (243,26)
+  {Typed\\observations\\+ clocks};
+\node[box,draw=violet!60!black,minimum width=72pt,minimum height=40pt] (spec) at (319,26)
+  {ScrewDetection\\DSRV spec};
+\node[box,draw=violet!60!black,minimum width=58pt,minimum height=40pt] (findings) at (388,26)
+  {Findings\\\texttt{v\_*}, \texttt{w\_*}\\on Redis};
+\node[box,draw=violet!60!black,minimum width=130pt] (libraries) at (353,60) {MAPLE-K + journal libraries};
+
+\draw[evidence] (phasestream.south)--(phasestream.south |- decode.north);
+\draw[evidence] (kstream.south)--(kstream.south |- decode.north);
+\draw[evidence] (clock.south)--(typed.north);
+\draw[evidence] (decode)--(typed);
+\draw[evidence] (typed)--(spec);
+\draw[evidence] (spec)--(findings);
+\draw[control] (libraries.south -| spec)--(spec.north);
+
+% ------------------------------------------------ proposed feedback + legend
+\draw[proposed] (424,35)--(431,35)--(431,214)--(330,214)--(330,214 |- legitimate.north);
+\node[anchor=east,align=right,font=\diagramfont\fontsize{8.5}{10}\selectfont,text=violet!45!black] at (426,100)
+  {{\bfseries Proposed, not implemented:}\\verdicts + property installation};
+\begin{scope}[font=\diagramfont\fontsize{8.5}{10}\selectfont,text=black!70]
+  \draw[evidence,-] (288,79)--++(14,0) node[right,inner sep=2pt] {evidence};
+  \draw[control,-] (344,79)--++(14,0) node[right,inner sep=2pt] {control};
+\end{scope}
+\end{tikzpicture}

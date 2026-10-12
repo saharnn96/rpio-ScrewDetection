@@ -1,0 +1,502 @@
+%!TEX options=--shell-escape
+\documentclass{include/robosapienspresentation}
+\input{preamble.tex}
+\title{ScrewDetection Trustworthiness\\Evaluation, Ablation and TC Extensions}
+\author{Thomas Wright}
+\institute{Aarhus University}
+\date{RoboSAPIENS project discussion}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+
+
+\begin{frame}[label=overview]{Paper and TC Progress}
+\small
+\begin{itemize}
+\setlength{\itemsep}{.1cm}
+\item \textbf{Fault-based evaluation:} a SHARD-derived catalogue, paired injections and controlled execution.
+\item \textbf{TC latency and capacity:} \LatencyMeasured\ measured detections via Redis at ten rates; sustained delivery up to \SteadyLastSustained\ records/s.
+\item \textbf{RPIO observation contract:} actual callback activations, causal events and the exact Knowledge versions read and written.
+\item \textbf{Consistency ablation:} \VFourCases\ independently classified cases; \VFourPairs\ paired replays.
+\item \textbf{Journal and TC input:} callback/event records and versioned Knowledge history, joined by exact references; live input and replay.
+\item \textbf{TC language extensions:} typed domain values and time, functions with private streams, lazy \texttt{if} and duration units.
+\end{itemize}
+\evidence{\hyperlink{evaluation}{Part I: fault coverage and scaling evaluation}\hfill\hyperlink{latency}{Latency}\hfill\hyperlink{ablation}{Consistency ablation}\hfill\hyperlink{tc-extensions}{Part II: TC extensions and ScrewDetection properties}}
+\end{frame}
+
+\input{owner-introduction-frames.tex}
+
+\begin{frame}[fragile,t]{Journal Evidence for One Adaptation}
+\small
+The journal is an ordered history of observed callback activity and versioned Knowledge. Activation, event and version identities connect what happened with its cause and evidence.
+\vfill
+\textbf{One recorded adaptation:} Analysis publishes an anomaly; Plan proposes a candidate; Legitimate judges it using the named evidence.
+\par\medskip\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\hyphenpenalty=10000\relax\exhyphenpenalty=10000\relax
+\node[talk evidence,text width=2.6cm,inner sep=3pt](analysis) at(1.2,2.3){Analysis \texttt{a1}\\anomaly evidence \texttt{v3}};
+\node[talk state,text width=2.6cm,inner sep=3pt](plan) at(5.55,2.3){Plan \texttt{p1}\\candidate \texttt{v4}};
+\node[talk result,text width=2.6cm,inner sep=3pt](legit) at(9.9,2.3){Legitimate \texttt{l1}\\decision about \texttt{v4}};
+\draw[talk flow](analysis)--node[above,font=\diagramfont\fontsize{7}{9}\selectfont]{anomaly}(plan);
+\draw[talk flow](plan)--node[above,font=\diagramfont\fontsize{7}{9}\selectfont]{proposal}(legit);
+\node[talk evidence,text width=3.6cm](window) at(2.1,.2){Knowledge \texttt{v3}\\entropy evidence + writer \texttt{a1}};
+\node[talk state,text width=3.6cm](candidate) at(8.0,.2){Knowledge \texttt{v4}\\candidate detector + writer \texttt{p1}};
+\draw[talk association](analysis.south)--(window.north west);
+\draw[talk association](plan.south)--(candidate.north west);
+\draw[talk association](legit.south)--(candidate.north east);
+\end{tikzpicture}\par
+\end{frame}
+
+\input{execution-boundary-frames.tex}
+
+\input{../shared/journal-role-alternative-frame.tex}
+
+\input{../shared/journal-message-frame.tex}
+
+\begin{frame}{Observation Architecture: RPIO and TC}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\hyphenpenalty=10000\relax\exhyphenpenalty=10000\relax
+\node[font=\diagramfont\bfseries\small] at(1.5,4.7){RPIO integration};
+\node[font=\diagramfont\bfseries\small] at(5.5,4.7){Recorded evidence};
+\node[font=\diagramfont\bfseries\small] at(9.6,4.7){Trustworthiness Checker};
+\node[talk evidence,text width=2.6cm](callback) at(1.5,3.8){RPIO node\\callbacks};
+\node[talk evidence,text width=2.6cm](phase) at(1.5,2.2){Phase context\\activations and events};
+\node[talk evidence,text width=2.6cm](store) at(1.5,.7){Monitored\\Knowledge store};
+\node[talk state,text width=2.1cm](phase_stream) at(5.5,2.2){Callback/event\\journal};
+\node[talk state,text width=2.1cm](knowledge_stream) at(5.5,.7){Versioned Knowledge\\history};
+\node[talk state,text width=3cm](resolve) at(9.6,2.2){Join exact versions;\\decode typed evidence};
+\node[talk state,text width=3cm](observation) at(9.6,.7){Typed observation\\record + clock};
+\node[talk result,text width=3cm](properties) at(9.6,-.6){DSRV libraries\\+ case study specs};
+\node[talk box,text width=2.1cm](clock) at(5.5,-.6){Clock samples};
+\draw[talk flow](callback)--(phase);
+\draw[talk flow](callback.west)
+  .. controls ([xshift=-1.1cm]callback.west) and ([xshift=-1.1cm]store.west)
+  .. (store.west);
+\draw[talk flow](phase)--(phase_stream);
+\draw[talk flow](store)--(knowledge_stream);
+\draw[talk flow](phase_stream)--(resolve);
+\draw[talk flow](knowledge_stream.east)--(resolve.south west);
+\draw[talk flow](resolve)--(observation);
+\draw[talk flow](clock.east)--(observation.south west);
+\draw[talk flow](observation)--(properties);
+\node[font=\diagramfont\fontsize{8}{10}\selectfont,align=center] at(5.5,3.8){Live Redis or\\file replay};
+\end{tikzpicture}
+\evidence{Two evidence inputs: callback/event records and Knowledge commits. TC joins exact versions before evaluating the properties.}
+\end{frame}
+
+\section{I: Fault Coverage and Scaling Evaluation}
+\begin{frame}[label=evaluation]{Research Questions}
+\begin{itemize}
+\setlength{\itemsep}{.35cm}
+\item \textbf{RQ1: Coverage and detection.} What proportion of catalogue fault variants are detected by the Trustworthiness Checker using the case-study specs?
+\item \textbf{RQ2: Latency and memory.} How quickly does the Trustworthiness Checker report violations, and what memory does it need?
+\item \textbf{RQ3: Ablation.} Which journal capabilities does a monitor need to check consistency properties of a MAPLE-K loop?
+\end{itemize}
+\evidence{RQ2 (\hyperlink{latency}{results}) and RQ3 (\hyperlink{ablation}{results}) are separate studies from the RQ1 campaign.}
+\end{frame}
+
+
+\begin{frame}[label=scenarios]{Provisional Scenario Catalogue (1/2)}
+{\centering\normalfont\robosapiensbook\fontsize{9}{11}\selectfont
+\begin{tabularx}{.96\textwidth}{@{}l>{\raggedright\arraybackslash}p{.25\textwidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+ID & Scenario & Intended behaviour \\
+\midrule
+SC-01 & Healthy adaptive cycles & Deliver detections and maintain a healthy window; no adaptation. \\
+SC-02 & Non-adaptive task & Deliver detection using its task-specific detector; no adaptive history or swap. \\
+SC-03 & Successful adaptation & Accept the first candidate, deploy it, reset evidence and observe a healthy new window. \\
+\rowcolor{orange!12}
+\textbf{SC-04$^\dagger$} & Rejection then acceptance & Retry with changed evidence, accept and deploy; the candidate may be unchanged. \\
+\rowcolor{orange!12}
+\textbf{SC-05$^\dagger$} & Missing uncertainty & Keep delivering detections without fabricating entropy; resume accumulation when evidence returns. \\
+\bottomrule
+\end{tabularx}\par}
+\par\smallskip{\footnotesize\textcolor{orange!65!black}{$^\dagger$ Revision or confirmation pending.}}
+\end{frame}
+
+\begin{frame}{Provisional Scenario Catalogue (2/2)}
+{\centering\normalfont\robosapiensbook\fontsize{9}{11}\selectfont
+\begin{tabularx}{.96\textwidth}{@{}l>{\raggedright\arraybackslash}p{.25\textwidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+ID & Scenario & Intended behaviour or assessment \\
+\midrule
+\rowcolor{orange!12}
+\textbf{SC-06$^\dagger$} & Invalid uncertainty & Identify a finite entropy value outside [0, 1] and its retained propagation. \\
+SC-07 & Illumination excursion & Restore illumination; brightness is a diagnostic environment condition. \\
+SC-08 & Valid-domain degradation & Assess recovery after adaptation, including partial improvement and oscillation. \\
+\rowcolor{orange!12}
+\textbf{SC-09$^\dagger$} & Unsuccessful termination & Abort after retry exhaustion or when no distinct candidate exists; release planning. \\
+\bottomrule
+\end{tabularx}\par}
+\par\smallskip{\footnotesize\textcolor{orange!65!black}{$^\dagger$ Revision or confirmation pending.}}
+\par\medskip\small
+A degraded input condition, a fault in managing it and failure to recover are distinct catalogue strata.
+\end{frame}
+
+\input{property-correspondence-frames.tex}
+
+\input{workflow-sequence-frames.tex}
+
+\begin{frame}{Service Obligations: Sensing and Adaptation Admission}
+{\centering\normalfont\robosapiensbook\fontsize{9}{11}\selectfont
+\begin{tabularx}{.96\textwidth}{@{}l>{\raggedright\arraybackslash}p{.28\textwidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+ID & Provider $\rightarrow$ consumer & Required responsibility \\
+\midrule
+SV-01 & Monitor/Managed system $\rightarrow$ Analysis & Capture and deliver the requested cycle's frame, task and measured metadata. \\
+SV-02 & Analysis/Managed system $\rightarrow$ evidence consumers & Use the correct task/detector; provide detection and uncertainty with honest absence. \\
+SV-03 & Analysis $\rightarrow$ detection requester & Deliver the request's detection independently of adaptation termination. \\
+SV-04 & Analysis $\rightarrow$ Plan & Admit an eligible adaptation episode once, with its triggering evidence. \\
+SV-05 & Plan $\rightarrow$ Legitimate & Propose a known, approved detector distinct from the incumbent; after rejection, change the plan or its evidence, or cancel. \\
+\bottomrule
+\end{tabularx}\par}
+\end{frame}
+
+\begin{frame}{Service Obligations: Decisions and Effects}
+{\centering\normalfont\robosapiensbook\fontsize{9}{11}\selectfont
+\begin{tabularx}{.96\textwidth}{@{}l>{\raggedright\arraybackslash}p{.28\textwidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+ID & Provider $\rightarrow$ consumer & Required responsibility \\
+\midrule
+SV-06 & Managed system/Legitimate $\rightarrow$ decision & Reassess the intended candidate over the intended window; report evidence provenance and completeness. \\
+SV-07 & Legitimate $\rightarrow$ Execute & Authorise the candidate justified by this attempt's evidence. \\
+SV-08 & Legitimate $\rightarrow$ Plan & A justified rejection requests a different plan within the retry budget. \\
+SV-09 & Execute/Managed system $\rightarrow$ managing loop & Apply the authorised detector and observe its local effect. \\
+SV-10 & Plan, Legitimate or \mbox{Execute} $\rightarrow$ episode consumers & Report a truthful terminal outcome: applied or bounded abort. \\
+\bottomrule
+\end{tabularx}\par}
+\end{frame}
+
+\begin{frame}{Knowledge Obligations: Evidence and Retained State}
+{\centering\normalfont\robosapiensbook\fontsize{10}{12}\selectfont
+\begin{tabularx}{.96\textwidth}{@{}l>{\raggedright\arraybackslash}p{.27\textwidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+ID & Retained concept & Required responsibility \\
+\midrule
+KSV-01 & Cycle evidence & Retain frame, detection, aligned history and mean; reset evidence on deployment. \\
+KSV-02 & Adaptation episode & Retain planning, candidate, attempt, validation and retry state through start, retry and closure. \\
+KSV-03 & Deployed action & Retain the active detector, command, observed effect, acknowledgement and acknowledged attempt. \\
+\bottomrule
+\end{tabularx}\par}
+\end{frame}
+
+\begin{frame}{Managed-System Conditions}
+\small
+Three catalogue classes describe the uncertainty supplied by the managed detector.
+\par\medskip
+{\centering\normalfont\robosapiensbook\fontsize{10}{12}\selectfont
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{.32\textwidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Condition & Generated situation \\
+\midrule
+\rowcolor{orange!12}
+\texttt{MC-01-STARVE} & Sustain missing qualifying uncertainty across ten adaptive requests. \\
+\rowcolor{orange!12}
+\texttt{MC-02-DOMAIN} & Supply a finite uncertainty value outside [0, 1]; follow its retention in the window. \\
+\texttt{MC-04-DEGRADE} & Supply a full valid-domain window whose mean exceeds 0.35. \\
+\bottomrule
+\end{tabularx}\par}
+\end{frame}
+
+\begin{frame}{Managing-Loop Faults from Service Obligations}
+\small
+The 60 managing-loop classes concern how required work is performed and delivered.
+\begin{enumerate}
+\setlength{\itemsep}{.25cm}
+\item \textbf{Select the obligation.} Identify the provider, consumer and activating request or event in SV-01--SV-10 or KSV-01--KSV-03.
+\item \textbf{Derive a deviation.} Apply Omission, Commission, Early, Late or Value where applicable. For example, Late delivery of SV-01 gives MF-03-01.
+\item \textbf{Generate a concrete variant.} Suppress a producer publication, repeat an application call, or mutate a recorded value, time or causal association.
+\end{enumerate}
+\par\medskip
+Record the obligation and guideword, causal owner, changed boundary and independent fault predicate. Map the expected finding afterwards; a managed condition alone does not establish a service fault.
+\end{frame}
+
+\begin{frame}{Closed-Loop Outcome Failures}
+\small
+Seven catalogue classes judge what an adaptation response achieves.
+\begin{itemize}
+\setlength{\itemsep}{.22cm}
+\item \textbf{Termination:} a justified abort leaves the objective unmet, or the response remains unfinished beyond its declared horizon.
+\item \textbf{Execution:} the observed deployment effect is absent or differs from the authorised detector.
+\item \textbf{Recovery:} uncertainty remains above 0.35 after partial improvement, negligible change or regression over the comparison window.
+\item \textbf{Stability:} a third deployment occurs within ten minutes.
+\end{itemize}
+\par\medskip
+Use controlled scenarios or paired journal mutations to vary termination, deployment and post-action uncertainty. Retain the episode identity, comparison window or horizon and outcome evidence.
+\par\medskip
+Record a service fault and its resulting outcome under their separate catalogue classes. A correctly executed protocol can still fail to recover.
+\end{frame}
+
+\begin{frame}{SHARD Guidewords for Service Deviations}
+\small
+Apply each guideword to the required behaviour of each service.
+\par\medskip
+{\normalfont\robosapiensbook\fontsize{9}{11}\selectfont
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Guideword & Service deviation & ScrewDetection example \\
+\midrule
+Omission & A required action or result is absent. & Observation publication is missing (MF-01-U). \\
+Commission & An extra or unrequested action occurs. & Two detector calls serve one Analysis request (MF-04-C). \\
+Early & An action occurs before its prerequisites. & Detection precedes readiness of the correct frame or detector (MF-02-INF). \\
+Late & An action is overdue or its evidence is stale. & Observation publication exceeds its budget (MF-03-01). \\
+Value & Content, selection or association is incorrect. & The deployed detector differs from the authorised choice (MF-11-V). \\
+\bottomrule
+\end{tabularx}}
+\end{frame}
+
+\begin{frame}{SHARD Example: Late Observation Delivery}
+\small
+\begin{enumerate}
+\setlength{\itemsep}{.22cm}
+\item \textbf{Start with the service obligation (SV-01).}\\
+Monitor/Managed system must deliver the requested cycle's frame reference, task and metadata to Analysis.
+\item \textbf{Apply the guideword Late.}\\
+What if that observation arrives too late for Analysis to proceed on time?
+\item \textbf{Define the candidate fault (MF-03-01).}\\
+The matching \texttt{observation\_recorded} publication arrives more than \ExampleBudgetSeconds\,s after Monitor \texttt{Start}, the recorded request boundary.
+\item \textbf{Construct a test of that fault.}\\
+Keep the start fixed; delay the publication and subsequent records. The campaign includes 95 predeclared MF-03-01 variants; the next slide shows one.
+\end{enumerate}
+\evidence{Derivation: SV-01 $+$ Late $\rightarrow$ worksheet cell W-SV-01-L $\rightarrow$ MF-03-01.}
+\end{frame}
+
+\begin{frame}{Paired Timing Injection: MF-03-01}
+\small
+The Monitor request stays fixed. The first observation publication and all later records move by \ExampleInjectedSeconds\,s.
+\par\medskip
+\centering
+\begin{tikzpicture}[x=9cm,y=1cm,font=\robosapiensbook\footnotesize]
+\draw[->,black!70] (0,-.85) -- (1.08,-.85);
+\node[anchor=north east] at (1.08,-1.18) {Seconds from request};
+\foreach \t in {0,.25,.5,.75,1} {\draw (\t,-.8) -- (\t,-.9); \node[below] at (\t,-.9) {\t};}
+\draw[densely dashed,orange!65!black,thick] (\ExampleBudgetSeconds,-.65) -- (\ExampleBudgetSeconds,2.1);
+\node[anchor=south west,text=orange!65!black] at (\ExampleBudgetSeconds,2.1) {Budget: \ExampleBudgetSeconds\,s};
+\node[left] at (0,1.3) {Baseline};
+\node[left] at (0,0) {Mutant};
+\draw[cyan!55!black,very thick] (0,1.3) -- (\ExampleBaselineSeconds,1.3);
+\fill[cyan!55!black] (\ExampleBaselineSeconds,1.3) circle (2.4pt);
+\node[anchor=south west] at (.1,1.3) {Publication: \ExampleBaselineSeconds\,s};
+\draw[violet!60!black,very thick] (0,0) -- (\ExampleMutantSeconds,0);
+\fill[violet!60!black] (\ExampleMutantSeconds,0) circle (2.4pt);
+\node[anchor=south west] at (\ExampleMutantSeconds,.08) {Publication: \ExampleMutantSeconds\,s};
+\draw[black,thick] (0,-.3) -- (0,1.7);
+\node[anchor=south east] at (0,1.7) {Same request};
+\end{tikzpicture}
+\par\medskip
+\raggedright
+\ExampleBaselineSeconds\,s is within budget; \ExampleMutantSeconds\,s exceeds it. The mutant triggers \texttt{v\_mf03\_01\_budget} at the delayed publication.
+\note{Campaign case mix-mf-03-01-delay-000: request at 1002 s; effect and finding at record 9. These are journal times, not physical latency measurements.}
+\end{frame}
+
+\begin{frame}{MF-03-01: Fault Condition and Detection}
+\small
+Match Monitor \texttt{Start} and \texttt{observation\_recorded} by the same activation identity. At the publication, the timing condition is:
+\[
+  t_{\mathrm{publication}} - t_{\mathrm{start}} > \ExampleBudgetSeconds\,\mathrm{s}
+\]
+{\centering\normalfont\robosapiensbook\fontsize{10}{12}\selectfont
+\begin{tabular}{@{}llll@{}}
+\toprule
+Trace & Elapsed time & Over budget? & MF-03-01 finding \\
+\midrule
+Baseline & \ExampleBaselineSeconds\,s & No & Absent \\
+Mutant & \ExampleMutantSeconds\,s & Yes & Present at record \ExampleFindingTick \\
+\bottomrule
+\end{tabular}\par}
+\par\medskip
+\begin{itemize}
+\setlength{\itemsep}{.15cm}
+\item \textbf{Fault validity:} the retained times establish overdue delivery independently of the checker verdict.
+\item \textbf{Detection:} the mutant produces \texttt{v\_mf03\_01\_budget} at the changed publication; it is absent from the baseline findings.
+\item \textbf{Class credit:} this specific finding establishes the reported detection. A broad deadline alarm alone would not suffice.
+\end{itemize}
+\note{One of 95 detected MF-03-01 campaign variants. Record 9 is an observation position, not a physical latency measurement. Other baseline findings are retained.}
+\end{frame}
+
+
+\begin{frame}{Representative Campaign Mutations}
+{\centering\normalfont\robosapiensbook\fontsize{9}{11}\selectfont
+\begin{tabularx}{.94\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Class & Generated fault & Journal mutation \\
+\midrule
+\rowcolor{orange!12}
+\textbf{MC-02-DOMAIN} & Uncertainty lies outside its valid domain. & Replace the uncertainty value. \\
+MF-02-INF & Detection cites an earlier frame path. & Substitute an earlier admitted FrameRef path. \\
+MF-03-01 & Observation delivery exceeds its 0.5 s budget. & Delay the publication and subsequent records. \\
+MF-04-V & The detector used differs from the required choice. & Replace the recorded detector identifier. \\
+MF-13-V & The uncertainty aggregate has the wrong value. & Replace RunningAvg with an in-domain value. \\
+MF-14-V & The replanning counter has the wrong value. & Replace the recorded counter. \\
+\bottomrule
+\end{tabularx}\par}
+\par\medskip
+\small Each singleton recipe declares one operator, target and parameter tuple before replay.
+\note{Examples from the completed campaign. All 3,000 mutations passed independent validity and activation checks. These are edits to one captured execution.}
+\end{frame}
+
+\begin{frame}{Fault Campaign: Outcomes by Category}
+\centering
+{\chartgenfont\resizebox{.92\textwidth}{!}{\chartgen[width=640bp,fit,theme=figures/projected-chart.theme.json]{figures/campaign-categories.spec.json}}}
+\color{black}
+\typeout{Campaign category chart route: \chartgenRoute}
+\par\medskip\raggedright\small
+\textbf{Results: \CampaignDetected\ detected; \CampaignMissed\ unexpected misses.}\\
+Closed-loop failures were not sampled.
+\note{Results cover 3,000 scheduled mutations across 18 classes. MF-02-INF detected 529/529 cases, credited to v_tw_m01_frame_path; MF-01-C and MF-05-C detected 62/62 each. These are descriptive outcomes for mutations of one captured execution, with unequal class allocations and related parameter sweeps, using dataflow only. Stable baseline findings are retained; only expected differential findings earn detection credit. The evidence does not establish universal catalogue coverage, deployed-system reliability, image authenticity, perception ground truth or physical actuation. MF-14-V detected 33/36; its three misses replace the first counter at record index 4 from 0 to 1, 2 or 3, and their cause remains undiagnosed. MF-13-V detected all 183 aggregate-value variants. Every scheduled case passed well-typedness, applicability, activation and replay-completion checks, with at least 120 seconds of post-effect observation. Source identities, audits and evidence construction are documented in README.md and figures/campaign-provenance.json.}
+\end{frame}
+\color{black}
+
+\begin{frame}{Fault Campaign: Fault Classes (1/2)}
+\centering
+{\chartgenfont\resizebox{.915\textwidth}{!}{\chartgen[width=640bp,fit,theme=figures/projected-chart.theme.json]{figures/campaign-classes-1.spec.json}}}
+\color{black}
+\typeout{Campaign chart 1 route: \chartgenRoute}
+\par\smallskip\raggedright\small
+MF-02-INF: \CampaignFrameDetected/\CampaignFrameCases\ detected using frame-path provenance.
+\end{frame}
+\color{black}
+
+\begin{frame}{Fault Campaign: Fault Classes (2/2)}
+\centering
+{\chartgenfont\resizebox{.92\textwidth}{!}{\chartgen[width=640bp,fit,theme=figures/projected-chart.theme.json]{figures/campaign-classes-2.spec.json}}}
+\color{black}
+\typeout{Campaign chart 2 route: \chartgenRoute}
+\par\medskip\raggedright\small
+MF-01-C and MF-05-C: 62/62 detected in each class.\\
+MF-14-V: \CampaignCounterDetected/\CampaignCounterCases; three initial-counter mutations remain undetected.
+\end{frame}
+\color{black}
+
+\begin{frame}[label=latency]{RQ2: Runtime Verification Latency}
+\small
+Recorded observation journals delivered to the actual TC through Redis.\par\smallskip\textbf{Rerun pending on the selected design.}
+\par\medskip\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\hyphenpenalty=10000\relax\exhyphenpenalty=10000\relax
+\node[talk evidence,text width=2.0cm](input) at(1.2,0){Journal\\Redis Streams};
+\node[talk state,text width=2.9cm](tc) at(5.4,0){Measured TC\\full ScrewDetection spec};
+\node[talk result,text width=2.2cm](output) at(9.7,0){All original outputs\\Redis Pub/Sub};
+\draw[talk flow](input)--(tc);
+\draw[talk flow](tc)--(output);
+\end{tikzpicture}\par
+\medskip\raggedright
+\textbf{Start:} immediately before the decisive record's XADD client call.\\
+\textbf{Stop:} independent receipt of the first true named finding.
+\par\medskip
+Includes the input call, transport, TC processing, publication and subscriber scheduling. A fresh checker and namespace for every trial.
+\par\medskip
+
+\note{
+\small
+\begin{itemize}
+\setlength{\itemsep}{.2cm}
+\item \textbf{Tool delivery latency:} decisive evidence to verdict receipt. Startup and semantic evidence-collection time are excluded. The live simulation and perception pipeline did not run during timing.
+\item \textbf{Controlled sustained loads:} the 65-cycle scenario (1,414 records) paced at 128--2,048 records/s, about 6--94 cycles/s. The real application runs at about 0.5 cycles/s, far below the lowest rate.
+\item \textbf{Schedule:} 30 measured trials per witness and rate, in rounds visiting every cell in random order; one warm-up and one quiet control per cell. Three rates were added after the main sweep to locate saturation, measured the same way.
+\item \textbf{Deadline witness:} an already-late response is supplied. Detection during silence and timer quantisation are not evaluated.
+\item \textbf{Shared host:} CPUs pinned (checker, sender, receiver, Redis); each trial waits until those CPUs are quiet. Medians agree between low-load and high-load trials; this is not an idle-machine bound.
+\end{itemize}
+}
+\end{frame}
+
+\begin{frame}{Experimental Set: Latency and Memory}
+\small
+One 65-cycle execution (1,414 journal records), with six fault witnesses and its unchanged control.
+\par\medskip
+{\centering\normalfont\robosapiensbook\fontsize{9}{11}\selectfont
+\begin{tabularx}{.96\textwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Witness & Fault condition \\
+\midrule
+Uncertainty & Invalid uncertainty in a detection result. \\
+Model selection & Detection uses the wrong perception model. \\
+Acceptance & A candidate is accepted with incomplete validation evidence. \\
+Applied effect & Application of the accepted plan is not acknowledged. \\
+Response deadline & The observation response arrives after its deadline. \\
+Recovery & Degradation remains unresolved after a ten-sample assessment. \\
+\bottomrule
+\end{tabularx}\par}
+\par\medskip
+\textbf{Latency:} 6 witnesses $\times$ 10 input rates $\times$ 30 repetitions = \LatencyMeasured\ detections; 128--2,048 records/s.
+\par\smallskip
+\textbf{Memory and capacity:} a healthy \ReplayRecords-record capture; 60\,s of paced delivery per rate and three measured offline replays.
+\note{Each witness is a controlled edit of the same native captured execution, with decisive evidence checked independently. Every witness/rate cell has one unchanged control and one excluded warm-up. The healthy long capture supplies the steady-delivery and offline-replay measurements; it is distinct from the 1,414-record latency fixture. Exact original subjects and hashes are preserved in latency/provenance.json and the experiment manifest.}
+\end{frame}
+
+\begin{frame}{RQ2: Fault-to-Verdict Latency}
+\small
+Six violation witnesses; thirty trials per witness and rate.
+\par\smallskip
+{\centering\normalfont\robosapiensbook\fontsize{9}{11}\selectfont
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Records/s & $n$ & Median (ms) & p95 (ms) & Maximum (ms) \\
+\midrule
+\LatencyRows
+\bottomrule
+\end{tabular}\par}
+\par\smallskip
+\LatencyMeasured\ measured detections, all valid; \LatencyControls\ quiet controls; \LatencyWarmups\ warm-ups excluded.
+\par\smallskip
+\textbf{Evaluation host (neo):} Intel Core i7-13700F, 16 cores, 24 threads; 64 GiB RAM; Fedora Linux 44.
+\note{The median stays near 1.2--1.7 ms up to 1,280 records/s; the p95 grows from 1,024 records/s as trials begin to queue, and from 1,536 records/s the checker falls behind within a trial. All outliers are retained. p95 uses the nearest-rank empirical quantile. The 606 ms maximum at 768 records/s occurred during a backup at load average 95.}
+\end{frame}
+
+\begin{frame}[label=capacity]{RQ2: Sustained Throughput and Memory}
+\small
+Healthy recorded execution paced into Redis for 60\,s per rate. Keeps up: rate within $\pm$5\,\% and backlog at most 1\,s.
+\par\smallskip
+{\centering\normalfont\robosapiensbook\fontsize{8}{9.6}\selectfont
+\begin{tabular}{@{}rrcrrr@{}}
+\toprule
+Records/s & Cycles/s & Keeps up & Max backlog (s) & Input lag p99 (ms) & Checker RSS (MiB) \\
+\midrule
+\SteadyRows
+\bottomrule
+\end{tabular}\par}
+\par\smallskip
+Sustained to \SteadyLastSustained\ records/s; behind from \SteadyFirstFailed. Checker peak RSS: \SteadyMinMiB--\SteadyMaxMiB\,MiB. Offline replay: \ReplayRecordsPerSecond\ records/s (\ReplayCyclesPerSecond\ cycles/s), \ReplayMegaInstructions\,M instructions/record, \ReplayPeakMiB\,MiB.
+\note{One steady pass per rate; additional rates were added after the main run to locate the saturation point. At 1,536 records/s the checker keeps up only narrowly (0.74 s peak backlog). Checker peak memory stays flat at 96--99 MiB across all rates. The offline replay processes the \ReplayRecords-record capture through the file source: 1 warm-up and 3 measured runs, medians reported. The capacity is about 150 times the real application's operating rate of about 0.5 cycles/s.}
+\end{frame}
+
+\begin{frame}[label=latency-distribution]{RQ2: Latency Distribution}
+\centering
+{\chartgenfont\resizebox{.96\textwidth}{!}{\chartgen[width=960bp,fit,theme=figures/distribution-chart.theme.json]{figures/latency-ecdf.spec.json}}}
+\color{black}
+\typeout{ECDF latency chart route: \chartgenRoute}
+\par\smallskip\raggedright\small
+Within 5 ms: \LatencyWithinFiveByRate\ records/s.
+\note{Empirical cumulative distribution of the measured detections at 256 records/s and at the saturation rates 1,152, 1,280 and 1,408 records/s added around the knee, pooled over six equally represented witnesses: 180 samples per rate, thirty per witness. The other rates are in the results table; the tails at 1,536 and 2,048 records/s (up to 2.3 s) would compress every other curve. Each step counts measurements at or below the latency on the horizontal axis. Horizontal dotted lines mark 50\% and 95\%; the results table uses nearest-rank p95. All outliers remain included.}
+\end{frame}
+\color{black}
+
+\begin{frame}{RQ2: Median Latency Across Witnesses}
+\centering
+{\chartgenfont\resizebox{.96\textwidth}{!}{\chartgen[width=800bp,height=380bp,fit,theme=figures/projected-chart.theme.json]{figures/latency-witness-median.spec.json}}}
+\color{black}
+\typeout{Median latency chart route: \chartgenRoute}
+\par\medskip\raggedright\small
+Thirty trials per witness and rate.
+\end{frame}
+\color{black}
+
+\begin{frame}{RQ2: p95 Latency Across Witnesses}
+\centering
+{\chartgenfont\resizebox{.96\textwidth}{!}{\chartgen[width=800bp,height=380bp,fit,theme=figures/projected-chart.theme.json]{figures/latency-witness-p95.spec.json}}}
+\color{black}
+\typeout{Latency chart route: \chartgenRoute}
+\par\medskip\raggedright\small
+Thirty trials per witness and rate.
+\end{frame}
+\color{black}
+
+
+\input{ablation-v4-frames.tex}
+
+\section{II: TC Extensions and ScrewDetection Properties}
+
+\input{tc-v4-frames.tex}
+
+
+\end{document}

@@ -1,0 +1,100 @@
+{
+  "input_sha256": "cd8de62de73c7c0de3f1b803e9be07e956fd8a2ca79c36338c809ba2930e53e4",
+  "impact_provenance_sha256": "27f4a39f3ea963d830f14a8d7d93f5c827d770dd51c56929f934a616227be900",
+  "latency_provenance_sha256": "d60681b48f419c29050d4c959bc09f27e8b6d217f592dc3dc7a12a69de546098",
+  "python": "/home/twright/Documents/Research/Repositories/robosapiens-trustworthiness-checker2-fault-based-evaluation/.local-design/evaluation-diagrams-venv/bin/python",
+  "chartgen_version": "0.1.0",
+  "native_binding": "/home/twright/worktrees/chartgen-label-wrap-f22c500/target/release/libchartgen_luatex.so",
+  "native_sha256": "8d84aca4a88b599353edbc0736c9caab67df37b5e23df8d63d4212f5af4dd4dd",
+  "renderer_source": {
+    "schema_version": "statistical-chartgen-build/1",
+    "base_commit": "b38c992fe7f5edcdfad99cad558517b9b8f3febb",
+    "patch_source": "/home/twright/Documents/Research/Repositories/chartgen-statistical-charts/statistical-charts.patch",
+    "patch_sha256": "ab3808d0cb45c0330dfde9c90a03fc4eb17be7cffca5fca5ffd3e4cdd8dc713b",
+    "patch_commit": "50b5b9773dbcbd1e8c9975c9bc3e107f00496bb6",
+    "additional_commits": [
+      {
+        "commit": "f22c500fd22cb4022abf88904d6c151d8243d8ef",
+        "subject": "Let a theme set the luminance below which heatmap values are light"
+      }
+    ],
+    "native_sha256": "8d84aca4a88b599353edbc0736c9caab67df37b5e23df8d63d4212f5af4dd4dd",
+    "build_command": "cargo build --release -p chartgen-luatex",
+    "local_patch": {
+      "file": "label-wrap.patch",
+      "sha256": "42a40b94ec1fe6c421059761ec2f5fe6eb911f7c458dff6e493e3c52cc63f341",
+      "applied_to": "f22c500fd22cb4022abf88904d6c151d8243d8ef",
+      "source_sha256": {
+        "crates/chartgen-layout/src/lib.rs": "0876fee1e01e2691e1c061bc35808bfc26358e59d6ee0b6b7e6b936391b116d6",
+        "crates/chartgen-layout/src/labelwrap.rs": "d1df6bfb352676b8486509d4ee27ce2745f35b778d328f31616b4a9d33a62e49"
+      }
+    },
+    "source_checkout": "/home/twright/worktrees/chartgen-label-wrap-f22c500",
+    "rebuild_note": "Rebuilt on neo on 10 Oct 2026 from f22c500 plus label-wrap.patch (source hashes above match) because the original module (a4ef2978...) was not on neo; release builds are not bit-reproducible."
+  },
+  "backend": "latex",
+  "stage": "data-preparation",
+  "measurement_engine": "LuaLaTeX (in-document)",
+  "font_family": "Gotham Book",
+  "font_sha256": {
+    "Gotham-Black.ttf": "1686888590f1f623c28071a364efdad2151437f1f3a83111b0d1c237b3e52669",
+    "Gotham-BlackItalic.ttf": "8b124e1b41fe61d1b13d4118b6aea02cc8b70e94e3646224a9f13e6773293dd2",
+    "Gotham-Bold.ttf": "1ba5deee5ba7db155c23554705e9b9c812389d03060531e310e9b70bc4be800b",
+    "Gotham-BoldItalic.ttf": "f70ef1dbf6c9b580bdcff929a1668f08caf27f63b139aca12791b81ad483012c",
+    "Gotham-Book.ttf": "2567d7a267a93cdab7551a40a838d0057d3d02685746c445278d6de182d32c1a",
+    "Gotham-BookItalic.ttf": "2cd48ba1bf3241b54feaf92996d2b8c9a864cf7a099bbad6a1565ae8ae586313",
+    "Gotham-Light.ttf": "8e4449e45d05f0bdb49f24851e1df94bc98b155237aba8f23b5513806921b494",
+    "Gotham-LightItalic.ttf": "479d65d8432421da25672fd7a64ed6256b116370da420d464bce8a556f2c6653",
+    "Gotham-Medium.ttf": "eca5bb46ee668a9dc56daa0ff6be68ea429fa2a9963036d20667adfdebe12899",
+    "Gotham-MediumItalic.ttf": "f24cd77318c239a2211ea8382efa423e81b21e515b902fbf707b7996f1b99a45",
+    "Gotham-Thin.ttf": "4b8a2481d15b42ccfd28d6a95bc81d7e978db967be2a8eefe2b80d88a1a7fba0",
+    "Gotham-ThinItalic.ttf": "5b830990296677685e8f3496c49c3ab5e6c0b2155dc0dececef456c11f588f97",
+    "Gotham-Ultra.ttf": "610ac3938eca70866c3cc0eadc9d88e3af543fa7412776a7e54ae921d7a7a07c",
+    "Gotham-UltraItalic.ttf": "db0953864ba4199453c981f3e7c81f4cb24cfd95b3f79c65281b6f0d9f8befac",
+    "Gotham-XLight.ttf": "cffcf3b236dae2028c8dcd7fb5c83477792355f64598808139bc142afac81efe",
+    "Gotham-XLightItalic.ttf": "b8315122e2ed20fb99149d067ed2e5cc2b00ea11cdedfbded64e0cb7be487fae"
+  },
+  "stylesheet_sha256": "e987e21daa9751737033dc2d91dcd01163a7a786c6cc8c98c9e0a03ecac1a080",
+  "theme_sha256": "9ec10ddc32d37af5ac73495585d4bc40850bacdbb58cb35d7a12282809d92408",
+  "distribution_stylesheet_sha256": "da5059784761ccc6d7f83ad58e4f47fbed2bc1abd6f3fa180d755c4118f809c7",
+  "distribution_theme_sha256": "550877925cd6cba68f2284a5639146a1167498b013d2e97f77e8f08bb2825fa0",
+  "adapter_sha256": {
+    "chartgen.sty": "b790dd2f353f3462a544dc251439bd30dcf370808566d72125c7dce9b327ee1d",
+    "chartgen.lua": "bbad63f6a96b3656b562a1ee78f8723a6af2376351880286ee6f8d79bc6e3d85"
+  },
+  "preparation_sha256": "33b3fd1177b5a63b0c19c0e9c3dd1d8d1917fde781d53c4657d1f5ae7362e8ed",
+  "charts": [
+    {
+      "id": "campaign-categories",
+      "status": "prepared-for-latex"
+    },
+    {
+      "id": "campaign-classes-1",
+      "status": "prepared-for-latex"
+    },
+    {
+      "id": "campaign-classes-2",
+      "status": "prepared-for-latex"
+    },
+    {
+      "id": "latency-ecdf",
+      "status": "prepared-for-latex"
+    },
+    {
+      "id": "latency-witness-median",
+      "status": "prepared-for-latex"
+    },
+    {
+      "id": "latency-witness-p95",
+      "status": "prepared-for-latex"
+    },
+    {
+      "id": "ablation-survival",
+      "status": "prepared-for-latex"
+    },
+    {
+      "id": "ablation-capability",
+      "status": "prepared-for-latex"
+    }
+  ]
+}

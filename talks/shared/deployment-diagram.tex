@@ -1,0 +1,16 @@
+% Preserve the owner diagram's composition; correct its journal and findings.
+\begin{tikzpicture}
+\node[anchor=south west,inner sep=0] (deployment) at (0,0)
+  {\includegraphics[width=\textwidth]{figures/paper-fig4.pdf}};
+\begin{scope}[x={(deployment.south east)},y={(deployment.north west)}]
+  % Keep the original phase and Knowledge stream boxes.
+  % Their exact references are joined in the TC input projection.
+  \fill[white] (.748,.055) rectangle (.855,.345);
+  \node[align=center,text width=.107\textwidth,font=\diagramfont\fontsize{6}{7}\selectfont]
+    at (.802,.20) {Join by exact\\version; then\\decode records};
+  % These roots expose named Boolean findings rather than the earlier aliases.
+  \fill[white] (.881,.112) rectangle (.991,.234);
+  \node[align=center,font=\diagramfont\fontsize{6}{7}\selectfont]
+    at (.935,.172) {Boolean outputs\\on Redis};
+\end{scope}
+\end{tikzpicture}

@@ -1,0 +1,41 @@
+\begin{frame}[t,label=scenarios]{Scenario Overview: Baselines and Missing Evidence}
+\small
+\normalfont\robosapiensbook\fontsize{10.5}{13}\selectfont
+\begin{itemize}\setlength{\itemsep}{.16cm}
+\item \textbf{SC-01 — Healthy adaptive cycles:} collect a healthy window; deliver detections without unnecessary adaptation.
+\item \textbf{SC-02 — Non-adaptive task:} use its fixed task model; deliver the detection without an adaptive window or swap.
+\item \textbf{SC-03 — Successful adaptation:} degraded window \(\rightarrow\) first candidate accepted \(\rightarrow\) acknowledged swap \(\rightarrow\) healthy follow-up.
+\item \textcolor{orange!65!black}{\textbf{SC-04 — Rejection then acceptance:} reject once; re-propose the same candidate with changed evidence; accept and recover. $^\dagger$}
+\item \textcolor{orange!65!black}{\textbf{SC-05 — Missing uncertainty:} 10 requests with absent uncertainty, then 10 valid observations; preserve honest absence. $^\dagger$}
+\end{itemize}\par\smallskip\footnotesize $^\dagger$ Revision or confirmation pending.
+\evidence{Source: SHARD worksheet, bounded scenarios. Feasibility does not imply an existing capture.\hfill\hyperlink{scenarios}{Scenarios}}
+\end{frame}
+
+\begin{frame}[t]{Scenario Overview: Conditions and Conformance}
+\small
+\normalfont\robosapiensbook\fontsize{10.5}{13}\selectfont
+\begin{itemize}\setlength{\itemsep}{.16cm}
+\item \textcolor{orange!65!black}{\textbf{SC-06 — Invalid uncertainty:} one finite sample outside [0,1]; track the managed condition and its propagation. $^\dagger$}
+\item \textbf{SC-07 — Illumination excursion:} vary and restore lighting; an environment dimension independent of a detector swap.
+\item \textbf{SC-08 — Degradation and oscillation:} a/b follow up to two episodes; c uses three episodes in 60 cycles for stability.
+\item \textcolor{orange!65!black}{\textbf{SC-09 — Unsuccessful termination:} a exhausts four rejections on changed evidence; b has no distinct candidate. $^\dagger$}
+\item \textbf{SC-10 — Causal replay or duplicate:} perturb one declared handoff to examine conformance.
+\end{itemize}\par\smallskip\footnotesize $^\dagger$ Revision or confirmation pending.
+\evidence{Source: SHARD worksheet. SC-07 is environmental; SC-10 is not a primary derivation source.\hfill\hyperlink{scenarios}{Scenarios}}
+\end{frame}
+
+\begin{frame}[t]{SC-03: Successful Adaptation}
+\small
+\normalfont\robosapiensbook\fontsize{10.5}{13}\selectfont
+Full degraded window; first candidate accepted; acknowledged deployment, clean evidence restart and subsequent healthy window.\par\medskip\centering
+\input{scenario-success-diagram.tex}
+\evidence{Source: SHARD worksheet, line 182. Scenario illustration.\hfill\hyperlink{scenarios}{Scenarios}}
+\end{frame}
+
+\begin{frame}[t]{SC-04: Rejection Followed by Acceptance}
+\small
+\normalfont\robosapiensbook\fontsize{10.5}{13}\selectfont
+One legitimate rejection; the same candidate re-proposed on a \textbf{changed evidence window} (a different plan under the retry contract), accepted, then successful adaptation and healthy follow-up.\par\medskip\centering
+\input{scenario-retry-diagram.tex}
+\evidence{Source: SHARD worksheet, line 183. Scenario illustration.\hfill\hyperlink{scenarios}{Scenarios}}
+\end{frame}

@@ -1,0 +1,24 @@
+\begin{frame}[t,label=observation-contract]{Application/RPIO/TC Observation Contract}
+\small
+The contract defines \textbf{which execution facts are exposed and what they mean}.
+\par\medskip
+{\normalfont\robosapiensbook\fontsize{10}{12}\selectfont
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{.18\textwidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Execution & Callback identity, the publication that caused it, its start and its recorded outcome. \\
+\midrule
+Knowledge & Each actual Read and Write names its exact version; Knowledge history retains the value and writer. \\
+\midrule
+Messages & Payload + publisher activation/emission ID; the publication cites named Knowledge versions. \\
+\midrule
+Order and time & Ordered, timestamped records on a named clock; service requests and completions. \\
+\bottomrule
+\end{tabularx}}
+\par\medskip
+\textbf{Application:} declares its data types and which evidence a decision cites.\\
+\textbf{RPIO:} captures these facts at the actual operations.\\
+\textbf{TC:} checks their consistency and evaluates the application obligations.
+\par\medskip
+\textbf{Why add it?} To check causality, evidence use and response obligations.
+\note{A domain-neutral statement of the existing proposed contract. Source anchors: the RPIO NodeObservation wrapper, read/write/publish/service methods and Outcome classes; TC rpio::journal record model, native wire decoder and rpio::journal::state coordinator. The application supplies its observation schema and named evidence; the native adapter supplies ordered records and the relevant clock. Message stamps carry the publishing activation and emission identity; phase records cite versions; Knowledge commits supply the corresponding values and writers. The selected architecture joins these two inputs before checking. This observation contract is distinct from the properties that judge the observed application behaviour.}
+\end{frame}

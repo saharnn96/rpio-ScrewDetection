@@ -1,0 +1,25 @@
+\begin{frame}[t]{Proposed Observation Path: RPIO, Journal and TC}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\hyphenpenalty=10000\relax\exhyphenpenalty=10000\relax
+\node[talk evidence,text width=2.0cm] (a) at (1.15,3.35) {Callback A};
+\node[talk evidence,text width=2.0cm] (b) at (6.15,3.35) {Callback B};
+\draw[talk flow] (a.east)--node[above,align=center,font=\diagramfont\fontsize{9}{11}\selectfont]
+  {Business payload\\\textbf{+ causal stamp}} (b.west);
+\node[talk box,text width=5.1cm,font=\diagramfont\fontsize{9}{11}\selectfont] (events) at (3.65,1.3)
+  {\textbf{Callback/event journal}\\activity, causes, publications\\Read/Write version references};
+\node[talk box,text width=5.1cm,font=\diagramfont\fontsize{9}{11}\selectfont] (knowledge) at (3.65,-.65)
+  {\textbf{Knowledge history}\\committed version, value and writer};
+\draw[talk association,-{Latex[length=1.7mm]}] (a.south)--(events.north west);
+\draw[talk association,-{Latex[length=1.7mm]}] (b.south)--(events.north east);
+\node[talk result,text width=3.9cm,font=\diagramfont\fontsize{10}{12}\selectfont] (tc) at (10.2,.35)
+  {\textbf{TC framework}\\join exact versions\\check causality, evidence and timing};
+\draw[talk flow] (events.east)--(tc.north west);
+\draw[talk flow] (knowledge.east)--(tc.south west);
+\node[align=center,font=\diagramfont\fontsize{8}{10}\selectfont] at (8.6,-1.4)
+  {Two live Redis streams\\or a saved capture};
+\end{tikzpicture}\par
+\medskip\raggedright\small
+\textbf{Proposal:} a shared observation contract, separate execution and Knowledge evidence, and reusable checking patterns.
+\note{Selected basis: the two-stream v2 journal plus later producer, runtime, language and property improvements. Dashed arrows denote recording callback operations; solid arrows carry application messages above and monitoring inputs below. Knowledge commits retain values and writers once; phase records cite exact versions. The historical measured perf-v2-perf reader d99a0800 consumes durable phase and Knowledge Redis streams; this diagram does not claim an independent TC subscription to original application Pub/Sub topics. Event publication and transport delivery remain distinct observation facts. Exact stamps and generic wire types will be settled by the combined implementation.}
+\end{frame}

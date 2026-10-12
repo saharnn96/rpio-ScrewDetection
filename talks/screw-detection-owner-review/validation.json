@@ -1,0 +1,33 @@
+{
+  "checked_at": "2026-10-08T12:07:45.900775+00:00",
+  "pdf_sha256": "fc35f3b4beea9e55e05cb6be366d6e8444cbbae45cc8a7cf869392e22f2047b4",
+  "rendered_pages": 124,
+  "main_pages_including_closing": 107,
+  "appendix_pages": 17,
+  "explicit_frames": 120,
+  "valid_links": 248,
+  "application_findings": 37,
+  "consistency_findings": 9,
+  "historical_property_slides": 0,
+  "core_occurrences_in_pdf": 0,
+  "geometry_outside_page": [],
+  "large_text_near_footer": [],
+  "example_verdicts": {
+    "successful_swap": false,
+    "failed_swap": true,
+    "false_applied_label": true
+  },
+  "example_validation": "Recomputed against the pinned TW-I06 branches; hypothetical traces, no replay claim.",
+  "visual_review": "All pages rendered; new figures, SHARD introduction, workflow examples, property descriptions, renamed responsibilities and example pages inspected with Marginalium. Earlier unchanged pages retain prior visual review.",
+  "build": "latexmk talk.tex",
+  "format_checks": [
+    "cargo fmt --all -- --check",
+    "git diff --check"
+  ],
+  "remaining_notices": [
+    "array requests newer LaTeX release",
+    "math font size substitutions up to 0.45 pt"
+  ],
+  "slide_3": "Title restored; Fig. 1 enlarged to .84 textheight; caption and source line removed.",
+  "slide_4": "Visible source line removed; provenance retained in speaker notes."
+}

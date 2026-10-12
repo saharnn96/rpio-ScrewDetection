@@ -1,0 +1,65 @@
+{
+  "chartspec": 1,
+  "id": "campaign-categories",
+  "purpose": "analysis",
+  "facts": {
+    "message": "compare_totals"
+  },
+  "title": {
+    "text": "Campaign outcomes by category"
+  },
+  "data": {
+    "x": {
+      "kind": "nominal",
+      "values": [
+        "Managed conditions (496/496)",
+        "Managing-loop faults (2,501/2,504)",
+        "Closed-loop failures (not sampled)"
+      ]
+    },
+    "measure": {
+      "name": "count",
+      "kind": "count",
+      "zero": "meaningful",
+      "unit": {
+        "noun": "scheduled mutations"
+      }
+    },
+    "series": [
+      {
+        "id": "detected",
+        "name": "Detected",
+        "values": [
+          496,
+          2501,
+          0
+        ]
+      },
+      {
+        "id": "missed",
+        "name": "Missed",
+        "values": [
+          0,
+          3,
+          0
+        ]
+      }
+    ],
+    "parts": {
+      "meaningful_total": true,
+      "all_parts": true,
+      "overlap": false
+    }
+  },
+  "scale": {
+    "min": 0,
+    "max": 3000,
+    "step": 500
+  },
+  "chart": {
+    "type": "stacked_bar",
+    "orientation": "horizontal",
+    "sort": "given",
+    "value_labels": "off"
+  }
+}

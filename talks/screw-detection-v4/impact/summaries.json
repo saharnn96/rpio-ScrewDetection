@@ -1,0 +1,110 @@
+[
+  {
+    "specification": "screw_detection",
+    "source_stratum": "managing-loop-fault",
+    "fault_class": "MF-01-C",
+    "population": "well-typed-adversarial",
+    "applicable_traces": 1,
+    "total_traces": 1,
+    "planned_cases": 62,
+    "attempted_cases": 62,
+    "valid_activated_completed_cases": 62,
+    "detected_cases": 62,
+    "excluded_cases": 0,
+    "attributions": {
+      "detected": 62,
+      "tolerated": 0,
+      "tolerance_breached": 0,
+      "permitted": 0,
+      "out_of_scope": 0,
+      "known_miss": 0,
+      "unexpected_miss": 0,
+      "baseline_inconclusive": 0,
+      "assessment_incomplete": 0,
+      "oracle_inconclusive": 0,
+      "runtime_inconclusive": 0,
+      "non_activation": 0,
+      "invalid_case": 0
+    },
+    "per_trace": {
+      "scheduled-producer-trace-r8": {
+        "planned": 62,
+        "attempted": 62,
+        "eligible": 62,
+        "detected": 62
+      }
+    }
+  },
+  {
+    "specification": "screw_detection",
+    "source_stratum": "managing-loop-fault",
+    "fault_class": "MF-02-INF",
+    "population": "well-typed-adversarial",
+    "applicable_traces": 1,
+    "total_traces": 1,
+    "planned_cases": 529,
+    "attempted_cases": 529,
+    "valid_activated_completed_cases": 529,
+    "detected_cases": 529,
+    "excluded_cases": 0,
+    "attributions": {
+      "detected": 529,
+      "tolerated": 0,
+      "tolerance_breached": 0,
+      "permitted": 0,
+      "out_of_scope": 0,
+      "known_miss": 0,
+      "unexpected_miss": 0,
+      "baseline_inconclusive": 0,
+      "assessment_incomplete": 0,
+      "oracle_inconclusive": 0,
+      "runtime_inconclusive": 0,
+      "non_activation": 0,
+      "invalid_case": 0
+    },
+    "per_trace": {
+      "scheduled-producer-trace-r8": {
+        "planned": 529,
+        "attempted": 529,
+        "eligible": 529,
+        "detected": 529
+      }
+    }
+  },
+  {
+    "specification": "screw_detection",
+    "source_stratum": "managing-loop-fault",
+    "fault_class": "MF-05-C",
+    "population": "well-typed-adversarial",
+    "applicable_traces": 1,
+    "total_traces": 1,
+    "planned_cases": 62,
+    "attempted_cases": 62,
+    "valid_activated_completed_cases": 62,
+    "detected_cases": 62,
+    "excluded_cases": 0,
+    "attributions": {
+      "detected": 62,
+      "tolerated": 0,
+      "tolerance_breached": 0,
+      "permitted": 0,
+      "out_of_scope": 0,
+      "known_miss": 0,
+      "unexpected_miss": 0,
+      "baseline_inconclusive": 0,
+      "assessment_incomplete": 0,
+      "oracle_inconclusive": 0,
+      "runtime_inconclusive": 0,
+      "non_activation": 0,
+      "invalid_case": 0
+    },
+    "per_trace": {
+      "scheduled-producer-trace-r8": {
+        "planned": 62,
+        "attempted": 62,
+        "eligible": 62,
+        "detected": 62
+      }
+    }
+  }
+]

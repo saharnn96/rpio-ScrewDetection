@@ -1,0 +1,186 @@
+\begin{frame}[fragile,label=tc-extensions]{TC Extensions Used by the Paper Specifications}
+\small
+Later TC language and property patterns to carry forward.\par\smallskip
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Language concept & Role in the implementation \\
+\midrule
+Modules and functions & Separate schema, observation facts and application requirements. \\
+Structs, unions and matching & Name acquired values, publications, outcomes and missing evidence. \\
+Generics and newtypes & Reuse typed queries while separating clock domains. \\
+Constants and duration units & Express thresholds and deadlines beside their requirements. \\
+Private stream state & Retain pending work and histories within each written call. \\
+Struct updates and lazy branches & Update selected state; evaluate only the applicable branch. \\
+\bottomrule
+\end{tabularx}
+% listing: examples/screw-detection/strengthened.dsrv
+\begin{lstlisting}[style=small]
+use experimental::high_level_dsrv
+\end{lstlisting}
+\note{These experimental features are implemented in archived revision a63564ea and are to be retained in the selected v2-based branch. Partial-tick history reads and match-arm temporal commits include the fixes used by the completed ablation trial.}
+\end{frame}
+
+\begin{frame}[fragile]{Typed Journal Evidence and Clock Domains}
+\small
+Schema declarations come from the application's observation schema. Each acquired value retains its exact version and writer.
+% listing: src/lang/dsrv/std/rpio/journal.dsrv
+\begin{lstlisting}[style=small]
+type Resolved<K> = Struct<ref: Version, value: K, written_by: Writer, ...>
+\end{lstlisting}
+% listing: examples/screw-detection/schema.dsrv
+\begin{lstlisting}[style=small]
+newtype JournalTime = Unit
+\end{lstlisting}
+% listing: examples/screw-detection/strengthened.dsrv
+\begin{lstlisting}[style=small]
+in journal: Observation<Knowledge, Message, Trigger, JournalTime>
+aux tick: Tick<JournalTime> = evidence::tick(journal)
+// The held "now" and this record's own instant, for every deadline.
+aux clock: Clock<JournalTime> = tick.clock
+\end{lstlisting}
+\note{A clock-only tick advances pending age without replaying a journal record. The record retains its own admission instant.}
+\end{frame}
+
+\begin{frame}{Shared Journal State and Application Facts}
+\small
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Layer & Responsibility \\
+\midrule
+Journal source & Validate each record's shape, type, position and clock label. \\
+\texttt{rpio::journal::state} & Own active callbacks, exact acquisitions, pending consumed publications and latest commits. \\
+\texttt{rpio::maplek::events} & Derive publication transitions without embedding application verdicts. \\
+\texttt{evidence::tick} & Project ScrewDetection facts, required evidence slots and publication contracts. \\
+Application roots & Choose domain comparisons, thresholds, budgets and finding severity. \\
+\bottomrule
+\end{tabularx}
+\par\medskip
+One coordinator owns the retained journal state. Independent property roots consume facts rather than rebuilding the same history.
+\note{State is uncapped: active callbacks, open deadlines and consumed publications can grow with outstanding work. Non-consumed topics are not retained.}
+\end{frame}
+
+\begin{frame}[fragile]{Detection Association Uses Acquired Evidence}
+\small
+\textbf{Requirement:} the detection matches the observation that woke Analysis and the task type of its acquired frame.
+% listing: examples/screw-detection/strengthened.dsrv
+\begin{lstlisting}[style=small]
+out bad_association: Bool = match(tick.detection) {
+  Some(d) -> !d.matches_observation || !matches(d.frame.detection_type,
+    Some(task) if task == d.result.detection_type),
+  _ -> false,
+}
+\end{lstlisting}
+\begin{itemize}
+\item \texttt{matches\_observation} compares the exact acquired tuple with the waking publication's evidence.
+\item The property compares the application task types separately.
+\note{Absence of a detection occurrence is not a successful association check.}
+\end{itemize}
+\note{A true finding reports a violation. The evidence projection keeps protocol mismatches visible rather than filtering away their occurrences.}
+\end{frame}
+
+\begin{frame}[fragile]{Typed Durations and Verdict-Selected Deadlines}
+\small
+The reassessment interval has one activation owner. Its completed decision selects the responsibility budget.
+% listing: examples/screw-detection/strengthened.dsrv
+\begin{lstlisting}[style=compact]
+aux reassessment = std::timing::deadline(
+  reassessment_end,
+  std::option::only_if(accepted || rejected || budget_exhausted || aborted, tick.owner), std::option::only_if(tick.ended, tick.owner), None, clock)
+aux mf07: Bool = accepted && std::time::exceeds(reassessment.completed, 100 ms)
+aux mf08: Bool = rejected && std::time::exceeds(reassessment.completed, 200 ms)
+\end{lstlisting}
+\begin{itemize}
+\item Clock samples cannot select an acceptance or rejection before the verdict is known.
+\item \texttt{ms}, \texttt{s} and \texttt{min} denote durations in the inferred clock domain.
+\item \texttt{exceeds} uses a strict greater-than comparison.
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Pending Delivery Is Checked During Silence}
+\small
+The Monitor request opens a pending wait; only its matching publication closes it.
+% listing: examples/screw-detection/strengthened.dsrv
+\begin{lstlisting}[style=small]
+aux mf01 = std::timing::deadline(
+  request,
+  std::option::only_if(observed, tick.owner), None, Some(500 ms), clock)
+\end{lstlisting}
+\begin{itemize}
+\setlength{\itemsep}{.2cm}
+\item \texttt{clock.now} ages open waits on record or clock-only ticks.
+\item \texttt{clock.at} preserves the completing record's own time.
+\item An overdue wait reports once; a later response retains its completed interval.
+\note{EOF supplies no completion evidence.}
+\end{itemize}
+\note{The latency study times an already-late response; it does not measure this during-silence behaviour or timer quantisation.}
+\end{frame}
+
+\begin{frame}[fragile]{Functions with Private Stream State}
+\small
+\textbf{Reusable operation:} retain a value until an update occurs.
+% listing: src/lang/dsrv/std/stream.dsrv
+\begin{lstlisting}[style=small]
+def hold_when<T>(initial: T, updating: Bool, value: T) -> T = held
+where {
+  previous: T = default(held[1], initial)
+  held: T = if updating then value else previous
+}
+\end{lstlisting}
+\begin{itemize}
+\item Each written call owns independent stream state.
+\item \texttt{where} names its supporting equations without exposing them as outputs.
+\item A history read still names the preceding enclosing tick when only some branches run.
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Missing Evidence and Invalid Values Are Separate}
+\small
+\textbf{Requirement:} ten consecutive adaptive cycles without uncertainty constitute evidence starvation.
+% listing: examples/screw-detection/strengthened.dsrv
+\begin{lstlisting}[style=compact]
+aux previous_streak: Int = default(missing_streak[1], 0)
+aux missing_streak: Int = if tick.new_run || (sample && !missing_entropy) then 0
+  else if missing_entropy then evidence::increment(previous_streak, n)
+  else previous_streak
+out evidence_starvation: Bool = sample && missing_streak >= n
+\end{lstlisting}
+\par\medskip
+No uncertainty differs from a supplied value outside [0, 1]. Neither condition by itself attributes a fault to the managing system.
+\note{Sample selection counts the first adaptive cycle completion only. A managed condition can still require a trustworthiness finding.}
+\end{frame}
+
+\begin{frame}[fragile]{Execution Applies the Exact Accepted Plan}
+\small
+\textbf{Requirement:} use the accepted plan version, apply its detector, acknowledge the effect and record that detector as active.
+% listing: examples/screw-detection/strengthened.dsrv
+\begin{lstlisting}[style=compact]
+out bad_effect: Bool = tick.not_applied || match(tick.execution) {
+  Some(e) -> match(e.accepted) {
+    Some(a) -> a.plan.version != e.used_plan.version || !matches(a.plan.value.model_id,
+      Some(model) if e.command.command == Some("swap_model")
+        && e.command.model_id == Some(model) && e.command.effect_model_id == Some(model)
+        && e.command.effect_acknowledged && e.active.model_id == model),
+    _ -> true,
+  },
+  _ -> false,
+}
+\end{lstlisting}
+\note{Recorded acknowledgement is distinct from independent physical-effect evidence. Exact plan versions and semantic detector values remain separate checks.}
+\end{frame}
+
+\begin{frame}[fragile]{Recovery After an Applied Adaptation}
+\small
+\textbf{Requirement:} after ten fresh valid samples from the deployed detector, a coherent full window must have mean at or below 0.35.
+% listing: examples/screw-detection/strengthened.dsrv
+\begin{lstlisting}[style=compact]
+out unresolved_degradation: Bool = recovery_ready && matches(tick.sample, Some(s)
+  if matches(s.window, Some(w) if std::option::is_some_and(w.average.value, \v: Float -> v > threshold)))
+\end{lstlisting}
+\begin{itemize}
+\item Freshness uses original acquisition positions, including delayed cycle completion.
+\item A pre-swap Analysis completing after deployment supplies no fresh post-swap sample.
+\note{A second applied swap replaces the pending assessment; earlier recovery remains unjudged.}
+\note{Incomplete or incoherent evidence defers assessment.}
+\end{itemize}
+\note{The threshold and ten-sample requirement are preserved. Improvement from 0.8 to 0.6 still violates recovery.}
+\end{frame}

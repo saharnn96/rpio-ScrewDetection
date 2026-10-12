@@ -1,0 +1,96 @@
+% Matching property examples; DSRV listings quote the pinned application source.
+\begin{frame}[t,label=properties]{SV-05: Approved and Distinct Candidate}
+\normalfont\robosapiensbook\fontsize{10.5}{13}\selectfont
+\textbf{Requirement:} each generated plan names an approved detector different from the exact active model Plan read.
+\par\medskip
+\lstinputlisting[basicstyle=\ttfamily\fontsize{9.5}{11.5}\selectfont,firstline=161,lastline=164]{sources/screw_detection.dsrv}
+\par\smallskip
+\texttt{plan\_active\_model\_id} comes from Plan's named \texttt{ActiveModel} read; approved models are \{1, 2\}.
+\par\medskip
+Active 1 \(\rightarrow\) candidate 2: \textbf{false}. Candidate 1 or 3: \textbf{true} (MF-07-S).
+\evidence{Source: strengthened.dsrv, current application root. A true output reports a violation.\hfill\hyperlink{shard}{Derivation}}
+\end{frame}
+
+\begin{frame}[t]{SV-05: Progress After a Rejection}
+\normalfont\robosapiensbook\fontsize{10.5}{13}\selectfont
+\textbf{Requirement:} a retry changes the candidate or its justifying evidence, or cancels. Repeating candidate 2 with unchanged evidence is MF-07-S.
+\par\medskip
+\lstinputlisting[basicstyle=\ttfamily\fontsize{9.5}{11.5}\selectfont,firstline=171,lastline=176]{sources/screw_detection.dsrv}
+\evidence{Source: strengthened.dsrv, current application root. A true output identifies unchanged re-proposal.}
+\end{frame}
+
+\begin{frame}[t]{Worked Retry: Candidate and Evidence}
+\normalfont\robosapiensbook\fontsize{10.5}{13}\selectfont
+The rejected attempt a1 proposed detector 2 using window v40. Both alternatives below are within the same episode.
+\par\medskip
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[talk state,text width=2.7cm,inner sep=3pt] (rejected) at (1.5,0) {Rejected a1\\candidate 2; window v40};
+\node[talk result,text width=4cm,inner sep=3pt] (fresh) at (7, .9) {Retry a2: candidate 2; window v44\\Changed evidence: \textbf{false}};
+\node[talk box,fill=orange!26,text width=4cm,inner sep=3pt] (same) at (7,-.9) {Retry a2: candidate 2; window v40\\Unchanged evidence: \textbf{true}};
+\draw[talk flow] (rejected.east) -- (fresh.west);
+\draw[talk flow] (rejected.east) -- (same.west);
+\end{tikzpicture}
+\par\smallskip\raggedright
+The current check compares window versions. A new version with unchanged contents also clears it; the contract concerns changed justifying evidence.
+\evidence{Source: strengthened.dsrv, current application root. Hypothetical traces in one episode.\hfill\hyperlink{shard}{Derivation}}
+\end{frame}
+
+\begin{frame}[t]{SV-05 and SV-09: Response Budgets}
+\normalfont\robosapiensbook\fontsize{10.5}{13}\selectfont
+\textbf{Requirement:} match the response to the emission that created its obligation, and deliver within the provisional 200 ms allowance.
+\par\smallskip
+\lstinputlisting[basicstyle=\ttfamily\fontsize{9.5}{11.5}\selectfont,firstline=92,lastline=94]{sources/screw_detection.dsrv}
+\lstinputlisting[basicstyle=\ttfamily\fontsize{9.5}{11.5}\selectfont,firstline=103,lastline=105]{sources/screw_detection.dsrv}
+\evidence{Source: strengthened.dsrv, current application root. True reports overdue delivery; clock samples age pending work.}
+\end{frame}
+
+\begin{frame}[t]{Worked Budget: Successful and Overdue Responses}
+\normalfont\robosapiensbook\fontsize{10.5}{13}\selectfont
+Both responses match the emission that created the obligation. The same provisional 200 ms allowance applies.
+\par\medskip\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\diagramfont\fontsize{9}{11}\selectfont]
+\draw[draw=orange!65!black,thick,densely dashed] (7,-.98)--(7,1.15);
+\node[anchor=south] at (7,1.2) {200 ms budget};
+\foreach \row/\label in {.6/Success,-.8/Failure} {
+  \draw[draw=black!65,thick] (0,\row)--(10,\row);
+  \draw[draw=black!65,thick] (0,\row-.12)--(0,\row+.12);
+  \node[anchor=east,font=\diagramfont\bfseries\fontsize{9}{11}\selectfont] at (-.2,\row) {\label};
+  \node[anchor=north] at (0,\row-.15) {0};
+}
+\draw[draw=green!50!black,thick] (5.25,.48)--(5.25,.72);
+\node[anchor=north,align=center] at (4.3,.4) {Matched response at 150 ms\\\textbf{false}: within budget};
+\draw[draw=orange!65!black,thick] (8.75,-.92)--(8.75,-.68);
+\node[anchor=north,align=center] at (8.4,-1.02) {Matched response at 250 ms\\\textbf{true}: MF-03-05 or MF-03-09};
+\end{tikzpicture}
+\par\smallskip\raggedright
+SV-05: admission/retry to proposal or NoPlan. SV-09: authorization to observed-effect record.
+\evidence{Source: strengthened.dsrv, current application root. Illustrative timings; budgets require owner validation.}
+\end{frame}
+
+\begin{frame}[t]{SV-09 and KSV-03: Authorized Effect and State}
+\normalfont\robosapiensbook\fontsize{10.5}{13}\selectfont
+\textbf{Requirement:} execute the accepted swap and record the accepted detector as active, with an acknowledgement that agrees with the local effect.
+\par\medskip
+\lstinputlisting[basicstyle=\ttfamily\fontsize{9.5}{11.5}\selectfont,firstline=206,lastline=215]{sources/screw_detection.dsrv}
+\par\smallskip
+\texttt{ActiveModel} is Execute\textquotesingle s exact write; the helper checks its command.
+\evidence{Source: strengthened.dsrv, current application root. Checked at episode closure.\hfill\hyperlink{shard}{Derivation}}
+\end{frame}
+
+\begin{frame}[t]{Effect Evidence and Retained State}
+\normalfont\robosapiensbook\fontsize{10.5}{13}\selectfont
+\textbf{DSRV helper:} the requested model and locally observed model must both match the accepted candidate, and the acknowledgement must be true.
+\par\medskip
+\par\medskip\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[talk state,text width=2.4cm,inner sep=4pt] (accept) at (1.2,0) {Accepted plan\\detector 2};
+\node[talk evidence,text width=2.8cm,inner sep=4pt] (effect) at (5.1,0) {SV-09: local effect\\detector 2; ack true};
+\node[talk result,text width=2.7cm,inner sep=4pt] (state) at (9.2,0) {KSV-03: retained state\\ActiveModel = 2};
+\draw[talk flow] (accept)--node[above,font=\diagramfont\footnotesize]{swap}(effect);
+\draw[talk flow] (effect)--node[above,font=\diagramfont\footnotesize]{retain}(state);
+\end{tikzpicture}
+\par\medskip\raggedright
+bad\_effect reports disagreement; SHARD identifies the responsible boundary.
+\evidence{Source: screw\_detection.dsrv, bad\_effect; local software evidence.}
+\end{frame}

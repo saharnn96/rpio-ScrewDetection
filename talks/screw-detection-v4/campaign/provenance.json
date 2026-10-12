@@ -1,0 +1,60 @@
+{
+  "schema_version": "campaign-slide-sources/1",
+  "source_directory": "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/current-properties-3000-20261005",
+  "snapshots": {
+    "campaign-report.md": {
+      "source": "campaign-report.md",
+      "source_sha256": "0678a5682ef7c40b40ff519e04dd402ad271aae6073b85d4d3fdc56559e68a39",
+      "snapshot_sha256": "0678a5682ef7c40b40ff519e04dd402ad271aae6073b85d4d3fdc56559e68a39",
+      "bytes": 6281
+    },
+    "independent-audit.json": {
+      "source": "independent-audit.json",
+      "source_sha256": "8fde9b26703c578322d23d660339d4fca2d3f23f6b0278d7a706869ec7c393d4",
+      "snapshot_sha256": "8fde9b26703c578322d23d660339d4fca2d3f23f6b0278d7a706869ec7c393d4",
+      "bytes": 1652
+    },
+    "summaries.json": {
+      "source": "results/summaries.json",
+      "source_sha256": "24f1d12aaa2dd5e44720fb5e75c7187b7a13e2129d51fd305616716740e5c289",
+      "snapshot_sha256": "24f1d12aaa2dd5e44720fb5e75c7187b7a13e2129d51fd305616716740e5c289",
+      "bytes": 16573
+    },
+    "cases.jsonl.gz": {
+      "source": "results/cases.jsonl",
+      "source_sha256": "df4f8fb41e4b8e8c17aec1f3c1f3af1a822af15ec71dafdd96c11254ab5a90dc",
+      "snapshot_sha256": "3ba83d3d163b4bb9fb406c2a5e12d3cf3a09905b42e462cada65408d7f7d0d24",
+      "bytes": 24968116
+    },
+    "run-manifest.json": {
+      "source": "results/run-manifest.json",
+      "source_sha256": "cd8de62de73c7c0de3f1b803e9be07e956fd8a2ca79c36338c809ba2930e53e4",
+      "snapshot_sha256": "cd8de62de73c7c0de3f1b803e9be07e956fd8a2ca79c36338c809ba2930e53e4",
+      "bytes": 741620
+    },
+    "observed-horizons.json": {
+      "source": "results/observed-horizons.json",
+      "source_sha256": "f72027a972d5451fd9a614ea8cdece412f883efe45f965eb6817aedfe188013c",
+      "snapshot_sha256": "f72027a972d5451fd9a614ea8cdece412f883efe45f965eb6817aedfe188013c",
+      "bytes": 1350323
+    },
+    "current-properties-scope.json": {
+      "source": "inputs/current-properties-scope.json",
+      "source_sha256": "5e38d2663f33281baaa06a5e43d11e2fbe4b60ca5595f60fca6e34b48a756aae",
+      "snapshot_sha256": "5e38d2663f33281baaa06a5e43d11e2fbe4b60ca5595f60fca6e34b48a756aae",
+      "bytes": 72178
+    },
+    "predeclared-schedule.json": {
+      "source": "inputs/predeclared-schedule.json",
+      "source_sha256": "ecafb8fd791a41866d3b63a359db4ce607b97d53f3a130009895568d22152aff",
+      "snapshot_sha256": "ecafb8fd791a41866d3b63a359db4ce607b97d53f3a130009895568d22152aff",
+      "bytes": 1504849
+    },
+    "status.json": {
+      "source": "status.json",
+      "source_sha256": "ecf65c16bdc7888393a66a1023d9a9453eb7c95c517afd337369fb4577fceda9",
+      "snapshot_sha256": "ecf65c16bdc7888393a66a1023d9a9453eb7c95c517afd337369fb4577fceda9",
+      "bytes": 3869
+    }
+  }
+}

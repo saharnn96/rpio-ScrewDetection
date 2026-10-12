@@ -1,0 +1,297 @@
+{
+  "manifest_sha256": "1aaa302773e2132380340e161ab547b883ee7a02b40ea0e8e0eed6ca9c4a124b",
+  "cases": 11815,
+  "origin_truth_counts": {
+    "application-execution/valid-control": 717,
+    "capture-defect/valid-control": 24,
+    "capture-defect/fault": 6941,
+    "capture-defect/source-rejection": 2288,
+    "application-execution/fault": 1573,
+    "api-execution/valid-control": 108,
+    "api-execution/fault": 164
+  },
+  "attempt_dispositions": {
+    "applied": 11815,
+    "unchanged": 743
+  },
+  "witness_counts": {
+    "p10": 4004,
+    "p1": 3822,
+    "p4": 1477,
+    "p9": 1115,
+    "p7": 556,
+    "native": 2288,
+    "p3": 1195,
+    "p6": 808,
+    "p5": 825,
+    "p2": 1615,
+    "p8": 15
+  },
+  "rmw_obligations": [
+    [
+      "Analysis",
+      "EntropyHistory"
+    ],
+    [
+      "Legitimate",
+      "ReplanningCounter"
+    ]
+  ],
+  "coverage": {
+    "properties": [
+      "p1",
+      "p10",
+      "p2",
+      "p3",
+      "p4",
+      "p5",
+      "p6",
+      "p7",
+      "p8",
+      "p9"
+    ],
+    "scenario_transport_origin": [
+      [
+        "abort",
+        "local",
+        "application-execution"
+      ],
+      [
+        "abort",
+        "local",
+        "capture-defect"
+      ],
+      [
+        "abort",
+        "redis",
+        "application-execution"
+      ],
+      [
+        "abort",
+        "redis",
+        "capture-defect"
+      ],
+      [
+        "abort",
+        "redis-store",
+        "application-execution"
+      ],
+      [
+        "abort",
+        "redis-store",
+        "capture-defect"
+      ],
+      [
+        "abort_interleaved",
+        "local",
+        "application-execution"
+      ],
+      [
+        "abort_interleaved",
+        "local",
+        "capture-defect"
+      ],
+      [
+        "abort_interleaved",
+        "redis",
+        "application-execution"
+      ],
+      [
+        "abort_interleaved",
+        "redis",
+        "capture-defect"
+      ],
+      [
+        "abort_interleaved",
+        "redis-store",
+        "application-execution"
+      ],
+      [
+        "abort_interleaved",
+        "redis-store",
+        "capture-defect"
+      ],
+      [
+        "clean",
+        "local",
+        "application-execution"
+      ],
+      [
+        "clean",
+        "local",
+        "capture-defect"
+      ],
+      [
+        "clean",
+        "redis",
+        "application-execution"
+      ],
+      [
+        "clean",
+        "redis",
+        "capture-defect"
+      ],
+      [
+        "clean",
+        "redis-store",
+        "application-execution"
+      ],
+      [
+        "clean",
+        "redis-store",
+        "capture-defect"
+      ],
+      [
+        "identity",
+        "local",
+        "application-execution"
+      ],
+      [
+        "identity",
+        "local",
+        "capture-defect"
+      ],
+      [
+        "identity",
+        "redis",
+        "application-execution"
+      ],
+      [
+        "identity",
+        "redis",
+        "capture-defect"
+      ],
+      [
+        "identity",
+        "redis-store",
+        "application-execution"
+      ],
+      [
+        "identity",
+        "redis-store",
+        "capture-defect"
+      ],
+      [
+        "recovery",
+        "local",
+        "application-execution"
+      ],
+      [
+        "recovery",
+        "local",
+        "capture-defect"
+      ],
+      [
+        "recovery",
+        "redis",
+        "application-execution"
+      ],
+      [
+        "recovery",
+        "redis",
+        "capture-defect"
+      ],
+      [
+        "recovery",
+        "redis-store",
+        "application-execution"
+      ],
+      [
+        "recovery",
+        "redis-store",
+        "capture-defect"
+      ],
+      [
+        "retry",
+        "local",
+        "application-execution"
+      ],
+      [
+        "retry",
+        "local",
+        "capture-defect"
+      ],
+      [
+        "retry",
+        "redis",
+        "application-execution"
+      ],
+      [
+        "retry",
+        "redis",
+        "capture-defect"
+      ],
+      [
+        "retry",
+        "redis-store",
+        "application-execution"
+      ],
+      [
+        "retry",
+        "redis-store",
+        "capture-defect"
+      ],
+      [
+        "retry_interleaved",
+        "local",
+        "application-execution"
+      ],
+      [
+        "retry_interleaved",
+        "local",
+        "capture-defect"
+      ],
+      [
+        "retry_interleaved",
+        "redis",
+        "application-execution"
+      ],
+      [
+        "retry_interleaved",
+        "redis",
+        "capture-defect"
+      ],
+      [
+        "retry_interleaved",
+        "redis-store",
+        "application-execution"
+      ],
+      [
+        "retry_interleaved",
+        "redis-store",
+        "capture-defect"
+      ],
+      [
+        "starvation",
+        "local",
+        "application-execution"
+      ],
+      [
+        "starvation",
+        "local",
+        "capture-defect"
+      ],
+      [
+        "starvation",
+        "redis",
+        "application-execution"
+      ],
+      [
+        "starvation",
+        "redis",
+        "capture-defect"
+      ],
+      [
+        "starvation",
+        "redis-store",
+        "application-execution"
+      ],
+      [
+        "starvation",
+        "redis-store",
+        "capture-defect"
+      ]
+    ]
+  },
+  "sources_and_binary_verified": true
+}

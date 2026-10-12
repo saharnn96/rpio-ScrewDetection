@@ -1,0 +1,10 @@
+{
+  "scenarios": [
+    "SC-04",
+    "SC-05",
+    "SC-06",
+    "SC-09"
+  ],
+  "status": "revision or confirmation pending",
+  "scope": "Presentation markings; catalogue and campaign semantics unchanged."
+}

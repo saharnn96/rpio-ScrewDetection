@@ -1,0 +1,258 @@
+{
+  "schema_version": "impact-campaign-supervisor/1",
+  "supervisor_pid": 851397,
+  "run_root": "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005",
+  "planned_jobs": {
+    "historical-old": 3,
+    "historical-new": 3,
+    "scheduled-new": 653
+  },
+  "completed_jobs": {
+    "historical-old": 15.05,
+    "historical-new": 15.05,
+    "scheduled-new": 2116.43
+  },
+  "started_at": "2026-10-05T08:30:07.174432+00:00",
+  "phase": "complete",
+  "checker_sha256": "0490232f2bce3d015af965f545feca41b6fef81ffdac1ddcea14c05f44b73779",
+  "evaluator_sha256": "39aad194d05257b60474e42eee3a7856612f692acd0277fe03c1f595f18c1a7d",
+  "new_model_sha256": "880645df0c45940ad2a45ec7aae90fec939423b2c4c18cbdcf34128ff16e40ab",
+  "old_model_sha256": "59f64ef8b1d61c002ae7312e4e944df6aa700d664354ef18a7611c0ee9b619a2",
+  "new_scope_sha256": "45726f8f952b208de16048068a196539884df06512bb60b92742d53d112d0148",
+  "producer_sources_sha256": "0c1273973281690e40612182cf9f6d7307bfb76be2c8bf7f73556fa1fde1889c",
+  "jobs": {
+    "historical-old": {
+      "phase": "complete",
+      "planned_cases": 3,
+      "completed_cases": 2,
+      "started_at": "2026-10-05T08:30:07.224797+00:00",
+      "child_command": [
+        "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/maplek-evaluator",
+        "campaign-run",
+        "--checker",
+        "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/trustworthiness-checker",
+        "--baseline-input-config",
+        "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/scheduled-library-baseline-input.json5",
+        "--baseline-trace",
+        "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/scheduled_producer_trace.jsonl",
+        "--fault-catalog",
+        "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/full-evaluation-catalog.json",
+        "--baselines",
+        "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/scheduled-library-baselines.json5",
+        "--runtime",
+        "dataflow",
+        "--semantics",
+        "typed-untimed",
+        "--model",
+        "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/specification-snapshot/old/trustworthiness_specs/screw_detection.dsrv",
+        "--cases",
+        "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/historical/inputs/reviewed-cases.json",
+        "--property-scope",
+        "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/historical/old/scope.json",
+        "--campaign",
+        "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/historical/old/campaign.json",
+        "--case-root",
+        "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/historical/inputs",
+        "--spec-root",
+        "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/specification-snapshot/old",
+        "--output-dir",
+        "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/historical/old/results"
+      ],
+      "child_log": "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/logs/historical-old.log",
+      "output_dir": "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/historical/old/results",
+      "evaluator_pid": 851398,
+      "pids": [
+        {
+          "pid": 851398,
+          "ppid": 851397,
+          "state": "Rs",
+          "elapsed_seconds": 0,
+          "command": "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/maplek-evaluator campaign-run --checker /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/trustworthiness-checker --baseline-input-config /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/scheduled-library-baseline-input.json5 --baseline-trace /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/scheduled_producer_trace.jsonl --fault-catalog /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/full-evaluation-catalog.json --baselines /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/scheduled-library-baselines.json5 --runtime dataflow --semantics typed-untimed --model /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/specification-snapshot/old/trustworthiness_specs/screw_detection.dsrv --cases /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/historical/inputs/reviewed-cases.json --property-scope /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/historical/old/scope.json --campaign /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/historical/old/campaign.json --case-root /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/historical/inputs --spec-root /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/specification-snapshot/old --output-dir /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/historical/old/results"
+        }
+      ],
+      "active_processes": [
+        {
+          "pid": 851398,
+          "ppid": 851397,
+          "state": "Ss",
+          "elapsed_seconds": 10,
+          "command": "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/maplek-evaluator campaign-run --checker /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/trustworthiness-checker --baseline-input-config /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/scheduled-library-baseline-input.json5 --baseline-trace /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/scheduled_producer_trace.jsonl --fault-catalog /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/full-evaluation-catalog.json --baselines /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/scheduled-library-baselines.json5 --runtime dataflow --semantics typed-untimed --model /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/specification-snapshot/old/trustworthiness_specs/screw_detection.dsrv --cases /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/historical/inputs/reviewed-cases.json --property-scope /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/historical/old/scope.json --campaign /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/historical/old/campaign.json --case-root /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/historical/inputs --spec-root /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/specification-snapshot/old --output-dir /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/historical/old/results"
+        },
+        {
+          "pid": 851403,
+          "ppid": 851398,
+          "state": "Rl",
+          "elapsed_seconds": 9,
+          "command": "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/trustworthiness-checker /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/specification-snapshot/old/trustworthiness_specs/screw_detection.dsrv --replay-session --runtime dataflow --semantics typed-untimed"
+        }
+      ],
+      "elapsed_seconds": 15.05,
+      "updated_at": "2026-10-05T08:30:17.270337+00:00",
+      "exit_code": 0,
+      "completed_at": "2026-10-05T08:30:22.271021+00:00",
+      "manifest_sha256": "80fa8e8054e6bd19f5464720160418a21cb486f705c7fbbfa9fdd1bd8d0d4916",
+      "records_sha256": "76540629a7605849efceed9923bc0b735cd45bc6492feeec2fd604694dd0cd6e",
+      "case_count": 3,
+      "provenance_files": 6,
+      "horizon_cases": 3
+    },
+    "historical-new": {
+      "phase": "complete",
+      "planned_cases": 3,
+      "completed_cases": 2,
+      "started_at": "2026-10-05T08:30:22.358811+00:00",
+      "child_command": [
+        "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/maplek-evaluator",
+        "campaign-run",
+        "--checker",
+        "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/trustworthiness-checker",
+        "--baseline-input-config",
+        "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/scheduled-library-baseline-input.json5",
+        "--baseline-trace",
+        "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/scheduled_producer_trace.jsonl",
+        "--fault-catalog",
+        "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/full-evaluation-catalog.json",
+        "--baselines",
+        "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/scheduled-library-baselines.json5",
+        "--runtime",
+        "dataflow",
+        "--semantics",
+        "typed-untimed",
+        "--model",
+        "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/specification-snapshot/new/trustworthiness_specs/screw_detection.dsrv",
+        "--cases",
+        "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/historical/inputs/reviewed-cases.json",
+        "--property-scope",
+        "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/historical/new/scope.json",
+        "--campaign",
+        "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/historical/new/campaign.json",
+        "--case-root",
+        "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/historical/inputs",
+        "--spec-root",
+        "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/specification-snapshot/new",
+        "--output-dir",
+        "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/historical/new/results"
+      ],
+      "child_log": "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/logs/historical-new.log",
+      "output_dir": "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/historical/new/results",
+      "evaluator_pid": 851505,
+      "pids": [
+        {
+          "pid": 851505,
+          "ppid": 851397,
+          "state": "Rs",
+          "elapsed_seconds": 0,
+          "command": "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/maplek-evaluator campaign-run --checker /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/trustworthiness-checker --baseline-input-config /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/scheduled-library-baseline-input.json5 --baseline-trace /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/scheduled_producer_trace.jsonl --fault-catalog /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/full-evaluation-catalog.json --baselines /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/scheduled-library-baselines.json5 --runtime dataflow --semantics typed-untimed --model /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/specification-snapshot/new/trustworthiness_specs/screw_detection.dsrv --cases /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/historical/inputs/reviewed-cases.json --property-scope /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/historical/new/scope.json --campaign /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/historical/new/campaign.json --case-root /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/historical/inputs --spec-root /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/specification-snapshot/new --output-dir /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/historical/new/results"
+        }
+      ],
+      "active_processes": [
+        {
+          "pid": 851505,
+          "ppid": 851397,
+          "state": "Ss",
+          "elapsed_seconds": 10,
+          "command": "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/maplek-evaluator campaign-run --checker /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/trustworthiness-checker --baseline-input-config /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/scheduled-library-baseline-input.json5 --baseline-trace /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/scheduled_producer_trace.jsonl --fault-catalog /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/full-evaluation-catalog.json --baselines /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/scheduled-library-baselines.json5 --runtime dataflow --semantics typed-untimed --model /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/specification-snapshot/new/trustworthiness_specs/screw_detection.dsrv --cases /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/historical/inputs/reviewed-cases.json --property-scope /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/historical/new/scope.json --campaign /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/historical/new/campaign.json --case-root /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/historical/inputs --spec-root /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/specification-snapshot/new --output-dir /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/historical/new/results"
+        },
+        {
+          "pid": 851510,
+          "ppid": 851505,
+          "state": "Rl",
+          "elapsed_seconds": 9,
+          "command": "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/trustworthiness-checker /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/specification-snapshot/new/trustworthiness_specs/screw_detection.dsrv --replay-session --runtime dataflow --semantics typed-untimed"
+        }
+      ],
+      "elapsed_seconds": 15.05,
+      "updated_at": "2026-10-05T08:30:32.408024+00:00",
+      "exit_code": 0,
+      "completed_at": "2026-10-05T08:30:37.408511+00:00",
+      "manifest_sha256": "e50a186395feb69945f26170ed2f59896b5e00a2d57a947a2f921cc33d4c98d4",
+      "records_sha256": "ef904fd83ccfbb32c95898dd2e6108c9c1944f91173b3061dde3f42ae5dc35df",
+      "case_count": 3,
+      "provenance_files": 6,
+      "horizon_cases": 3
+    },
+    "scheduled-new": {
+      "phase": "complete",
+      "planned_cases": 653,
+      "completed_cases": 652,
+      "started_at": "2026-10-05T08:30:37.496555+00:00",
+      "child_command": [
+        "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/maplek-evaluator",
+        "campaign-run",
+        "--checker",
+        "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/trustworthiness-checker",
+        "--baseline-input-config",
+        "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/scheduled-library-baseline-input.json5",
+        "--baseline-trace",
+        "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/scheduled_producer_trace.jsonl",
+        "--fault-catalog",
+        "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/full-evaluation-catalog.json",
+        "--baselines",
+        "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/scheduled-library-baselines.json5",
+        "--runtime",
+        "dataflow",
+        "--semantics",
+        "typed-untimed",
+        "--model",
+        "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/specification-snapshot/new/trustworthiness_specs/screw_detection.dsrv",
+        "--cases",
+        "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/reviewed-cases.json",
+        "--property-scope",
+        "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/inference-provenance-scope.json",
+        "--campaign",
+        "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/campaign.json",
+        "--case-root",
+        "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs",
+        "--spec-root",
+        "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/specification-snapshot/new",
+        "--output-dir",
+        "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/results"
+      ],
+      "child_log": "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/logs/scheduled-new.log",
+      "output_dir": "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/results",
+      "evaluator_pid": 851632,
+      "pids": [
+        {
+          "pid": 851632,
+          "ppid": 851397,
+          "state": "Rs",
+          "elapsed_seconds": 0,
+          "command": "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/maplek-evaluator campaign-run --checker /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/trustworthiness-checker --baseline-input-config /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/scheduled-library-baseline-input.json5 --baseline-trace /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/scheduled_producer_trace.jsonl --fault-catalog /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/full-evaluation-catalog.json --baselines /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/scheduled-library-baselines.json5 --runtime dataflow --semantics typed-untimed --model /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/specification-snapshot/new/trustworthiness_specs/screw_detection.dsrv --cases /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/reviewed-cases.json --property-scope /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/inference-provenance-scope.json --campaign /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/campaign.json --case-root /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs --spec-root /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/specification-snapshot/new --output-dir /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/results"
+        }
+      ],
+      "active_processes": [
+        {
+          "pid": 851632,
+          "ppid": 851397,
+          "state": "Ss",
+          "elapsed_seconds": 2111,
+          "command": "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/maplek-evaluator campaign-run --checker /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/trustworthiness-checker --baseline-input-config /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/scheduled-library-baseline-input.json5 --baseline-trace /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/scheduled_producer_trace.jsonl --fault-catalog /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/full-evaluation-catalog.json --baselines /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/scheduled-library-baselines.json5 --runtime dataflow --semantics typed-untimed --model /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/specification-snapshot/new/trustworthiness_specs/screw_detection.dsrv --cases /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/reviewed-cases.json --property-scope /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/inference-provenance-scope.json --campaign /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/campaign.json --case-root /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs --spec-root /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/specification-snapshot/new --output-dir /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/results"
+        },
+        {
+          "pid": 851722,
+          "ppid": 851632,
+          "state": "Rl",
+          "elapsed_seconds": 2097,
+          "command": "/home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/trustworthiness-checker /home/twright/Documents/Research/Repositories/rpio-ScrewDetection-worktree-2026-10-04/evaluation/_sim_out/inference-provenance-impacted-20261005/inputs/specification-snapshot/new/trustworthiness_specs/screw_detection.dsrv --replay-session --runtime dataflow --semantics typed-untimed"
+        }
+      ],
+      "elapsed_seconds": 2116.43,
+      "updated_at": "2026-10-05T09:05:48.922554+00:00",
+      "exit_code": 0,
+      "completed_at": "2026-10-05T09:05:53.923214+00:00",
+      "manifest_sha256": "d6339cf5eb35017c6ee56e8e93c8497cea05a1d7c1d80d04793ad41bb43c9729",
+      "records_sha256": "15d1c6d530769486c4fae44a814aebb5ffcd95ce623e9ff88293635d9a351f15",
+      "case_count": 653,
+      "provenance_files": 1306,
+      "horizon_cases": 653
+    }
+  },
+  "updated_at": "2026-10-05T09:05:54.587717+00:00",
+  "current_job": "scheduled-new",
+  "completed_at": "2026-10-05T09:05:54.587702+00:00",
+  "validation_passed": true,
+  "completed_cases": 659,
+  "historical_cases_per_side": 3,
+  "scheduled_cases": 653,
+  "elapsed_seconds": 2146.5299999999997
+}

@@ -1,0 +1,200 @@
+[
+  {
+    "id": "TW-C01",
+    "title": "Event, Stage and Episode Deadlines",
+    "requirement": "Admitted sensing requests and adaptation stages complete within their configured limits; every admitted episode reaches execution or bounded abort.",
+    "current": "Request → observation: 5 s; observation → detection: 20 s; anomaly → proposal: 10 s; proposal → verdict: 60 s; accepted verdict → execution: 10 s. Whole episode: 120 s. Only exceeding a limit violates it; clock samples age pending work.",
+    "findings": [
+      "v_tw_c01_deadline"
+    ],
+    "qualification": "Causal evidence matches responses. One outstanding request is assumed. MF-03 has tighter service budgets; the catalogue horizon H = 22.1 s is separate. EOF supplies no final verdict."
+  },
+  {
+    "id": "TW-I02 / TW-M02",
+    "title": "Uncertainty Window and Mean",
+    "requirement": "The uncertainty window holds at most W samples. Uncertainties and reported means lie in [0, 1]; the recorded mean equals the window mean.",
+    "current": "W = 10; mean tolerance = 0.000001. Range checks cover named writes of detections, history, running average and validation averages. Size and mean are checked when a new average belongs to the window's cycle.",
+    "findings": [
+      "v_tw_i02_window",
+      "v_tw_m02_uncertainty",
+      "w_tw_k02_coherence"
+    ],
+    "qualification": "Different window/average cycles raise a coherence warning and suspend the mean comparison. The empty-window mean is not checked here; TW-I07 checks its absence after deployment."
+  },
+  {
+    "id": "TW-M05",
+    "title": "Frame Brightness",
+    "requirement": "The recorded frame brightness lies in the plausible range [5, 250].",
+    "current": "Check brightness at observation_recorded. A missing brightness also raises the warning.",
+    "findings": [
+      "w_tw_m05_lighting"
+    ],
+    "qualification": "This is an environment diagnostic. It does not establish a primary managed-condition class, perception accuracy or an adaptation effect; the deployed effector swaps detector models."
+  },
+  {
+    "id": "TW-I02",
+    "title": "Anomaly Soundness and Admission",
+    "requirement": "An anomaly requires a full above-threshold window. With no episode in flight, persistent degradation must trigger adaptation within the grace period.",
+    "current": "At Anomaly require window length ≥ 10 and known mean > 0.35. While planning is false and the window stays degraded, a duration > 10 s also raises this finding.",
+    "findings": [
+      "v_tw_i02_anomaly"
+    ],
+    "qualification": "Range and window/mean integrity are checked separately. An incorrect planning=true flag can mask admission. MF-03-04 checks the separate 0.2 s admission budget."
+  },
+  {
+    "id": "TW-C01",
+    "title": "Adaptation Protocol",
+    "requirement": "Follow anomaly → proposal → validation or rejection → execution. Actuation requires an accepted plan belonging to this episode.",
+    "current": "Check callback outcomes, causal publications and required announcements. Sensor requests must not overlap. Abort is allowed for no plan or an exhausted retry budget; the latter requires a rejecting Legitimate outcome and counter R+1.",
+    "findings": [
+      "v_tw_c01_protocol"
+    ],
+    "qualification": "A protocol-correct abort can still fail the recovery objective. TW-I06 checks the effect; the bounded-abort finding reports the unresolved outcome separately."
+  },
+  {
+    "id": "TW-I03",
+    "title": "Known and Distinct Candidate",
+    "requirement": "A proposed detector is an approved model and differs from the deployed model.",
+    "current": "Each generated plan names model 1 or 2, distinct from the exact ActiveModel version Plan read. Missing candidate or active-model identity cannot establish compliance.",
+    "findings": [
+      "v_tw_i03_proposal"
+    ],
+    "qualification": "Retry progress is an additional check: reusing a rejected candidate requires a changed evidence-window version. An unchanged proposal is MF-07-S."
+  },
+  {
+    "id": "TW-I05 / TW-I04",
+    "title": "Legitimation Rule and Verdict",
+    "requirement": "Accept iff candidate mean < current mean or candidate mean < threshold; the reported decision agrees with the accepted/rejected transition.",
+    "current": "Gate conformance checks the relaxed rule. A separate strict-improvement check requires an accepted candidate to be predicted better than the current model.",
+    "findings": [
+      "v_tw_i05_gate",
+      "v_tw_i04_best_available"
+    ],
+    "qualification": "The two requirements can disagree: current = 0.20 and candidate = 0.30 permits acceptance under the 0.35 gate, but fails strict improvement. Validation-evidence completeness and candidate association are additional checks."
+  },
+  {
+    "id": "TW-I05",
+    "title": "Retry Budget and Counter",
+    "requirement": "Each episode starts with zero retries. Rejections increment the counter and allow at most R replans; rejection R+1 terminates the episode.",
+    "current": "R = 3: the first three rejections may request a retry, the fourth aborts. On episode opening, rejection and budget abort, compare retained counter with observed episode rejections.",
+    "findings": [
+      "v_tw_i05_budget"
+    ],
+    "qualification": "An unseen initial counter defaults to zero. Counter mutations are judged at these transitions, rather than at every arbitrary write."
+  },
+  {
+    "id": "TW-I06",
+    "title": "Execution of the Accepted Detector",
+    "requirement": "The command, accepted candidate and deployed detector agree; the accepted swap is acknowledged.",
+    "current": "At an Applied episode closure require SwapModel, known requested/applied identities equal to the accepted candidate, effect_acknowledged = true, and agreement with ActiveModel written by Execute. NotApplied violates.",
+    "findings": [
+      "v_tw_i06_effect"
+    ],
+    "qualification": "The acknowledgement is a local detector-field read retained in ActionCommand. It does not independently prove a physical effect. MF-11 covers the effect; MF-15 covers retained action state."
+  },
+  {
+    "id": "TW-I07",
+    "title": "Reset After Deployment",
+    "requirement": "A completed swap leaves an empty uncertainty history, no running average, planning false and retry count zero.",
+    "current": "Check the retained state when the episode closes with Applied. A counter no record has named is treated as its initial zero.",
+    "findings": [
+      "v_tw_i07_reset"
+    ],
+    "qualification": "This check applies after deployment. It does not independently check every aborted episode's reset obligations."
+  },
+  {
+    "id": "TW-C02",
+    "title": "Recovery on Fresh Live Evidence",
+    "requirement": "After deployment, the refilled uncertainty window must be at or below the threshold on fresh observations from the deployed model.",
+    "current": "Wait for at least 10 fresh valid adaptive samples, a full valid window, matching model and cycle identities, and agreement with its recorded mean. Mean > 0.35 reports non-recovery; mean = 0.35 satisfies it.",
+    "findings": [
+      "v_tw_c02_unresolved_degradation"
+    ],
+    "qualification": "One Boolean finding covers partial improvement, ineffective adaptation and regression. The catalogue instead compares the next W adaptive cycles with ε = 0.05; missing valid samples can defer the current assessment beyond that window."
+  },
+  {
+    "id": "TW-C03",
+    "title": "Swap Rate and Model Reversal",
+    "requirement": "Bound the deployment rate and flag an A → B → A detector reversal within the stability window.",
+    "current": "The third observed deployment within a strict 600 s window raises a warning. Returning to the model of two observed swaps ago within that window raises the reversal warning.",
+    "findings": [
+      "w_tw_c03_third_swap",
+      "w_tw_c03_ping_pong"
+    ],
+    "qualification": "The initial model is not stored in swap history, so a reversal after only two swaps is not covered. The catalogue uses 3W adaptive cycles and counts instability as a violation; a justified reversal within its rate budget is not a separate CF leaf."
+  },
+  {
+    "id": "TW-I01 / TW-M01",
+    "title": "Observation and Detection Association",
+    "requirement": "An observation answers the pending request; a detection answers that observation and has the task type of the frame Analysis actually read.",
+    "current": "Check at observation_recorded and detection_completed respectively. Exact Knowledge reads supply the frame/task evidence; agreement requires known identities.",
+    "findings": [
+      "v_tw_i01_fabricated_observation",
+      "v_tw_m01_association"
+    ],
+    "qualification": "Association is distinct from value correctness. These checks do not authenticate image contents or establish detection accuracy."
+  },
+  {
+    "id": "TW-M03",
+    "title": "Detector Used by Analysis",
+    "requirement": "An adaptive detection uses an approved model matching the exact active model Analysis read.",
+    "current": "At detection_completed on adaptive cycles, require a known detection model in {1, 2} and agreement with Analysis's selected ActiveModel read.",
+    "findings": [
+      "v_tw_m03_model_used"
+    ],
+    "qualification": "This is a recorded model-selection conformance check. Non-adaptive cycles do not activate it."
+  },
+  {
+    "id": "TW-M02",
+    "title": "Missing Uncertainty and Starvation",
+    "requirement": "A missing uncertainty sample remains absent. Ten consecutive completed adaptive cycles without uncertainty constitute evidence starvation.",
+    "current": "Each missing sample raises a warning; a streak ≥ 10 raises a violation. A present sample or new run resets the streak; non-adaptive cycles leave it unchanged.",
+    "findings": [
+      "w_tw_m02_missing",
+      "v_tw_m02_evidence_starvation"
+    ],
+    "qualification": "The current streak resets on any present sample; validity is checked separately. The catalogue's condition closure requires W consecutive valid qualifying samples."
+  },
+  {
+    "id": "TW-I03",
+    "title": "Progress After Rejection",
+    "requirement": "After rejection, supply a plan differing in its candidate or justifying evidence, or cancel.",
+    "current": "Within the same episode, re-proposing the rejected candidate with an unchanged EntropyHistory version raises a finding. Two absent window versions count as unchanged evidence.",
+    "findings": [
+      "v_tw_i03_same_evidence_reproposal"
+    ],
+    "qualification": "The check compares window-version identity. A new version with unchanged contents satisfies this check; the underlying retry requirement concerns changed justifying evidence."
+  },
+  {
+    "id": "TW-I04",
+    "title": "Candidate and Validation Evidence",
+    "requirement": "Every verdict names the candidate Legitimate read; acceptance requires at least W complete, unique results matched to its intended window.",
+    "current": "Check candidate identity on acceptance, rejection and budget abort. On acceptance also require evidence_count ≥ 10 and all completeness, uniqueness and window-match flags true.",
+    "findings": [
+      "v_tw_i04_acceptance"
+    ],
+    "qualification": "The profile trusts the reported evidence flags. They do not authenticate image contents; the completeness gate applies only to acceptances."
+  },
+  {
+    "id": "TW-C02",
+    "title": "Bounded Abort and the Recovery Objective",
+    "requirement": "A justified no-plan or retry-budget abort terminates the protocol but leaves the adaptation objective unresolved.",
+    "current": "On NoPlan or Aborted episode closure, report the outcome only when protocol, retry-budget and gate checks are all clear.",
+    "findings": [
+      "v_tw_c02_bounded_abort"
+    ],
+    "qualification": "The originating MF fault, if any, and closed-loop outcome belong to separate catalogue strata. An abort is not itself proof of a managing-loop fault."
+  },
+  {
+    "id": "TW-K04 / TW-K02",
+    "title": "Observation Quality",
+    "requirement": "Phase time must not run backwards; a newly retained average belongs to the uncertainty window's cycle.",
+    "current": "Backwards phase-record time raises a clock warning. A new average for another cycle raises a coherence warning. observation_warning also includes incomplete activation evidence.",
+    "findings": [
+      "w_tw_k04_clock",
+      "w_tw_k02_coherence",
+      "observation_warning"
+    ],
+    "qualification": "These warnings qualify the available evidence. A quiet monitor cannot establish a requirement whose evidence is absent."
+  }
+]

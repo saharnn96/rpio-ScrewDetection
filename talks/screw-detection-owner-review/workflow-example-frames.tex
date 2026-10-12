@@ -1,0 +1,41 @@
+\begin{frame}[t]{SHARD Applied to the Deployment Step}
+\small
+{\normalfont\robosapiensbook\fontsize{10}{12}\selectfont
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{.18\textwidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Contract} & T09 / SV-09: Execute applies the authorized detector and observes its local effect. Suppose detector 1 is active and detector 2 is accepted. \\
+\midrule
+\textbf{Omission} & The authorized swap never takes effect: detector 1 remains active. MF-11-U. \\
+\midrule
+\textbf{Commission} & A swap occurs without permission, or the same authorized swap is applied twice. MF-11-C. \\
+\midrule
+\textbf{Early} & The swap happens before authorization. MF-11-T (causal order). \\
+\midrule
+\textbf{Late} & The effect record exceeds the provisional 0.2 s budget, or executes a superseded attempt. MF-03-09 / MF-11-T. \\
+\midrule
+\textbf{Value} & Execute applies or observes a detector different from the authorized one. MF-11-V. \\
+\bottomrule
+\end{tabularx}}
+\evidence{Source: SHARD worksheet, SV-09 row. Illustrative alternatives; budget pending owner validation.\hfill\hyperlink{meeting-map}{Overview}}
+\end{frame}
+
+\begin{frame}[t]{Failure Attribution Along the Workflow}
+\small
+{\normalfont\robosapiensbook\fontsize{10}{12}\selectfont
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{.18\textwidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Trace} & Accepted = 2; requested = 2; local detector remains 1; acknowledgement = false; closure = NotApplied. \\
+\midrule
+\textbf{Responsibility} & T09 / SV-09: the authorized effect is absent. Assign Omission, MF-11-U when the managing loop is responsible; otherwise retain causal-source = unknown. \\
+\midrule
+\textbf{Retained state} & Truthful failure evidence adds no MF-15-V. A false retained model is MF-15-V; a false success announcement is MF-12-V. Inspect both separately. \\
+\midrule
+\textbf{Outcome} & CF-01-EXECFAIL: authorized deployment failed. Excludes PARTIAL, INEFFECTIVE, REGRESS and UNFINISHED for this episode. \\
+\midrule
+\textbf{Monitor} & TW-I06 raises \texttt{v\_tw\_i06\_effect} at NotApplied closure. The property example compares success and failure. \\
+\bottomrule
+\end{tabularx}}
+\evidence{Sources: SHARD worksheet, attribution and execution-failure rules; screw\_\allowbreak{}detection.dsrv, TW-I06. Hypothetical trace.\hfill\hyperlink{meeting-map}{Overview}}
+\end{frame}

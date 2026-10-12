@@ -1,0 +1,15 @@
+\begin{tikzpicture}[x=1cm,y=1cm,
+  scenario/.style={talk box,text width=2cm,inner sep=4pt,
+    font=\diagramfont\fontsize{10}{12}\selectfont}]
+\hyphenpenalty=10000\relax\exhyphenpenalty=10000\relax
+\node[scenario,fill=orange!26,draw=orange!65!black] (window) at (1,1.4) {Degraded window\\W = 10};
+\node[scenario,talk state,font=\diagramfont\fontsize{10}{12}\selectfont] (plan) at (3.6,1.4) {Propose\\detector 2};
+\node[scenario,talk result,font=\diagramfont\fontsize{10}{12}\selectfont] (accept) at (6.2,1.4) {First plan\\accepted};
+\node[scenario,talk result,font=\diagramfont\fontsize{10}{12}\selectfont] (swap) at (8.8,1.4) {Swap +\\effect ack};
+\node[scenario,talk evidence,font=\diagramfont\fontsize{10}{12}\selectfont] (follow) at (11.4,1.4) {Healthy\\follow-up};
+\draw[talk flow] (window)--(plan);
+\draw[talk flow] (plan)--(accept);
+\draw[talk flow] (accept)--(swap);
+\draw[talk flow] (swap)--(follow);
+\node[align=center,font=\diagramfont\fontsize{10}{12}\selectfont] at (6.2,-.2) {After the swap, reset the evidence and collect W healthy samples.};
+\end{tikzpicture}

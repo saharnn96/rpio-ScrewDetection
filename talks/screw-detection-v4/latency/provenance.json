@@ -1,0 +1,35 @@
+{
+  "schema_version": "tc-v4-latency-slide-evidence/1",
+  "source_directory": "/home/twright/worktrees/rpio-ScrewDetection-journal-simplified/evaluation/experiments/v4-evaluation-20261010/runs/v4-20261010",
+  "source_sha256": {
+    "latency-all/trials.jsonl": "f7481acf09d7f13af3249b53d37b3113d3aad1afea4bc2a01342eed8e7b1ec61",
+    "latency-all/completion.json": "3778a49cc6ee7dd68d2e0f8a449018dde1c4414808ee206e6335b9eaa2f03cf4",
+    "latency-all/protocol.json": "54ac49a76b5a30a0c21001087367b7a22c8849d634454abb96efa6815a8dfd94",
+    "latency-saturation/trials.jsonl": "5e3ded26624f27c3b6d2a831403eeb33e07a1f2de4f9ab4c71f00ee79201a436",
+    "latency-saturation/completion.json": "c520c2c9446e864c6d0a28e958e39c01cfa06e9d3d2b8ff64298f5e264976d39",
+    "latency-saturation/protocol.json": "ba01e43ffe0e909e1b71e29ebcda254e684276feecd6651b10eb4d50d723497d",
+    "steady-all/steady-summary.csv": "6bae6d89c3cae8b1c6d128b1c15dffd5c505b8e64001f07d550af5d57ec34ea4",
+    "steady-saturation/steady-summary.csv": "17ae91d50a2871fd20262993c23c5ff7d4c047cd4e00b4238808de3b58282473",
+    "steady-saturation-high/steady-summary.csv": "1effdb2c339800eaa582d8f038f05ba7684e5f0561417f660eccb86207d72276",
+    "replay-all/replay-summary.csv": "22ac6ed6aa54051dcbb95a7d53f5f1bd0d32744e3bcba14f1fc9c9c79c4413d2"
+  },
+  "imported_sha256": {
+    "completion-latency-all.json": "3778a49cc6ee7dd68d2e0f8a449018dde1c4414808ee206e6335b9eaa2f03cf4",
+    "completion-latency-saturation.json": "c520c2c9446e864c6d0a28e958e39c01cfa06e9d3d2b8ff64298f5e264976d39",
+    "replay.csv": "22ac6ed6aa54051dcbb95a7d53f5f1bd0d32744e3bcba14f1fc9c9c79c4413d2",
+    "samples.csv": "69c7cdd5f25b655ce8ae3e432f892b0acfe6102028a93ded68d0dd96e4f6f331",
+    "steady.csv": "c0c3aefcc92f6d6afaa0795e3e25c5daaf1bc5e10eaae957448401eaeac7eb42"
+  },
+  "checker": {
+    "path": "/home/twright/worktrees/journal-comparison-tools/bin/redis_latency_cli-v4-final",
+    "revision": "f73e3812563504588e8fa8ec13f5752b5ad8387d",
+    "note": "journal-simplified HEAD plus uncommitted src/io/output/redis.rs PUBLISH_REPLY_TIMEOUT (diff sha256 55ac2d7879e528cf9d1c21b2deafe4dc2a76d610227cfcf60532e3ae4262db8d)",
+    "profile": "bench-fast",
+    "features": [
+      "jemalloc"
+    ],
+    "sha256": "41eafeaa2db61c5caab2ac84a186a3d3e02f684427a3cc334923701168b11b49"
+  },
+  "checker_commit": "035364f1 (journal-simplified; the run's binary was built from f73e3812 plus this commit's diff before it was committed)",
+  "protocol": "/home/twright/worktrees/rpio-ScrewDetection-journal-simplified/evaluation/experiments/v4-evaluation-20261010/PROTOCOL.md"
+}

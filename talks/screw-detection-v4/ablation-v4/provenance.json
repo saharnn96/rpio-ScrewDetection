@@ -1,0 +1,22 @@
+{
+  "schema_version": "tc-paper-v4-ablation-evidence/1",
+  "source_directory": "/home/twright/Documents/Research/Backups/ablation-v4-20261010/full-trial-002",
+  "manifest_sha256": "1aaa302773e2132380340e161ab547b883ee7a02b40ea0e8e0eed6ca9c4a124b",
+  "files": {
+    "report/results.json": "1db360755ffd54fc34c817f39b786ed5bb5c2b0d6723514561f8ba0eeddf7cce",
+    "report/completion-audit.json": "1c2d0e4922421ebc45d8b49b0811a5081163421ec3fc8a5cf30c253b500b0810",
+    "report/delivery-data-audit.json": "8db3444c9b1b26a6770e8b2c79ae1df89de363d08088016dd27da710be8136c7",
+    "report/goal-completion-audit.json": "ff2914963be3f822522fbe27ee50e9fed609e5f779c7ab71976855c0dca933b4",
+    "report/full-trial-results.md": "f5a10a6a818299a1eac6b2a5061861efacde78866cc9d6583c9c52ddb6eeebc8",
+    "report/full-trial-results.typ": "ead2d299dc319eed3ea67bed81ba291318e8e8c29af7b707182e7b342a4e1531",
+    "report/full-trial-results.pdf": "c614bd5b1ec9df6fffb73acf5f8d92800a9c8d250bd35f104920310c7ec551d1",
+    "report/readability-provenance.json": "0202c0401256ef72c7044f667817e965796abf237ed236341432dc37a1007f01",
+    "scoring-complete.json": "490b6ed6b171b3d9b8934e3f14c30e1dfbe33a9c8755c214002d1ae531eaad90",
+    "frozen-population-audit.json": "40295f5eb90dab4b06c43688c9c6a3e05d5238d697dc959ccfcdcbb5b37146e2",
+    "origin-obligation-coverage.json": "248d3079a0f98b726d21f027fd7ed245496baa8731df388f0a1075f3c8f47366",
+    "performance/complete.json": "8e1f7d766c5cdc30efcd5faf56b7c8caa1c03abe90162daff5ca9127473c5cbb",
+    "performance/measurements.json": "0f5e1d1b06d73d28cb5e34742c087a7c92d290774f4d87134f39dbb16d40bcc9",
+    "performance/environment.json": "76653e4dbb4c2cb26cb260d54a7260846e5d78f8f2fd064f0c3febb8d10a67c5",
+    "final-repository-checks.json": "71de6c465ae8d81b5b3a023bcea77d8ba513618c61775f7ffb728ecee85806d0"
+  }
+}

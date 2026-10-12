@@ -1,0 +1,760 @@
+{
+ "schema": "consistency-ablation-dsrv/1",
+ "property_names": {
+  "P1": "Freshness",
+  "P2": "Snapshot",
+  "P3": "Monotonic reads",
+  "P4": "Authorization",
+  "P5": "Write ownership",
+  "P6": "Declared reads",
+  "P7": "No lost update",
+  "P8": "Exactly-once wake",
+  "P9": "Observation integrity"
+ },
+ "views": [
+  "F",
+  "-W",
+  "-C",
+  "-I",
+  "-W-I-C",
+  "-R",
+  "-P",
+  "-W-I-C-R",
+  "-W-P",
+  "-W-I-C-P"
+ ],
+ "inputs": {
+  "results_sha256": "b2e1785c5c0e4353ef3ea18df79c9f59ef04201b37dee37cdef64a528a591cb3",
+  "real_sha256": "c59c79a6e746dbf1542570247f4863f1354339d84d0d7b538691342ab4677eed"
+ },
+ "generated": 8956,
+ "applied": 8034,
+ "violating": 6778,
+ "quiet": 1256,
+ "status": {
+  "not applied": 870,
+  "applied": 8034,
+  "unchanged": 52
+ },
+ "harmful": 1154,
+ "survival": {
+  "F": 6778,
+  "-W": 6500,
+  "-C": 6465,
+  "-I": 5894,
+  "-W-I-C": 5230,
+  "-R": 2326,
+  "-P": 2270,
+  "-W-I-C-R": 1416,
+  "-W-P": 1162,
+  "-W-I-C-P": 411,
+  "-W-I": 5616
+ },
+ "properties": {
+  "P1": {
+   "n": 3170,
+   "still": {
+    "F": 3170,
+    "-W": 3170,
+    "-C": 3170,
+    "-I": 2370,
+    "-W-I-C": 2370,
+    "-R": 0,
+    "-P": 0,
+    "-W-I-C-R": 0,
+    "-W-P": 0,
+    "-W-I-C-P": 0,
+    "-W-I": 2370
+   }
+  },
+  "P2": {
+   "n": 2665,
+   "still": {
+    "F": 2665,
+    "-W": 2665,
+    "-C": 2665,
+    "-I": 1717,
+    "-W-I-C": 1717,
+    "-R": 0,
+    "-P": 0,
+    "-W-I-C-R": 0,
+    "-W-P": 0,
+    "-W-I-C-P": 0,
+    "-W-I": 1717
+   }
+  },
+  "P3": {
+   "n": 1169,
+   "still": {
+    "F": 1169,
+    "-W": 1169,
+    "-C": 1169,
+    "-I": 498,
+    "-W-I-C": 498,
+    "-R": 0,
+    "-P": 0,
+    "-W-I-C-R": 0,
+    "-W-P": 0,
+    "-W-I-C-P": 0,
+    "-W-I": 498
+   }
+  },
+  "P4": {
+   "n": 677,
+   "still": {
+    "F": 677,
+    "-W": 677,
+    "-C": 585,
+    "-I": 499,
+    "-W-I-C": 412,
+    "-R": 480,
+    "-P": 480,
+    "-W-I-C-R": 288,
+    "-W-P": 480,
+    "-W-I-C-P": 288,
+    "-W-I": 499
+   }
+  },
+  "P5": {
+   "n": 1126,
+   "still": {
+    "F": 1126,
+    "-W": 896,
+    "-C": 1126,
+    "-I": 1126,
+    "-W-I-C": 896,
+    "-R": 1126,
+    "-P": 1126,
+    "-W-I-C-R": 896,
+    "-W-P": 0,
+    "-W-I-C-P": 0,
+    "-W-I": 896
+   }
+  },
+  "P6": {
+   "n": 1750,
+   "still": {
+    "F": 1750,
+    "-W": 1750,
+    "-C": 1750,
+    "-I": 1750,
+    "-W-I-C": 1750,
+    "-R": 0,
+    "-P": 0,
+    "-W-I-C-R": 0,
+    "-W-P": 0,
+    "-W-I-C-P": 0,
+    "-W-I": 1750
+   }
+  },
+  "P7": {
+   "n": 810,
+   "still": {
+    "F": 810,
+    "-W": 810,
+    "-C": 810,
+    "-I": 522,
+    "-W-I-C": 522,
+    "-R": 0,
+    "-P": 0,
+    "-W-I-C-R": 0,
+    "-W-P": 0,
+    "-W-I-C-P": 0,
+    "-W-I": 522
+   }
+  },
+  "P8": {
+   "n": 586,
+   "still": {
+    "F": 586,
+    "-W": 586,
+    "-C": 0,
+    "-I": 586,
+    "-W-I-C": 0,
+    "-R": 586,
+    "-P": 586,
+    "-W-I-C-R": 0,
+    "-W-P": 586,
+    "-W-I-C-P": 0,
+    "-W-I": 586
+   }
+  },
+  "P9": {
+   "n": 518,
+   "still": {
+    "F": 518,
+    "-W": 240,
+    "-C": 518,
+    "-I": 518,
+    "-W-I-C": 240,
+    "-R": 518,
+    "-P": 232,
+    "-W-I-C-R": 232,
+    "-W-P": 232,
+    "-W-I-C-P": 123,
+    "-W-I": 240
+   }
+  }
+ },
+ "bootstrap": {
+  "F": [
+   100.0,
+   100.0
+  ],
+  "-W": [
+   94.8,
+   96.4
+  ],
+  "-C": [
+   94.7,
+   96.6
+  ],
+  "-I": [
+   85.4,
+   89.1
+  ],
+  "-W-I-C": [
+   75.5,
+   79.7
+  ],
+  "-R": [
+   32.4,
+   35.2
+  ],
+  "-P": [
+   31.6,
+   34.3
+  ],
+  "-W-I-C-R": [
+   19.9,
+   21.5
+  ],
+  "-W-P": [
+   14.9,
+   18.4
+  ],
+  "-W-I-C-P": [
+   4.9,
+   7.0
+  ],
+  "-W-I": [
+   81.4,
+   84.5
+  ]
+ },
+ "bootstrap_resamples": 2000,
+ "families": {
+  "stale reads": {
+   "applied": 2904,
+   "violating": 2904,
+   "still": {
+    "F": 2904,
+    "-W": 2904,
+    "-C": 2904,
+    "-I": 2538,
+    "-W-I-C": 2538,
+    "-R": 335,
+    "-P": 335,
+    "-W-I-C-R": 197,
+    "-W-P": 335,
+    "-W-I-C-P": 197,
+    "-W-I": 2538
+   },
+   "conventional": 171,
+   "thesis": 137
+  },
+  "concurrent updates": {
+   "applied": 965,
+   "violating": 736,
+   "still": {
+    "F": 736,
+    "-W": 736,
+    "-C": 706,
+    "-I": 476,
+    "-W-I-C": 419,
+    "-R": 183,
+    "-P": 183,
+    "-W-I-C-R": 63,
+    "-W-P": 183,
+    "-W-I-C-P": 63,
+    "-W-I": 476
+   },
+   "conventional": 353,
+   "thesis": 65
+  },
+  "read-modify-write races": {
+   "applied": 206,
+   "violating": 206,
+   "still": {
+    "F": 206,
+    "-W": 206,
+    "-C": 206,
+    "-I": 146,
+    "-W-I-C": 146,
+    "-R": 0,
+    "-P": 0,
+    "-W-I-C-R": 0,
+    "-W-P": 0,
+    "-W-I-C-P": 0,
+    "-W-I": 146
+   },
+   "conventional": 20,
+   "thesis": 0
+  },
+  "undeclared reads": {
+   "applied": 956,
+   "violating": 832,
+   "still": {
+    "F": 832,
+    "-W": 832,
+    "-C": 832,
+    "-I": 832,
+    "-W-I-C": 832,
+    "-R": 0,
+    "-P": 0,
+    "-W-I-C-R": 0,
+    "-W-P": 0,
+    "-W-I-C-P": 0,
+    "-W-I": 832
+   },
+   "conventional": 0,
+   "thesis": 0
+  },
+  "undeclared writes": {
+   "applied": 896,
+   "violating": 896,
+   "still": {
+    "F": 896,
+    "-W": 896,
+    "-C": 896,
+    "-I": 896,
+    "-W-I-C": 896,
+    "-R": 896,
+    "-P": 896,
+    "-W-I-C-R": 896,
+    "-W-P": 18,
+    "-W-I-C-P": 0,
+    "-W-I": 896
+   },
+   "conventional": 5,
+   "thesis": 896
+  },
+  "wrong association": {
+   "applied": 511,
+   "violating": 372,
+   "still": {
+    "F": 372,
+    "-W": 326,
+    "-C": 372,
+    "-I": 174,
+    "-W-I-C": 128,
+    "-R": 101,
+    "-P": 55,
+    "-W-I-C-R": 18,
+    "-W-P": 55,
+    "-W-I-C-P": 18,
+    "-W-I": 128
+   },
+   "conventional": 0,
+   "thesis": 0
+  },
+  "duplicated, stale or delayed delivery": {
+   "applied": 291,
+   "violating": 252,
+   "still": {
+    "F": 252,
+    "-W": 252,
+    "-C": 16,
+    "-I": 252,
+    "-W-I-C": 6,
+    "-R": 252,
+    "-P": 252,
+    "-W-I-C-R": 6,
+    "-W-P": 252,
+    "-W-I-C-P": 6,
+    "-W-I": 252
+   },
+   "conventional": 113,
+   "thesis": 174
+  },
+  "dropped or rewritten records": {
+   "applied": 472,
+   "violating": 472,
+   "still": {
+    "F": 472,
+    "-W": 240,
+    "-C": 472,
+    "-I": 472,
+    "-W-I-C": 240,
+    "-R": 472,
+    "-P": 462,
+    "-W-I-C-R": 232,
+    "-W-P": 232,
+    "-W-I-C-P": 123,
+    "-W-I": 240
+   },
+   "conventional": 11,
+   "thesis": 0
+  },
+  "nested episodes and concurrent loops": {
+   "applied": 515,
+   "violating": 108,
+   "still": {
+    "F": 108,
+    "-W": 108,
+    "-C": 61,
+    "-I": 108,
+    "-W-I-C": 25,
+    "-R": 87,
+    "-P": 87,
+    "-W-I-C-R": 4,
+    "-W-P": 87,
+    "-W-I-C-P": 4,
+    "-W-I": 108
+   },
+   "conventional": 108,
+   "thesis": 108
+  },
+  "lifecycle and state hazards": {
+   "applied": 318,
+   "violating": 0,
+   "still": {
+    "F": 0,
+    "-W": 0,
+    "-C": 0,
+    "-I": 0,
+    "-W-I-C": 0,
+    "-R": 0,
+    "-P": 0,
+    "-W-I-C-R": 0,
+    "-W-P": 0,
+    "-W-I-C-P": 0,
+    "-W-I": 0
+   },
+   "conventional": 0,
+   "thesis": 0
+  }
+ },
+ "baselines": {
+  "conventional": {
+   "violating": 781,
+   "harmful": 475,
+   "quiet": 490
+  },
+  "thesis": {
+   "violating": 1380,
+   "harmful": 460,
+   "quiet": 435
+  }
+ },
+ "strata": [
+  {
+   "family": "concurrent updates",
+   "equal": true,
+   "property": "P2",
+   "n": 75,
+   "F": 33,
+   "-I": 0,
+   "any_F": 51,
+   "any_-I": 0,
+   "too_small": false
+  },
+  {
+   "family": "concurrent updates",
+   "equal": false,
+   "property": "P2",
+   "n": 890,
+   "F": 507,
+   "-I": 304,
+   "any_F": 685,
+   "any_-I": 476,
+   "too_small": false
+  },
+  {
+   "family": "read-modify-write races",
+   "equal": true,
+   "property": "P7",
+   "n": 60,
+   "F": 60,
+   "-I": 0,
+   "any_F": 60,
+   "any_-I": 0,
+   "too_small": false
+  },
+  {
+   "family": "read-modify-write races",
+   "equal": false,
+   "property": "P7",
+   "n": 146,
+   "F": 146,
+   "-I": 146,
+   "any_F": 146,
+   "any_-I": 146,
+   "too_small": false
+  },
+  {
+   "family": "stale reads, first version",
+   "equal": true,
+   "property": "P1",
+   "n": 170,
+   "F": 170,
+   "-I": 0,
+   "any_F": 170,
+   "any_-I": 0,
+   "too_small": false
+  },
+  {
+   "family": "stale reads, first version",
+   "equal": false,
+   "property": "P1",
+   "n": 359,
+   "F": 359,
+   "-I": 359,
+   "any_F": 359,
+   "any_-I": 359,
+   "too_small": false
+  },
+  {
+   "family": "stale reads, previous version",
+   "equal": true,
+   "property": "P1",
+   "n": 69,
+   "F": 69,
+   "-I": 0,
+   "any_F": 69,
+   "any_-I": 0,
+   "too_small": false
+  },
+  {
+   "family": "stale reads, previous version",
+   "equal": false,
+   "property": "P1",
+   "n": 460,
+   "F": 460,
+   "-I": 460,
+   "any_F": 460,
+   "any_-I": 460,
+   "too_small": false
+  },
+  {
+   "family": "stale reads after own write",
+   "equal": true,
+   "property": "P1",
+   "n": 295,
+   "F": 295,
+   "-I": 0,
+   "any_F": 295,
+   "any_-I": 273,
+   "too_small": false
+  },
+  {
+   "family": "stale reads after own write",
+   "equal": false,
+   "property": "P1",
+   "n": 1035,
+   "F": 1035,
+   "-I": 1035,
+   "any_F": 1035,
+   "any_-I": 1035,
+   "too_small": false
+  },
+  {
+   "family": "stale evidence",
+   "equal": true,
+   "property": "P1",
+   "n": 105,
+   "F": 105,
+   "-I": 0,
+   "any_F": 105,
+   "any_-I": 0,
+   "too_small": false
+  },
+  {
+   "family": "stale evidence",
+   "equal": false,
+   "property": "P1",
+   "n": 411,
+   "F": 411,
+   "-I": 411,
+   "any_F": 411,
+   "any_-I": 411,
+   "too_small": false
+  }
+ ],
+ "duplicates": {
+  "n": 115,
+  "first_six": 0,
+  "P8": 115,
+  "conventional": 62,
+  "thesis": 115,
+  "plan_validated": {
+   "n": 21,
+   "conventional": 0
+  }
+ },
+ "overlap": {
+  "sites": 428,
+  "violating": 21,
+  "by_property": {
+   "P1": 0,
+   "P2": 21,
+   "P3": 0,
+   "P4": 0,
+   "P5": 0,
+   "P6": 0,
+   "P7": 0,
+   "P8": 0,
+   "P9": 0
+  },
+  "still": {
+   "F": 21,
+   "-W": 21,
+   "-C": 21,
+   "-I": 21,
+   "-W-I-C": 21,
+   "-R": 0,
+   "-P": 0,
+   "-W-I-C-R": 0,
+   "-W-P": 0,
+   "-W-I-C-P": 0,
+   "-W-I": 21
+  },
+  "conventional": [
+   21,
+   206
+  ],
+  "thesis": [
+   21,
+   407
+  ],
+  "quiet": 407
+ },
+ "agreement": {
+  "pairs": 88374,
+  "identical": 88374,
+  "per_property": {
+   "P1": {
+    "both": 16620,
+    "neither": 71754
+   },
+   "P2": {
+    "both": 13146,
+    "neither": 75228
+   },
+   "P3": {
+    "neither": 83373,
+    "both": 5001
+   },
+   "P4": {
+    "neither": 83009,
+    "both": 5365
+   },
+   "P5": {
+    "neither": 79160,
+    "both": 9214
+   },
+   "P6": {
+    "neither": 77874,
+    "both": 10500
+   },
+   "P7": {
+    "both": 3996,
+    "neither": 84378
+   },
+   "P8": {
+    "neither": 84272,
+    "both": 4102
+   },
+   "P9": {
+    "neither": 84763,
+    "both": 3611
+   }
+  }
+ },
+ "real": {
+  "unmodified": {
+   "runs": 16,
+   "violating": 0,
+   "by_period": {
+    "0.0": [
+     0,
+     4
+    ],
+    "0.005": [
+     0,
+     4
+    ],
+    "0.02": [
+     0,
+     4
+    ],
+    "0.05": [
+     0,
+     4
+    ]
+   },
+   "per_run": {},
+   "still": {
+    "-W": 0,
+    "-I": 0,
+    "-C": 0,
+    "-R": 0,
+    "-P": 0
+   },
+   "agreement": [
+    176,
+    176
+   ]
+  },
+  "no-lock": {
+   "runs": 16,
+   "violating": 12,
+   "by_period": {
+    "-1.0": [
+     4,
+     4
+    ],
+    "0.005": [
+     4,
+     4
+    ],
+    "0.02": [
+     4,
+     4
+    ],
+    "0.05": [
+     0,
+     4
+    ]
+   },
+   "per_run": {
+    "P1": [
+     1,
+     3,
+     10
+    ],
+    "P2": [
+     2,
+     10,
+     12
+    ],
+    "P7": [
+     1,
+     1,
+     3
+    ]
+   },
+   "still": {
+    "-W": 12,
+    "-I": 12,
+    "-C": 12,
+    "-R": 0,
+    "-P": 0
+   },
+   "agreement": [
+    176,
+    176
+   ]
+  }
+ }
+}

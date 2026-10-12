@@ -1,0 +1,86 @@
+{
+  "chartspec": 1,
+  "id": "latency-witness-p95",
+  "purpose": "analysis",
+  "title": {
+    "text": "p95 verdict delivery latency (ms)"
+  },
+  "data": {
+    "x": {
+      "kind": "nominal",
+      "values": [
+        "Invalid uncertainty",
+        "Wrong perception model",
+        "Incomplete acceptance evidence",
+        "Unacknowledged application",
+        "Overdue observation response",
+        "Unresolved ten-sample assessment"
+      ]
+    },
+    "measure": {
+      "name": "latency",
+      "kind": "quantity",
+      "zero": "meaningful",
+      "unit": {
+        "suffix": " ms",
+        "what": "verdict delivery latency"
+      }
+    },
+    "series": [
+      {
+        "id": "rate256",
+        "name": "256 records/s",
+        "values": [
+          2.129962,
+          2.138242,
+          1.984905,
+          2.363336,
+          3.437457,
+          2.469188
+        ]
+      },
+      {
+        "id": "rate1152",
+        "name": "1,152 records/s",
+        "values": [
+          26.60852,
+          17.571543,
+          6.139686,
+          10.406658,
+          13.152684,
+          24.113283
+        ]
+      },
+      {
+        "id": "rate1280",
+        "name": "1,280 records/s",
+        "values": [
+          93.920878,
+          12.1279,
+          19.986989,
+          43.745357,
+          72.578263,
+          32.705584
+        ]
+      },
+      {
+        "id": "rate1408",
+        "name": "1,408 records/s",
+        "values": [
+          57.817859,
+          73.959674,
+          97.326056,
+          81.235107,
+          214.383366,
+          127.504176
+        ]
+      }
+    ]
+  },
+  "chart": {
+    "type": "bar",
+    "orientation": "horizontal",
+    "sort": "given",
+    "value_labels": "off"
+  }
+}

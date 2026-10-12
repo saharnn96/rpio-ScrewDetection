@@ -1,0 +1,10 @@
+{
+  "revision": "a63564ea2832b3e948cec247d83f08a71265f042",
+  "meaning": "Retained implementation excerpts before the native observation port. These snapshots support the technical reference slides; the current paper roots use the native adapter.",
+  "files": {
+    "examples/screw-detection/strengthened.dsrv": "3351ff7b98c5096d48e1ad6ee49189fbc7fc3a1dea62feed50329f7bfd3a4f7e",
+    "examples/screw-detection/schema.dsrv": "1607fb079e368d1deadac592bfa1dd3230265d78b8646c0ff62977e6e8a4ef2b",
+    "src/lang/dsrv/std/rpio/journal.dsrv": "e7804033199ec52669a73aa6bbb2c256161e23754e6ced76d956b5bd5ded8e62",
+    "src/lang/dsrv/std/stream.dsrv": "20e641fb13dca4103c1782da4d99b4f50bc8133131401eb778a6b6b310c2b4d0"
+  }
+}

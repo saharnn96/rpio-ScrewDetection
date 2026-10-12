@@ -1,0 +1,25 @@
+% Shared by talk.tex and backup.tex: packages, fonts, chartgen and the generated result macros.
+\usepackage{booktabs}
+\usepackage{colortbl}
+\usepackage{adjustbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,fit,positioning}
+\usepackage{listings}
+\input{include/dsrv-listings.tex}
+\lstset{morekeywords=[1]{newtype},morekeywords=[2]{JournalObservation,JournalTime,Duration,Instant,TimeInterval,FrameRef,Detections,ActiveModel,ActionCommand,Resolved},morekeywords=[4]{SwapModel,Assessing,Idle,NotApplied}}
+\lstdefinestyle{small}{basicstyle=\ttfamily\fontsize{9}{11}\selectfont}
+\lstdefinestyle{compact}{basicstyle=\ttfamily\fontsize{8.5}{10.5}\selectfont}
+\newcommand{\diagramfont}{\robosapiensbook}
+\tikzset{talk box/.style={draw=black!70,line width=1pt,rounded corners=2pt,align=center,inner sep=5pt,font=\diagramfont\footnotesize},talk evidence/.style={talk box,fill=cyan!22,draw=cyan!55!black},talk state/.style={talk box,fill=violet!22,draw=violet!60!black},talk result/.style={talk box,fill=green!22,draw=green!50!black},talk flow/.style={-{Latex[length=2mm]},thick,draw=black!75},talk association/.style={densely dashed,draw=gray!70,thick}}
+\usepackage{chartgen}
+\input{chart-font.tex}
+\input{chartgen-runtime.tex}
+\input{campaign-results.tex}
+\input{latency-results.tex}
+\input{ablation-v4-results.tex}
+\newcommand{\evidence}[1]{\par\vfill{\fontsize{7}{9}\selectfont #1}}
+% Property identifiers in Gotham Medium with lining, fixed-width figures, so P1-P9 line up.
+\newcommand{\prop}[1]{{\robosapiensmedium\addfontfeatures{Numbers={Lining,Monospaced}}#1}}
+% Typewriter text (view codes, listings) in Source Code Pro Medium at Gotham's lowercase height,
+% in place of the thin default Latin Modern Mono.
+\setmonofont{Source Code Pro}[Scale=MatchLowercase, UprightFont=* Medium, BoldFont=* Bold, ItalicFont=* Medium, BoldItalicFont=* Bold]

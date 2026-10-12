@@ -1,0 +1,108 @@
+{
+  "schema_version": "independent-inference-provenance-audit/1",
+  "passed": true,
+  "completed_at": "2026-10-05T09:07:40.915180+00:00",
+  "scheduled_subset": {
+    "cases": 653,
+    "attributions": {
+      "detected": 653
+    },
+    "by_fault_class": {
+      "MF-01-C": {
+        "detected": 62
+      },
+      "MF-05-C": {
+        "detected": 62
+      },
+      "MF-02-INF": {
+        "detected": 529
+      }
+    },
+    "new_baseline_findings": {},
+    "new_differential_findings_by_case": {
+      "v_tw_m01_frame_path": 529
+    },
+    "provenance_files_verified": 1306,
+    "run_manifest_sha256": "d6339cf5eb35017c6ee56e8e93c8497cea05a1d7c1d80d04793ad41bb43c9729"
+  },
+  "scheduled_transitions": {
+    "detected -> detected": 124,
+    "unexpected-miss -> detected": 529
+  },
+  "scheduled_baseline_findings_unchanged": true,
+  "historical_baseline_findings_unchanged": true,
+  "historical_matched_cohort": {
+    "old": {
+      "cases": 3,
+      "attributions": {
+        "unexpected-miss": 2,
+        "detected": 1
+      },
+      "by_fault_class": {
+        "MF-02-OBS": {
+          "unexpected-miss": 1
+        },
+        "MF-05-T": {
+          "unexpected-miss": 1
+        },
+        "MF-05-U": {
+          "detected": 1
+        }
+      },
+      "new_baseline_findings": {},
+      "new_differential_findings_by_case": {},
+      "provenance_files_verified": 6,
+      "run_manifest_sha256": "80fa8e8054e6bd19f5464720160418a21cb486f705c7fbbfa9fdd1bd8d0d4916"
+    },
+    "new": {
+      "cases": 3,
+      "attributions": {
+        "detected": 3
+      },
+      "by_fault_class": {
+        "MF-02-OBS": {
+          "detected": 1
+        },
+        "MF-05-T": {
+          "detected": 1
+        },
+        "MF-05-U": {
+          "detected": 1
+        }
+      },
+      "new_baseline_findings": {},
+      "new_differential_findings_by_case": {
+        "v_tw_m01_frame_read": 1,
+        "v_tw_m01_result_publication": 1,
+        "v_tw_m01_frame_path": 1,
+        "w_tw_m01_provenance_missing": 1
+      },
+      "provenance_files_verified": 6,
+      "run_manifest_sha256": "e50a186395feb69945f26170ed2f59896b5e00a2d57a947a2f921cc33d4c98d4"
+    }
+  },
+  "historical_comparisons": {
+    "mf-02-obs-recorded-evidence": {
+      "before": "unexpected-miss",
+      "after": "detected",
+      "new_findings": [
+        "v_tw_m01_frame_read"
+      ]
+    },
+    "mf-05-t-recorded-evidence": {
+      "before": "unexpected-miss",
+      "after": "detected",
+      "new_findings": [
+        "v_tw_m01_frame_path",
+        "v_tw_m01_result_publication"
+      ]
+    },
+    "mf-05-u-missing-completion": {
+      "before": "detected",
+      "after": "detected",
+      "new_findings": [
+        "w_tw_m01_provenance_missing"
+      ]
+    }
+  }
+}

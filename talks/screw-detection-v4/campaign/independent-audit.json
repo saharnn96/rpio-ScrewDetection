@@ -1,0 +1,77 @@
+{
+  "schema_version": "independent-campaign-audit/1",
+  "passed": true,
+  "completed_at": "2026-10-05T02:09:12.255848+00:00",
+  "cases": 3000,
+  "fault_classes": 18,
+  "captures": 1,
+  "scope_sha256": "5e38d2663f33281baaa06a5e43d11e2fbe4b60ca5595f60fca6e34b48a756aae",
+  "model_sha256": "59f64ef8b1d61c002ae7312e4e944df6aa700d664354ef18a7611c0ee9b619a2",
+  "checker_sha256": "0490232f2bce3d015af965f545feca41b6fef81ffdac1ddcea14c05f44b73779",
+  "provenance_files_verified": 6000,
+  "unique_mutant_hashes": 3000,
+  "baseline_finding_timeline_variants": 1,
+  "baseline_provenance_variants": 1,
+  "attributions": {
+    "detected": 2468,
+    "unexpected-miss": 532
+  },
+  "by_fault_class": {
+    "MC-02-DOMAIN": {
+      "detected": 496
+    },
+    "MF-01-C": {
+      "detected": 62
+    },
+    "MF-01-V": {
+      "detected": 620
+    },
+    "MF-02-INF": {
+      "unexpected-miss": 529
+    },
+    "MF-03-01": {
+      "detected": 95
+    },
+    "MF-03-02": {
+      "detected": 95
+    },
+    "MF-03-03": {
+      "detected": 95
+    },
+    "MF-03-04": {
+      "detected": 95
+    },
+    "MF-03-05": {
+      "detected": 95
+    },
+    "MF-03-06": {
+      "detected": 95
+    },
+    "MF-03-07": {
+      "detected": 95
+    },
+    "MF-03-08": {
+      "detected": 95
+    },
+    "MF-03-09": {
+      "detected": 95
+    },
+    "MF-03-10": {
+      "detected": 95
+    },
+    "MF-04-V": {
+      "detected": 62
+    },
+    "MF-05-C": {
+      "detected": 62
+    },
+    "MF-13-V": {
+      "detected": 183
+    },
+    "MF-14-V": {
+      "unexpected-miss": 3,
+      "detected": 33
+    }
+  },
+  "run_manifest_sha256": "cd8de62de73c7c0de3f1b803e9be07e956fd8a2ca79c36338c809ba2930e53e4"
+}

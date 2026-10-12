@@ -1,0 +1,122 @@
+{
+  "campaign_grouping": "Ten MF-03 classes are aggregated into one bar; all other classes remain separate. Counts checked against the full 18-class ledger.",
+  "campaign_detected": 2997,
+  "campaign_scheduled": 3000,
+  "ablation_label_mapping": "Source P1\u2013P9 become C1\u2013C9; P8 label updated to its actual at-most-once requirement. Percentages and denominators unchanged.",
+  "heatmap_cells": [
+    [
+      100,
+      100,
+      75,
+      75,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      100,
+      100,
+      64,
+      64,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      100,
+      100,
+      43,
+      43,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      100,
+      86,
+      74,
+      61,
+      71,
+      71,
+      43,
+      71,
+      43
+    ],
+    [
+      80,
+      100,
+      100,
+      80,
+      100,
+      100,
+      80,
+      0,
+      0
+    ],
+    [
+      100,
+      100,
+      100,
+      100,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      100,
+      100,
+      64,
+      64,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      100,
+      0,
+      100,
+      0,
+      100,
+      100,
+      0,
+      100,
+      0
+    ],
+    [
+      46,
+      100,
+      100,
+      46,
+      100,
+      45,
+      45,
+      45,
+      24
+    ]
+  ],
+  "heatmap_columns": [
+    "-W",
+    "-C",
+    "-I",
+    "-W-I-C",
+    "-R",
+    "-P",
+    "-W-I-C-R",
+    "-W-P",
+    "-W-I-C-P"
+  ],
+  "figure_hashes": {
+    "campaign-coverage.pdf": "9840dd8afd0fe1636508c44ebf6beaf307923e907762f0dd06846dc875aed046",
+    "ablation-heatmap.pdf": "44b6c78eb60727d6e1db30a3980915ba3f573e5db98970d21b3f4df2240aa7db"
+  }
+}

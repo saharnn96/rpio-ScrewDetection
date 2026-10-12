@@ -1,0 +1,26 @@
+{
+  "schema_version": "statistical-chartgen-build/1",
+  "base_commit": "b38c992fe7f5edcdfad99cad558517b9b8f3febb",
+  "patch_source": "/home/twright/Documents/Research/Repositories/chartgen-statistical-charts/statistical-charts.patch",
+  "patch_sha256": "ab3808d0cb45c0330dfde9c90a03fc4eb17be7cffca5fca5ffd3e4cdd8dc713b",
+  "patch_commit": "50b5b9773dbcbd1e8c9975c9bc3e107f00496bb6",
+  "additional_commits": [
+    {
+      "commit": "f22c500fd22cb4022abf88904d6c151d8243d8ef",
+      "subject": "Let a theme set the luminance below which heatmap values are light"
+    }
+  ],
+  "native_sha256": "8d84aca4a88b599353edbc0736c9caab67df37b5e23df8d63d4212f5af4dd4dd",
+  "build_command": "cargo build --release -p chartgen-luatex",
+  "local_patch": {
+    "file": "label-wrap.patch",
+    "sha256": "42a40b94ec1fe6c421059761ec2f5fe6eb911f7c458dff6e493e3c52cc63f341",
+    "applied_to": "f22c500fd22cb4022abf88904d6c151d8243d8ef",
+    "source_sha256": {
+      "crates/chartgen-layout/src/lib.rs": "0876fee1e01e2691e1c061bc35808bfc26358e59d6ee0b6b7e6b936391b116d6",
+      "crates/chartgen-layout/src/labelwrap.rs": "d1df6bfb352676b8486509d4ee27ce2745f35b778d328f31616b4a9d33a62e49"
+    }
+  },
+  "source_checkout": "/home/twright/worktrees/chartgen-label-wrap-f22c500",
+  "rebuild_note": "Rebuilt on neo on 10 Oct 2026 from f22c500 plus label-wrap.patch (source hashes above match) because the original module (a4ef2978...) was not on neo; release builds are not bit-reproducible."
+}

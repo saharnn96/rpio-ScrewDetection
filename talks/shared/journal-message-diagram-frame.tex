@@ -1,0 +1,34 @@
+\begin{frame}[t]{Messages Wake Callbacks; the Journal Records Evidence}
+\small
+Monitor hands control to Analysis through a message. Knowledge supplies the frame; the journal records both sides of the handoff.
+\par\medskip\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\hyphenpenalty=10000\relax\exhyphenpenalty=10000\relax
+\node[talk evidence,text width=2.3cm] (monitor) at (1.25,3.45) {Monitor \texttt{m1}};
+\node[talk evidence,text width=2.3cm] (analysis) at (10.9,3.45) {Analysis \texttt{a1}};
+\draw[talk flow] (monitor.east)--node[above,align=center,font=\diagramfont\fontsize{8.5}{10}\selectfont]
+  {\texttt{observation\_recorded} message\\cycle ID + emission stamp \texttt{(m1, 1)}} (analysis.west);
+\node[talk state,text width=3.7cm] (knowledge) at (6.0,1.65)
+  {Knowledge: \texttt{FrameRef F8}\\committed version + value + writer};
+\draw[talk flow,draw=green!50!black] (monitor.south)--
+  node[above,sloped,font=\diagramfont\fontsize{8.5}{10}\selectfont]{Write frame} (knowledge.north west);
+\draw[talk flow,draw=green!50!black] (knowledge.north east)--
+  node[above,sloped,font=\diagramfont\fontsize{8.5}{10}\selectfont]{Read frame} (analysis.south);
+\node[anchor=west,font=\diagramfont\bfseries\footnotesize] at (0,.35)
+  {Selected callback/event records: exact Knowledge references};
+\node[talk box,text width=2.45cm,font=\diagramfont\fontsize{9}{11}\selectfont] (write) at (1.25,-.35)
+  {Write\\\texttt{FrameRef F8}};
+\node[talk box,text width=2.45cm,font=\diagramfont\fontsize{9}{11}\selectfont] (event) at (4.45,-.35)
+  {Event\\\texttt{frame = F8}};
+\node[talk box,text width=2.45cm,font=\diagramfont\fontsize{9}{11}\selectfont] (start) at (7.65,-.35)
+  {Start\\\texttt{cause = m1/1}};
+\node[talk box,text width=2.45cm,font=\diagramfont\fontsize{9}{11}\selectfont] (read) at (10.9,-.35)
+  {Read\\\texttt{FrameRef F8}};
+\draw[talk flow] (write.east)--(event.west);
+\draw[talk flow] (event.east)--(start.west);
+\draw[talk flow] (start.east)--node[above,font=\diagramfont\footnotesize]{\ldots}(read.west);
+\end{tikzpicture}\par
+\medskip\raggedright
+\texttt{F8} names a commit in the \textbf{Knowledge history}: version, value and writer. TC compares the Event's cited frame with the frame Analysis actually reads.
+\note{Retained camera example adapted to the selected two-stream design. Phase Read/Write and publication evidence name exact Knowledge versions; the separate Knowledge stream stores values and writers. F8 abbreviates a committed FrameRef version, not the eighth image. Message arrows show the application handoff; lower arrows show selected phase-record order. This is a schematic example of the proposed combined design, not an assertion of current wire positions. The measured v2 reader consumes durable phase and Knowledge streams, not an independent original-topic Pub/Sub subscription.}
+\end{frame}

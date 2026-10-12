@@ -1,0 +1,440 @@
+diff --git a/crates/chartgen-layout/src/lib.rs b/crates/chartgen-layout/src/lib.rs
+index 72d43ea..e21a07f 100644
+--- a/crates/chartgen-layout/src/lib.rs
++++ b/crates/chartgen-layout/src/lib.rs
+@@ -15,6 +15,7 @@ pub use engine::{DefaultLayout, LayoutEngine};
+ mod heatmap;
+ #[path = "families/kit.rs"]
+ mod kit;
++mod labelwrap;
+ #[path = "families/matrix.rs"]
+ mod matrix;
+ mod orientation;
+@@ -525,6 +526,114 @@ pub fn solve(
+         }
+         return Ok(step);
+     }
++    // Category labels too wide for their share of a horizontal chart wrap onto several lines;
++    // their candidate lines are measured in a second round.
++    let wrap = labelwrap::Config::from_theme(theme)?;
++    let mut wrapped: BTreeMap<usize, Vec<(TextRequest, TextMetrics)>> = BTreeMap::new();
++    if plan.orientation == Orientation::Horizontal
++        && wrap.enabled()
++        && !timeaxis::applies(plan, data)
++    {
++        let cap = wrap.max_share * constraints.width;
++        let mut line_requests: Vec<TextRequest> = vec![];
++        let mut pending = vec![];
++        for i in 0..data.categories.len() {
++            let content = guides::category_content(plan, data, i)?;
++            let TextContent::Plain { text: label } = &content else {
++                continue;
++            };
++            let Some(natural) = requests
++                .iter()
++                .find(|r| r.role == "category-label" && r.content == content)
++                .map(|r| measurements.entries[&r.id].width)
++            else {
++                continue;
++            };
++            if natural <= cap {
++                continue;
++            }
++            let splits = labelwrap::splits(label, wrap.max_lines)
++                .into_iter()
++                .map(|split| {
++                    split
++                        .into_iter()
++                        .map(|line| {
++                            guides::request(
++                                "category-label",
++                                TextContent::plain(line),
++                                theme.font_size,
++                                None,
++                                theme,
++                                constraints,
++                            )
++                        })
++                        .collect::<Result<Vec<_>>>()
++                })
++                .collect::<Result<Vec<_>>>()?;
++            for r in splits.iter().flatten() {
++                if !measurements.entries.contains_key(&r.id)
++                    && !line_requests.iter().any(|x| x.id == r.id)
++                {
++                    line_requests.push(r.clone());
++                }
++            }
++            pending.push((i, natural, splits));
++        }
++        if !line_requests.is_empty() {
++            return if constraints.max_rounds < 2 {
++                Err(err(
++                    "wrapping category labels needs a second measurement round",
++                ))
++            } else {
++                Ok(LayoutStep::NeedMeasurements {
++                    requests: line_requests,
++                    round: 2,
++                })
++            };
++        }
++        for (i, natural, splits) in pending {
++            for r in splits.iter().flatten() {
++                let m = &measurements.entries[&r.id];
++                if !m.width.is_finite() || !m.height.is_finite() || m.width < 0. || m.height <= 0. {
++                    return Err(err(format!("invalid text metrics for {}", r.id)));
++                }
++            }
++            let widths: Vec<Vec<f64>> = splits
++                .iter()
++                .map(|s| {
++                    s.iter()
++                        .map(|r| measurements.entries[&r.id].width)
++                        .collect()
++                })
++                .collect();
++            if let Some(k) = labelwrap::choose(natural, &widths, cap) {
++                wrapped.insert(
++                    i,
++                    splits[k]
++                        .iter()
++                        .map(|r| (r.clone(), measurements.entries[&r.id].clone()))
++                        .collect(),
++                );
++            }
++        }
++    }
++    // The width and height a category label occupies, wrapped or not.
++    let block = |i: usize, m: &TextMetrics| -> (f64, f64) {
++        match wrapped.get(&i) {
++            Some(lines) => (
++                lines.iter().map(|(_, m)| m.width).fold(0., f64::max),
++                labelwrap::stack(
++                    &lines
++                        .iter()
++                        .map(|(_, m)| (m.height, m.baseline))
++                        .collect::<Vec<_>>(),
++                    theme.font_size * labelwrap::LINE_PITCH,
++                )
++                .0,
++            ),
++            None => (m.width, m.height),
++        }
++    };
+     let mut by_key = BTreeMap::new();
+     for r in &requests {
+         by_key.insert(
+@@ -564,7 +673,7 @@ pub fn solve(
+                 guides::category_content(plan, data, i).map(|c| {
+                     by_key
+                         .get(&("category-label".into(), content_key(&c)))
+-                        .map(|(_, m)| m.width)
++                        .map(|(_, m)| block(i, m).0)
+                         .unwrap_or(0.)
+                 })
+             })
+@@ -594,7 +703,23 @@ pub fn solve(
+             .fold(0., f64::max)
+             + 22.
+     };
+-    let plot_h = (data.categories.len() as f64 * 26.).clamp(125., 360.);
++    let mut plot_h = (data.categories.len() as f64 * 26.).clamp(125., 360.);
++    if horizontal && !wrapped.is_empty() {
++        // every band must hold the tallest wrapped label
++        let tallest = (0..data.categories.len())
++            .map(|i| {
++                guides::category_content(plan, data, i).map(|c| {
++                    by_key
++                        .get(&("category-label".into(), content_key(&c)))
++                        .map(|(_, m)| block(i, m).1)
++                        .unwrap_or(0.)
++                })
++            })
++            .collect::<Result<Vec<_>>>()?
++            .into_iter()
++            .fold(0., f64::max);
++        plot_h = plot_h.max(data.categories.len() as f64 * (tallest + 4.));
++    }
+     let has_unit = formatted_scale
+         .as_ref()
+         .is_some_and(|f| !f.unit_line.is_empty());
+@@ -793,7 +918,7 @@ pub fn solve(
+                     content_key(&guides::category_content(plan, data, idx)?),
+                 ))
+                 .ok_or_else(|| err("missing category label measurement"))?;
+-            if (horizontal && m.height > band - 2.) || (!horizontal && m.width > band - 4.) {
++            if (horizontal && block(idx, m).1 > band - 2.) || (!horizontal && m.width > band - 4.) {
+                 return Err(err(format!(
+                     "category label {} overlaps its neighbour",
+                     slot
+@@ -822,7 +947,19 @@ pub fn solve(
+                     content_key(&guides::category_content(plan, data, idx)?),
+                 ))
+                 .ok_or_else(|| err("missing category label measurement"))?;
+-            if horizontal {
++            if let (true, Some(lines)) = (horizontal, wrapped.get(&idx)) {
++                let centre = plot.y + (slot as f64 + 0.5) * band;
++                let (height, tops) = labelwrap::stack(
++                    &lines
++                        .iter()
++                        .map(|(_, m)| (m.height, m.baseline))
++                        .collect::<Vec<_>>(),
++                    theme.font_size * labelwrap::LINE_PITCH,
++                );
++                for ((r, m), top) in lines.iter().zip(tops) {
++                    primitives.push(text(r, m, plot.x - 7., centre - height / 2. + top, "end"));
++                }
++            } else if horizontal {
+                 primitives.push(text(
+                     r,
+                     m,
+diff --git a/crates/chartgen-layout/src/labelwrap.rs b/crates/chartgen-layout/src/labelwrap.rs
+new file mode 100644
+index 0000000..4d23698
+--- /dev/null
++++ b/crates/chartgen-layout/src/labelwrap.rs
+@@ -0,0 +1,243 @@
++//! Wrapping long category labels onto several lines, so that a horizontal bar chart's label
++//! column stays within a share of the figure width instead of squeezing the plot.
++//!
++//! Labels break only at spaces; a trailing parenthesised group such as `(496/496)` is kept
++//! whole. Among the splits whose widest line fits the cap, the one with the fewest lines and
++//! then the narrowest widest line (the most balanced) wins; when none fits, the narrowest is
++//! taken and the column widens to it.
++use chartgen_model::{Error, Result, Theme};
++use serde_json::Value;
++
++/// Default share of the figure width the category label column may take before labels wrap.
++pub const DEFAULT_MAX_SHARE: f64 = 0.30;
++/// Default greatest number of lines a wrapped category label may take.
++pub const DEFAULT_MAX_LINES: usize = 2;
++/// Distance between the baselines of a wrapped label's lines, as a multiple of the font size.
++pub const LINE_PITCH: f64 = 1.15;
++
++/// Stack the lines of a wrapped label at a fixed baseline pitch. Each line is given as its
++/// measured height and baseline (the distance from its top to its baseline). Returns the height
++/// of the block and the top of each line relative to the top of the block, so that lines with
++/// and without ascenders or descenders sit on evenly spaced baselines.
++pub fn stack(lines: &[(f64, Option<f64>)], pitch: f64) -> (f64, Vec<f64>) {
++    let ascent = |&(h, b): &(f64, Option<f64>)| b.unwrap_or(h * 0.8);
++    let first = lines.iter().map(ascent).fold(0., f64::max);
++    let last = lines.iter().map(|l| l.0 - ascent(l)).fold(0., f64::max);
++    let tops = lines
++        .iter()
++        .enumerate()
++        .map(|(j, l)| first + j as f64 * pitch - ascent(l))
++        .collect();
++    let height = first + lines.len().saturating_sub(1) as f64 * pitch + last;
++    (height, tops)
++}
++
++#[derive(Debug, Clone, Copy, PartialEq)]
++pub struct Config {
++    /// Share of the figure width; zero or less turns wrapping off.
++    pub max_share: f64,
++    pub max_lines: usize,
++}
++
++impl Config {
++    /// The wrapping the theme asks for: `--category-label-max` (share of the figure width,
++    /// `0` turns wrapping off) and `--category-label-lines`.
++    pub fn from_theme(theme: &Theme) -> Result<Self> {
++        let number = |name: &str| -> Result<Option<f64>> {
++            let Some(v) = theme.tokens.get(name) else {
++                return Ok(None);
++            };
++            let x = match v {
++                Value::Number(n) => n.as_f64(),
++                Value::String(s) => s.trim().parse::<f64>().ok(),
++                _ => None,
++            };
++            x.filter(|x| x.is_finite())
++                .map(Some)
++                .ok_or_else(|| Error::new("layout", format!("style metric {name} is not a number")))
++        };
++        let max_share = number("--category-label-max")?.unwrap_or(DEFAULT_MAX_SHARE);
++        if max_share > 1. {
++            return Err(Error::new(
++                "layout",
++                "--category-label-max is a share of the figure width and must not exceed 1",
++            ));
++        }
++        let max_lines = match number("--category-label-lines")? {
++            None => DEFAULT_MAX_LINES,
++            Some(x) if x >= 1. && x.fract() == 0. && x <= 4. => x as usize,
++            Some(_) => {
++                return Err(Error::new(
++                    "layout",
++                    "--category-label-lines must be a whole number from 1 to 4",
++                ));
++            }
++        };
++        Ok(Self {
++            max_share,
++            max_lines,
++        })
++    }
++
++    pub fn enabled(&self) -> bool {
++        self.max_share > 0. && self.max_lines > 1
++    }
++}
++
++/// The units a label may break between: its words, with a trailing parenthesised group kept
++/// as one unit.
++fn units(text: &str) -> Vec<String> {
++    let words: Vec<&str> = text.split(' ').filter(|w| !w.is_empty()).collect();
++    let paren = words
++        .iter()
++        .position(|w| w.starts_with('('))
++        .filter(|&i| i > 0 && words.last().is_some_and(|w| w.ends_with(')')));
++    match paren {
++        Some(i) => {
++            let mut out: Vec<String> = words[..i].iter().map(|w| w.to_string()).collect();
++            out.push(words[i..].join(" "));
++            out
++        }
++        None => words.iter().map(|w| w.to_string()).collect(),
++    }
++}
++
++/// Every way to set the label on two to `max_lines` lines, breaking between units, in a fixed
++/// order. A label with a single unit has none.
++pub fn splits(text: &str, max_lines: usize) -> Vec<Vec<String>> {
++    let units = units(text);
++    let mut out = vec![];
++    for lines in 2..=max_lines.min(units.len()) {
++        // choose lines-1 break positions among units.len()-1 gaps
++        let mut breaks: Vec<usize> = (1..lines).collect();
++        loop {
++            let mut start = 0;
++            let mut split = vec![];
++            for &b in breaks.iter().chain(std::iter::once(&units.len())) {
++                split.push(units[start..b].join(" "));
++                start = b;
++            }
++            out.push(split);
++            // next combination
++            let k = breaks.len();
++            let mut i = k;
++            while i > 0 && breaks[i - 1] == units.len() - 1 - (k - i) {
++                i -= 1;
++            }
++            if i == 0 {
++                break;
++            }
++            breaks[i - 1] += 1;
++            for j in i..k {
++                breaks[j] = breaks[j - 1] + 1;
++            }
++        }
++    }
++    out
++}
++
++/// Choose how to set one label: `natural` is its single-line width, `candidates` its splits
++/// with the measured width of each line. Returns the index of the chosen split, or `None` to
++/// keep the label on one line.
++pub fn choose(natural: f64, candidates: &[Vec<f64>], cap: f64) -> Option<usize> {
++    if natural <= cap || candidates.is_empty() {
++        return None;
++    }
++    let widest = |c: &Vec<f64>| c.iter().copied().fold(0., f64::max);
++    let fitting = candidates
++        .iter()
++        .enumerate()
++        .filter(|(_, c)| widest(c) <= cap)
++        .min_by(|(_, a), (_, b)| a.len().cmp(&b.len()).then(widest(a).total_cmp(&widest(b))));
++    let chosen = fitting.or_else(|| {
++        candidates
++            .iter()
++            .enumerate()
++            .min_by(|(_, a), (_, b)| widest(a).total_cmp(&widest(b)).then(a.len().cmp(&b.len())))
++    })?;
++    // wrapping that does not narrow the label is no help
++    (widest(chosen.1) < natural).then_some(chosen.0)
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn splits_break_at_spaces_and_keep_a_trailing_count_whole() {
++        assert_eq!(
++            splits("Unresolved ten-sample assessment", 2),
++            vec![
++                vec!["Unresolved".to_string(), "ten-sample assessment".into()],
++                vec!["Unresolved ten-sample".into(), "assessment".into()],
++            ]
++        );
++        assert_eq!(
++            splits("MC-02-DOMAIN (496/496)", 2),
++            vec![vec!["MC-02-DOMAIN".to_string(), "(496/496)".into()]]
++        );
++        assert_eq!(
++            splits("Wrong model (1 of 2)", 3),
++            vec![
++                vec!["Wrong".to_string(), "model (1 of 2)".into()],
++                vec!["Wrong model".into(), "(1 of 2)".into()],
++                vec!["Wrong".into(), "model".into(), "(1 of 2)".into()],
++            ]
++        );
++        assert!(splits("MF-03-01", 2).is_empty());
++    }
++
++    #[test]
++    fn splits_enumerate_every_break_for_three_lines() {
++        let s = splits("a b c d", 3);
++        assert_eq!(s.iter().filter(|s| s.len() == 2).count(), 3);
++        assert_eq!(s.iter().filter(|s| s.len() == 3).count(), 3);
++    }
++
++    #[test]
++    fn choose_keeps_short_labels_and_balances_long_ones() {
++        assert_eq!(choose(50., &[vec![20., 30.]], 60.), None);
++        // greedy would take the first split (orphan); balanced takes the second
++        assert_eq!(
++            choose(100., &[vec![80., 15.], vec![55., 45.]], 90.),
++            Some(1)
++        );
++        // fewer lines win over a narrower three-line split that also fits
++        assert_eq!(
++            choose(100., &[vec![55., 45.], vec![30., 30., 35.]], 60.),
++            Some(0)
++        );
++        // nothing fits: take the narrowest, if it narrows the label at all
++        assert_eq!(
++            choose(100., &[vec![70., 40.], vec![65., 50.]], 50.),
++            Some(1)
++        );
++        assert_eq!(choose(100., &[vec![100., 10.]], 50.), None);
++    }
++
++    #[test]
++    fn stacked_lines_share_an_even_baseline_pitch() {
++        // the second line has no ascenders: shorter, with a smaller baseline
++        let (h, tops) = stack(&[(10., Some(8.)), (7., Some(5.))], 11.5);
++        assert_eq!(tops, vec![0., 8. + 11.5 - 5.]);
++        assert_eq!(h, 8. + 11.5 + 2.);
++        assert_eq!(stack(&[(10., Some(8.))], 11.5), (10., vec![0.]));
++    }
++
++    #[test]
++    fn theme_tokens_set_and_disable_wrapping() {
++        let mut theme = Theme::default();
++        let c = Config::from_theme(&theme).unwrap();
++        assert_eq!(c.max_share, DEFAULT_MAX_SHARE);
++        assert_eq!(c.max_lines, DEFAULT_MAX_LINES);
++        assert!(c.enabled());
++        theme
++            .tokens
++            .insert("--category-label-max".into(), serde_json::json!(0));
++        assert!(!Config::from_theme(&theme).unwrap().enabled());
++        theme
++            .tokens
++            .insert("--category-label-lines".into(), serde_json::json!("2.5"));
++        assert!(Config::from_theme(&theme).is_err());
++    }
++}

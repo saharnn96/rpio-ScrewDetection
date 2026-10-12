@@ -1,0 +1,72 @@
+{
+  "scenario_ids": [
+    "SC-01",
+    "SC-02",
+    "SC-03",
+    "SC-04",
+    "SC-05",
+    "SC-06",
+    "SC-07",
+    "SC-08",
+    "SC-09",
+    "SC-10"
+  ],
+  "detailed_scenarios": [
+    "SC-03",
+    "SC-04"
+  ],
+  "selected_responsibilities": [
+    "KSV-03",
+    "SV-05",
+    "SV-09"
+  ],
+  "guideword_assessments": 15,
+  "derived_leaves": [
+    "MF-02-PROP",
+    "MF-03-05",
+    "MF-03-09",
+    "MF-07-C",
+    "MF-07-S",
+    "MF-07-U",
+    "MF-07-V",
+    "MF-11-C",
+    "MF-11-T",
+    "MF-11-U",
+    "MF-11-V",
+    "MF-15-C",
+    "MF-15-T",
+    "MF-15-U",
+    "MF-15-V"
+  ],
+  "consistency_properties": [
+    "p10_violation",
+    "p1_violation",
+    "p2_violation",
+    "p3_violation",
+    "p4_violation",
+    "p5_violation",
+    "p6_violation",
+    "p7_violation",
+    "p8_violation",
+    "p9_violation"
+  ],
+  "closed_loop_failure_slides": 0,
+  "example_property_outputs": [
+    "bad_proposal",
+    "repeated_proposal",
+    "responsibility_late",
+    "bad_effect"
+  ],
+  "source_frames": {
+    "introduction.tex": 6,
+    "execution-boundary-frames.tex": 1,
+    "scenarios-frames.tex": 4,
+    "workflow-sequence-frames.tex": 2,
+    "derivation-frames.tex": 9,
+    "consistency-frames.tex": 2,
+    "properties-frames.tex": 7,
+    "results-frames.tex": 1,
+    "ablation-design-frame.tex": 1,
+    "../shared/owner-evaluation-summary-frames.tex": 2
+  }
+}

@@ -1,0 +1,260 @@
+{
+  "schema_version": "campaign-slide-results/2",
+  "cases": 3000,
+  "evidence_basis": {
+    "kind": "reconciled-case-ledger",
+    "replayed_cases": 653,
+    "retained_cases": 2347,
+    "complete_current_spec_rerun": false,
+    "rule": "Replace matching case IDs with audited replay results; retain every other case once."
+  },
+  "targeted_replay": {
+    "cases": 653,
+    "recovered_misses": 529,
+    "transitions": {
+      "detected -> detected": 124,
+      "unexpected-miss -> detected": 529
+    },
+    "classes": {
+      "MF-01-C": {
+        "fault_class": "MF-01-C",
+        "scheduled": 62,
+        "detected": 62,
+        "missed": 0,
+        "subject": "revised"
+      },
+      "MF-02-INF": {
+        "fault_class": "MF-02-INF",
+        "scheduled": 529,
+        "detected": 529,
+        "missed": 0,
+        "subject": "revised"
+      },
+      "MF-05-C": {
+        "fault_class": "MF-05-C",
+        "scheduled": 62,
+        "detected": 62,
+        "missed": 0,
+        "subject": "revised"
+      }
+    },
+    "source_hashes": {
+      "campaign-report.md": "4cfd492390cfd23b3c7bb680a8b9fd56c5db084b58ce5df7ecea2ce138660e68",
+      "parent-independent-audit.json": "10e0b07cd956dbc60ac3888ae2a86af16a346bc4b174609d58d270fb8b94389b",
+      "preparation-manifest.json": "bd160f24eef285a624ce3b025482ba6d2c6074d9cc994f6dabbf857c76a87970",
+      "status.json": "881b9ed4c24cdec8f94a152e4b966b83422ed54055d3f224c2291026cd384869",
+      "run-manifest.json": "d6339cf5eb35017c6ee56e8e93c8497cea05a1d7c1d80d04793ad41bb43c9729",
+      "summaries.json": "008eb430d8c9be266e2be8d3e93ce69d68f2aaa5f1728dbf5c32d30ecab44ebb",
+      "cases.jsonl.gz": "15d1c6d530769486c4fae44a814aebb5ffcd95ce623e9ff88293635d9a351f15",
+      "observed-horizons.json": "014d24d405866082f312a1864d49661a7f6a7103b21eed4398b5472cf68977c6",
+      "scope.json": "45726f8f952b208de16048068a196539884df06512bb60b92742d53d112d0148",
+      "predeclared-schedule.json": "dff0ea622043e894ae094a18972481efb418bfe0eefda1781c71ea061eb3cee5"
+    },
+    "spec_sha256": "880645df0c45940ad2a45ec7aae90fec939423b2c4c18cbdcf34128ff16e40ab",
+    "scope_sha256": "45726f8f952b208de16048068a196539884df06512bb60b92742d53d112d0148",
+    "checker_sha256": "0490232f2bce3d015af965f545feca41b6fef81ffdac1ddcea14c05f44b73779",
+    "elapsed_seconds": 2116.43,
+    "adapter_sha256": "1bf5d7b4ab415d2107e8b4cd9e922154f1a72a8aadbea5e583508a881e7edb53",
+    "interpretation": "653 impacted cases replayed; remaining scheduled case results are retained, not rerun."
+  },
+  "classes": [
+    {
+      "fault_class": "MC-02-DOMAIN",
+      "scheduled": 496,
+      "detected": 496,
+      "missed": 0,
+      "evidence_basis": "retained"
+    },
+    {
+      "fault_class": "MF-01-C",
+      "scheduled": 62,
+      "detected": 62,
+      "missed": 0,
+      "evidence_basis": "replayed"
+    },
+    {
+      "fault_class": "MF-01-V",
+      "scheduled": 620,
+      "detected": 620,
+      "missed": 0,
+      "evidence_basis": "retained"
+    },
+    {
+      "fault_class": "MF-02-INF",
+      "scheduled": 529,
+      "detected": 529,
+      "missed": 0,
+      "evidence_basis": "replayed"
+    },
+    {
+      "fault_class": "MF-03-01",
+      "scheduled": 95,
+      "detected": 95,
+      "missed": 0,
+      "evidence_basis": "retained"
+    },
+    {
+      "fault_class": "MF-03-02",
+      "scheduled": 95,
+      "detected": 95,
+      "missed": 0,
+      "evidence_basis": "retained"
+    },
+    {
+      "fault_class": "MF-03-03",
+      "scheduled": 95,
+      "detected": 95,
+      "missed": 0,
+      "evidence_basis": "retained"
+    },
+    {
+      "fault_class": "MF-03-04",
+      "scheduled": 95,
+      "detected": 95,
+      "missed": 0,
+      "evidence_basis": "retained"
+    },
+    {
+      "fault_class": "MF-03-05",
+      "scheduled": 95,
+      "detected": 95,
+      "missed": 0,
+      "evidence_basis": "retained"
+    },
+    {
+      "fault_class": "MF-03-06",
+      "scheduled": 95,
+      "detected": 95,
+      "missed": 0,
+      "evidence_basis": "retained"
+    },
+    {
+      "fault_class": "MF-03-07",
+      "scheduled": 95,
+      "detected": 95,
+      "missed": 0,
+      "evidence_basis": "retained"
+    },
+    {
+      "fault_class": "MF-03-08",
+      "scheduled": 95,
+      "detected": 95,
+      "missed": 0,
+      "evidence_basis": "retained"
+    },
+    {
+      "fault_class": "MF-03-09",
+      "scheduled": 95,
+      "detected": 95,
+      "missed": 0,
+      "evidence_basis": "retained"
+    },
+    {
+      "fault_class": "MF-03-10",
+      "scheduled": 95,
+      "detected": 95,
+      "missed": 0,
+      "evidence_basis": "retained"
+    },
+    {
+      "fault_class": "MF-04-V",
+      "scheduled": 62,
+      "detected": 62,
+      "missed": 0,
+      "evidence_basis": "retained"
+    },
+    {
+      "fault_class": "MF-05-C",
+      "scheduled": 62,
+      "detected": 62,
+      "missed": 0,
+      "evidence_basis": "replayed"
+    },
+    {
+      "fault_class": "MF-13-V",
+      "scheduled": 183,
+      "detected": 183,
+      "missed": 0,
+      "evidence_basis": "retained"
+    },
+    {
+      "fault_class": "MF-14-V",
+      "scheduled": 36,
+      "detected": 33,
+      "missed": 3,
+      "evidence_basis": "retained"
+    }
+  ],
+  "categories": [
+    {
+      "stratum": "managed-condition",
+      "name": "Managed conditions",
+      "scheduled": 496,
+      "detected": 496,
+      "missed": 0
+    },
+    {
+      "stratum": "managing-loop-fault",
+      "name": "Managing-loop faults",
+      "scheduled": 2504,
+      "detected": 2501,
+      "missed": 3
+    },
+    {
+      "stratum": "closed-loop-failure",
+      "name": "Closed-loop failures",
+      "scheduled": 0,
+      "detected": 0,
+      "missed": 0
+    }
+  ],
+  "attributions": {
+    "detected": 2997,
+    "unexpected-miss": 3
+  },
+  "captures": 1,
+  "counter_misses": [
+    {
+      "case_id": "mix-mf-14-v-counter-000-v1",
+      "record_index": 4,
+      "replacement": 1
+    },
+    {
+      "case_id": "mix-mf-14-v-counter-000-v2",
+      "record_index": 4,
+      "replacement": 2
+    },
+    {
+      "case_id": "mix-mf-14-v-counter-000-v3",
+      "record_index": 4,
+      "replacement": 3
+    }
+  ],
+  "retained_source_elapsed_seconds_including_preflight": 8846.18974,
+  "fault_example_sha256": "3d7bd62a816d97c93b17a386ad5917c40e00f1c4e620ab7b9d4a73a31715098e",
+  "fault_example_case": "mix-mf-03-01-delay-000",
+  "source_hashes": {
+    "campaign-report.md": "0678a5682ef7c40b40ff519e04dd402ad271aae6073b85d4d3fdc56559e68a39",
+    "independent-audit.json": "8fde9b26703c578322d23d660339d4fca2d3f23f6b0278d7a706869ec7c393d4",
+    "summaries.json": "24f1d12aaa2dd5e44720fb5e75c7187b7a13e2129d51fd305616716740e5c289",
+    "cases.jsonl.gz": "df4f8fb41e4b8e8c17aec1f3c1f3af1a822af15ec71dafdd96c11254ab5a90dc",
+    "run-manifest.json": "cd8de62de73c7c0de3f1b803e9be07e956fd8a2ca79c36338c809ba2930e53e4",
+    "observed-horizons.json": "f72027a972d5451fd9a614ea8cdece412f883efe45f965eb6817aedfe188013c",
+    "current-properties-scope.json": "5e38d2663f33281baaa06a5e43d11e2fbe4b60ca5595f60fca6e34b48a756aae",
+    "predeclared-schedule.json": "ecafb8fd791a41866d3b63a359db4ce607b97d53f3a130009895568d22152aff",
+    "status.json": "ecf65c16bdc7888393a66a1023d9a9453eb7c95c517afd337369fb4577fceda9"
+  },
+  "spec_sha256": "880645df0c45940ad2a45ec7aae90fec939423b2c4c18cbdcf34128ff16e40ab",
+  "retained_results_spec_sha256": "59f64ef8b1d61c002ae7312e4e944df6aa700d664354ef18a7611c0ee9b619a2",
+  "checker_sha256": "0490232f2bce3d015af965f545feca41b6fef81ffdac1ddcea14c05f44b73779",
+  "scope_sha256": "45726f8f952b208de16048068a196539884df06512bb60b92742d53d112d0148",
+  "retained_results_scope_sha256": "5e38d2663f33281baaa06a5e43d11e2fbe4b60ca5595f60fca6e34b48a756aae",
+  "adapter_sha256": "87ac1b7ab215328a2ac2ba0747a8de3f4b2c75747cb0a928fff88cde5d488aa6",
+  "chart_sha256": {
+    "campaign-categories.spec.json": "c976acae81c743cf70078aeea0cc36ddf04e759e51268443ed6ad85e553f543e",
+    "campaign-classes-1.spec.json": "bc696c759bf7c6665b255c99e84b3c1008421ca918234de6889a1bff7f63d0ae",
+    "campaign-classes-2.spec.json": "db5b196e3406712c5cb16222481e282dfbedbef769d31e0a1f00c29cac653188"
+  },
+  "renderer_provenance_sha256": "305f77014eecab31cae54df1136496d7b109d0091bd76020a3529332f06c142d",
+  "stage": "prepared-for-native-lua-rendering"
+}

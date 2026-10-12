@@ -1,0 +1,47 @@
+\begin{frame}[t,label=property-example]{Worked Property: Accepted Detector Deployment}
+\small
+\small
+\textbf{TW-I06:} execution must apply the accepted detector and retain evidence of that effect.
+\par\medskip
+{\normalfont\robosapiensbook\fontsize{10.5}{12.5}\selectfont
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{.42\textwidth}XX@{}}
+\toprule
+\textbf{Journal evidence} & \textbf{Successful swap} & \textbf{Potential failure} \\
+\midrule
+Detector before execution & 1 & 1 \\
+Accepted candidate & 2 & 2 \\
+Command / requested detector & SwapModel / 2 & SwapModel / 2 \\
+Locally observed effect detector & 2 & 1 \\
+Effect acknowledged & true & false \\
+Execute's ActiveModel & 2 & 1 \\
+Episode closure & Applied & NotApplied \\
+\midrule
+\texttt{v\_tw\_i06\_effect} & \textbf{false} & \textbf{true} \\
+\bottomrule
+\end{tabularx}}
+\par\medskip
+
+
+\evidence{Source: screw\_\allowbreak{}detection.dsrv, TW-I06. Illustrative traces.\hfill\hyperlink{meeting-map}{Overview}}
+\end{frame}
+
+\begin{frame}[t]{Worked Property: Evaluation at Episode Closure}
+\small
+{\normalfont\robosapiensbook\fontsize{10.5}{12.5}\selectfont
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{.18\textwidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Successful trace} & Applied: requested = accepted = observed = ActiveModel = 2, and acknowledgement = true. All checks hold; their negation is false. \\
+\midrule
+\textbf{Failed trace} & NotApplied: the property directly returns true. Truthful failure reporting still identifies an unmet deployment requirement. \\
+\midrule
+\textbf{False success} & Mislabelled Applied: acknowledgement and model agreement fail, so the verdict is also true. The false terminal outcome is a separate SHARD deviation. \\
+\midrule
+\textbf{When checked} & Evaluate at episode closure. Subsequent uncertainty samples activate the separate recovery check. \\
+\midrule
+\textbf{Evidence limit} & The acknowledgement observes a local detector field. Independent physical-effect evidence is outside this check. \\
+\bottomrule
+\end{tabularx}}
+\evidence{Source: screw\_\allowbreak{}detection.dsrv, TW-I06 (lines 112–116, 599–607).\hfill\hyperlink{meeting-map}{Overview}}
+\end{frame}

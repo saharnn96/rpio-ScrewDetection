@@ -1,0 +1,83 @@
+{
+  "chartspec": 1,
+  "id": "campaign-classes-1",
+  "purpose": "analysis",
+  "facts": {
+    "message": "compare_totals"
+  },
+  "title": {
+    "text": "Campaign outcomes by fault class"
+  },
+  "data": {
+    "x": {
+      "kind": "nominal",
+      "values": [
+        "MC-02-DOMAIN (496/496)",
+        "MF-01-C (62/62)",
+        "MF-01-V (620/620)",
+        "MF-02-INF (529/529)",
+        "MF-03-01 (95/95)",
+        "MF-03-02 (95/95)",
+        "MF-03-03 (95/95)",
+        "MF-03-04 (95/95)",
+        "MF-03-05 (95/95)"
+      ]
+    },
+    "measure": {
+      "name": "count",
+      "kind": "count",
+      "zero": "meaningful",
+      "unit": {
+        "noun": "scheduled mutations"
+      }
+    },
+    "series": [
+      {
+        "id": "detected",
+        "name": "Detected",
+        "values": [
+          496,
+          62,
+          620,
+          529,
+          95,
+          95,
+          95,
+          95,
+          95
+        ]
+      },
+      {
+        "id": "missed",
+        "name": "Missed",
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "parts": {
+      "meaningful_total": true,
+      "all_parts": true,
+      "overlap": false
+    }
+  },
+  "scale": {
+    "min": 0,
+    "max": 700,
+    "step": 100
+  },
+  "chart": {
+    "type": "stacked_bar",
+    "orientation": "horizontal",
+    "sort": "given",
+    "value_labels": "off"
+  }
+}

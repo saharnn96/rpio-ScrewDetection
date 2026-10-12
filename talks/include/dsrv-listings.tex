@@ -1,0 +1,46 @@
+% DSRV lexical rules follow src/lang/dsrv/syntax/lalr.lalrpop.
+% Classes: declarations/control, types, built-in calls, constructors and union
+% tags, Booleans. Tags and constructors have their own colour, so a union's
+% keys stand apart from the types they carry. A tag may reuse a type name
+% (e.g. SpinConfig: SpinConfig), which keyword classes cannot tell apart; such
+% a word stays a type, and its tag use is coloured by `literate` on the
+% name followed by its colon.
+\colorlet{dsrvtag}{assuranceyellow!72!black}
+\lstdefinelanguage{DSRV}{
+  sensitive=true,
+  alsoletter={_},
+  morekeywords=[1]{in,out,aux,var,type,internal,mod,use,def,const,where,
+    if,then,else,match,matches},
+  morekeywords=[2]{Int,Float,Bool,Str,Unit,Any,List,Map,Struct,Tuple,Union,Option},
+  morekeywords=[3]{defer,update,is_defined,when,latch,dynamic,eval,default,
+    init,fix,partial,monitored_at,dist,sin,cos,tan,abs},
+  morekeywords=[4]{Some,None},
+  morekeywords=[5]{true,false},
+  morecomment=[l]{//},
+  morecomment=[s]{(*}{*)},
+  morestring=[b]"
+}
+\lstset{
+  language=DSRV,
+  basicstyle=\ttfamily\fontsize{10}{12}\selectfont,
+  keywordstyle=[1]\color{robosapiensdarkblue}\bfseries,
+  keywordstyle=[2]\color{requirementspurple},
+  keywordstyle=[3]\color{robosapiensdarkblue},
+  keywordstyle=[4]\color{dsrvtag},
+  keywordstyle=[5]\color{verificationred},
+  stringstyle=\color{modellinggreen},
+  commentstyle=\color{black!60}\itshape,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  breaklines=true,
+  % Vocabulary of this deck: domain/library types, APIs, and union tags.
+  morekeywords=[2]{Record,Role,Access,SpinCommand,SpinConfig,BoolLidarMask,
+    Knowledge,Emitted,Trigger},
+  morekeywords=[3]{loop,last_access,latest,service_timing,
+    activation_timing,is_start_of,is_access_by,exceeds},
+  morekeywords=[4]{Monitor,Analysis,Plan,Legitimate,Execute,Read,Write,
+    Active,Moved,Closed,Accepted,Applied,Generated,Activation,LidarScans,
+    BoolLidarMasks,Directions,VerificationInfo},
+  literate={SpinConfig:}{{{\color{dsrvtag}SpinConfig}:}}{11}
+}

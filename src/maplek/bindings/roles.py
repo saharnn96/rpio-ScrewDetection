@@ -7,19 +7,19 @@ from maplek.execute import Execute
 
 NODE_BINDINGS = {
     Monitor: {
-        "sensor_data_received": "monitor",
+        "sensor_data_received": Monitor.monitor,
     },
     Analysis: {
-        "observation_recorded": "analysis",
+        "observation_recorded": Analysis.analysis,
     },
     Plan: {
-        "anomaly_detected": "planner",
-        "plan_rejected": "planner",
+        "anomaly_detected": Plan.planner,
+        "plan_rejected": Plan.planner,
     },
     Legitimate: {
-        "plan_generated": "legitimizer",
+        "plan_generated": Legitimate.legitimizer,
     },
     Execute: {
-        "plan_validated": "executer",
+        "plan_validated": Execute.executer,
     },
 }

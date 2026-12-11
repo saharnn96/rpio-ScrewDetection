@@ -105,7 +105,7 @@ def render_runtime(packages):
                        and c.destination.component == instance and c.destination.feature == event}
             if sources != {event}:
                 raise ValueError(f"Expected a matching rpclpy topic for {instance}.{event}")
-            bindings.append(f'        "{event}": "{method}",')
+            bindings.append(f'        "{event}": {role}.{method},')
         bindings.append("    },")
         lines.extend(decisions(machine))
         files[f"{role.lower()}.py"] = "\n".join(lines) + "\n"

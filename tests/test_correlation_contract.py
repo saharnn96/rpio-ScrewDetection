@@ -129,8 +129,8 @@ class UnobservedLoop(unittest.TestCase):
                                                self.node(Execute))
 
         for role in (self.monitor, self.analysis, self.plan, self.legit, self.execute):
-            for event, callback in NODE_BINDINGS[type(role)].items():
-                subscribe(role, event, types.MethodType(callback, role))
+            for event, callback in NODE_BINDINGS[type(role)](role).items():
+                subscribe(role, event, callback)
             role.event_manager.stop()
 
     def node(self, cls):

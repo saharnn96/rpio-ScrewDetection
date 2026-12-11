@@ -3,7 +3,6 @@ import os
 from pathlib import Path
 import tempfile
 import unittest
-from types import MethodType
 
 from detection.services import CoreServer
 from maplek.bindings.roles import NODE_BINDINGS
@@ -24,14 +23,14 @@ def serve_core(bus, directory, ready, stop):
         server.shutdown()
 
 
-def serve_role(role, callbacks, config, policy, ready, stop):
+def serve_role(role, config, policy, ready, stop):
     node = role(config)
     try:
         for name, value in policy.items():
             if hasattr(type(node), name):
                 setattr(node, name, value)
-        for event, callback in callbacks.items():
-            subscribe(node, event, MethodType(callback, node))
+        for event, callback in NODE_BINDINGS[role](node).items():
+            subscribe(node, event, callback)
         node.start()
         ready.set()
         if not stop.wait(90):
@@ -56,10 +55,10 @@ class ProcessBoundaryTests(unittest.TestCase):
                    "Observation_Config": {"namespace": trial.namespace}}
             workers = []
             resources = [(serve_core, (bus, str(Path(directory) / "frames")))]
-            for role, callbacks in NODE_BINDINGS.items():
+            for role in NODE_BINDINGS:
                 section = config[f"{role.__name__}_Config"]
                 section["run_id"] = trial.namespace
-                resources.append((serve_role, (role, callbacks, section, config["Adaptation_Config"])))
+                resources.append((serve_role, (role, section, config["Adaptation_Config"])))
             sensor = None
             try:
                 for target, args in resources:

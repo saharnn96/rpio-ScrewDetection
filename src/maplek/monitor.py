@@ -4,12 +4,14 @@ from rpclpy.utils import timeit_callback
 from maplek.messages import FrameRef, EntropyHistory, RunningAvgEntropy, ActiveModel, InPlanning, ReplanningCounter
 from maplek import correlation as corr
 from rpio_observation.outcomes import Monitored
-from maplek.runtime import safe_callback
-from maplek.bindings.monitor import Monitor as MonitorBindings
+from maplek.runtime import MapleNode, safe_callback
+from maplek.bindings import monitor as ports
 
 
-class Monitor(MonitorBindings):
+class Monitor(MapleNode):
     """MONITOR: capture a frame from the injected camera and announce new data."""
+
+    register_callbacks = ports.register_callbacks
 
     def __init__(self, config=None, verbose=True, **options):
         super().__init__(config=config, verbose=verbose, **options)
@@ -32,9 +34,9 @@ class Monitor(MonitorBindings):
         context = corr.identity(data, run_id=data.get("run_id") or self.run_id,
                                 cycle_id=data.get("cycle_id") or corr.uuid.uuid4().hex)
         detection_type = data.get("detection_type", "pc_screen")
-        tcp_pose = data.get("tcp_pose") or self.request_get_tcp_pose()
+        tcp_pose = data.get("tcp_pose") or ports.request_get_tcp_pose(self)
 
-        ref = self.request_capture(detection_type)
+        ref = ports.request_capture(self, detection_type)
         frame_ref = corr.stamp(FrameRef(), context)
         frame_ref.frame_path = ref["frame_path"]
         frame_ref.timestamp = ref["timestamp"]
@@ -45,6 +47,6 @@ class Monitor(MonitorBindings):
 
         self.logger.info("MONITOR: captured %s (brightness=%.1f)",
                          os.path.basename(ref["frame_path"]), ref["brightness"])
-        self.observation_recorded(frame_ref, evidence={"frame": frame_ref})
+        ports.observation_recorded(self, frame_ref, evidence={"frame": frame_ref})
         self.service_completed("SV-01")
         return Monitored(frame_ref)

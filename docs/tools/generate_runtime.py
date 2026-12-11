@@ -52,11 +52,11 @@ def decisions(machine):
         exits = [t for t in machine.transitions if t.source == state]
         fallback, = [t for t in exits if isinstance(t.guard, ElseGuard)]
         method = re.sub(r"(?<!^)(?=[A-Z])", "_", state).lower()
-        lines.extend(["", "    @staticmethod", f"    def {method}(*, {', '.join(variables)}):"])
+        lines.extend(["", "", f"def {method}(*, {', '.join(variables)}):"])
         for t in [*(t for t in exits if t is not fallback), fallback]:
             result = t.actions[0].port if t.actions else t.destination
             if t is fallback:
-                lines.append(f"        return {result!r}")
+                lines.append(f"    return {result!r}")
                 continue
             expr = t.guard.condition.replace("/\\", " and ").replace("\\/", " or ")
             tree = ast.parse(expr.strip(), mode="eval")
@@ -67,20 +67,23 @@ def decisions(machine):
                     raise ValueError(f"Unsupported guard in {state}: {expr}")
                 if isinstance(node, ast.Name) and node.id not in variables:
                     raise ValueError(f"Unknown guard input: {node.id}")
-            lines.extend([f"        if {ast.unparse(tree)}:", f"            return {result!r}"])
+            lines.extend([f"    if {ast.unparse(tree)}:", f"        return {result!r}"])
+    return lines
+
+
+def service_bindings(features):
+    lines = []
+    for name, feature in features.items():
+        if isinstance(feature, SubprogramAccess) and feature.direction == "requires":
+            lines.extend(["", "", f"def request_{name}(node, *args):",
+                          f'    return node.call_service("{name}", *args)'])
     return lines
 
 
 def render_runtime(packages):
     by_name = {package.name: package for package in packages}
     process = by_name["Adaptation"].public_implementations["Adaptation.impl"]
-    header = [
-        '"""Generated from the screw-detection AADL bundle by docs/tools/check_robochart.py."""',
-        "from functools import partialmethod",
-        "",
-        "from maplek.correlation import emit",
-        "from maplek.runtime import MapleNode",
-    ]
+    header = '"""Generated from the screw-detection AADL bundle by docs/tools/check_robochart.py."""'
     files = {}
     roles = []
     for instance, part in process.subcomponents.items():
@@ -96,38 +99,30 @@ def render_runtime(packages):
         features = package.public_types[classifier].features
         role, dispatch, sends = callbacks(machine, features, classifier)
         roles.append(role)
-        lines = header.copy()
-        lines.extend(["", "", f"class {role}(MapleNode):",
-                      "    def register_callbacks(self):"])
+        lines = [header, "from maplek.correlation import emit", "", "", "def register_callbacks(node):"]
         for event, (_, method) in dispatch.items():
             sources = {c.source.feature for c in process.connections if c.kind == "port"
                        and c.destination.component == instance and c.destination.feature == event}
             if sources != {event}:
                 raise ValueError(f"Expected a matching rpclpy topic for {instance}.{event}")
-            lines.append(f'        self.register_event_callback(event_key="{event}", callback=self.{method})')
-        lines.append("")
+            lines.append(f'    node.register_event_callback(event_key="{event}", callback=node.{method})')
         for event in sorted(sends):
-            lines.append(f'    {event} = partialmethod(emit, "{event}")')
-        lines.append("")
-        for name, feature in features.items():
-            if isinstance(feature, SubprogramAccess) and feature.direction == "requires":
-                lines.append(f'    request_{name} = partialmethod(MapleNode.call_service, "{name}")')
+            lines.extend(["", "", f"def {event}(node, source=None, **fields):",
+                          f'    return emit(node, "{event}", source, **fields)'])
+        lines.extend(service_bindings(features))
         lines.extend(decisions(machine))
         files[f"{role.lower()}.py"] = "\n".join(lines) + "\n"
     platform = by_name["Managed_Platform"]
     bridge = platform.public_types["RobotBridge"]
-    lines = [header[0], header[1], "", header[-1], "", "", "class Pendant(MapleNode):"]
-    for name, feature in bridge.features.items():
-        if isinstance(feature, SubprogramAccess) and feature.direction == "requires":
-            lines.append(f'    request_{name} = partialmethod(MapleNode.call_service, "{name}")')
+    lines = [header, *service_bindings(bridge.features)]
     files["pendant.py"] = "\n".join(lines) + "\n"
     core = platform.public_types["ScrewDetectionCore"]
     operations = sorted(name for name, feature in core.features.items()
                         if isinstance(feature, SubprogramAccess) and feature.direction == "provides")
-    files["services.py"] = "\n".join([header[0], "", "OPERATIONS = frozenset({",
+    files["services.py"] = "\n".join([header, "", "OPERATIONS = frozenset({",
                                       *(f'    "{name}",' for name in operations), "})", ""])
     imports = [f"    from maplek.{role.lower()} import {role}" for role in roles]
     files["__init__.py"] = "\n".join([
-        header[0], "", "", "def node_types():", *imports, "", "    return " + ", ".join(roles), "",
+        header, "", "", "def node_types():", *imports, "", "    return " + ", ".join(roles), "",
     ])
     return files

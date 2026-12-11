@@ -34,7 +34,8 @@ import xmlrpc.client
 from xmlrpc.server import SimpleXMLRPCServer
 
 from detection.core import DetectionClasses
-from maplek.bindings.pendant import Pendant
+from maplek.bindings import pendant as ports
+from maplek.runtime import MapleNode
 from maplek.messages import Detections, FrameRef
 
 
@@ -127,7 +128,7 @@ _SCREEN_OBJ_TYPES = frozenset(
 )
 
 
-class RobotBridge(Pendant):
+class RobotBridge(MapleNode):
     """Bridges the synchronous UR XMLRPC contract to the async event bus."""
 
     CYCLE_TIMEOUT_S = 120.0  # UQ over T=10 forward passes can be slow on CPU
@@ -211,7 +212,7 @@ class RobotBridge(Pendant):
         ) or dets.frame_path != frame_ref.frame_path:
             return []
         if obj_type in _SCREEN_OBJ_TYPES:
-            return self.request_screen_coords(frame_ref.frame_path, obj_type, pose, camera_view)
+            return ports.request_screen_coords(self, frame_ref.frame_path, obj_type, pose, camera_view)
 
         label = _OBJ_TYPE_TO_LABEL[obj_type]
         centers = [
@@ -223,17 +224,17 @@ class RobotBridge(Pendant):
             print(f"No {obj_type} detected in the last cycle.")
             return []
 
-        return self.request_coordinates(frame_ref.frame_path, centers, pose, camera_view)
+        return ports.request_coordinates(self, frame_ref.frame_path, centers, pose, camera_view)
 
     # --- auxiliary pendant RPCs (same surface as the original server) ------
     def get_trans_T_cam2gripper(self):
-        return self.request_get_translation_T_cam2gripper()
+        return ports.request_get_translation_T_cam2gripper(self)
 
     def get_exposure_time(self):
-        return self.request_get_exposure()
+        return ports.request_get_exposure(self)
 
     def set_exposure_time(self, exposure_time=400):
-        self.request_set_exposure(exposure_time)
+        ports.request_set_exposure(self, exposure_time)
         return None
 
     # The original toggled a live OpenCV display / drove on-screen timers.

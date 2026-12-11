@@ -3,13 +3,15 @@ from rpclpy.utils import timeit_callback
 from maplek.messages import EntropyHistory, RunningAvgEntropy, CandidateModel, InPlanning, ReplanningCounter, LegitResult
 from maplek import correlation as corr
 from rpio_observation.outcomes import Aborted, Accepted, BudgetExhausted, Rejected
-from maplek.runtime import safe_callback
-from maplek.bindings.legitimate import Legitimate as LegitimateBindings
+from maplek.runtime import MapleNode, safe_callback
+from maplek.bindings import legitimate as ports
 from maplek.policy import DEFAULT_ADAPTATION
 
 
-class Legitimate(LegitimateBindings):
+class Legitimate(MapleNode):
     """LEGITIMATE: re-test the candidate on the last N frames before committing."""
+
+    register_callbacks = ports.register_callbacks
 
     max_replans = DEFAULT_ADAPTATION["max_replans"]
     entropy_threshold = DEFAULT_ADAPTATION["entropy_threshold"]
@@ -33,7 +35,7 @@ class Legitimate(LegitimateBindings):
         complete = True
         history = self.read_knowledge(EntropyHistory)
         window = getattr(history, "frame_paths", [])
-        scored = self.request_score_window(window, candidate.model_id)
+        scored = ports.request_score_window(self, window, candidate.model_id)
         evidence_paths = []
         for img_path, e in scored:
             evidence_paths.append(img_path)
@@ -58,7 +60,7 @@ class Legitimate(LegitimateBindings):
         # clear the anomaly that started this planning cycle.
         beats_current = (candidate_avg is not None and run_avg.value is not None
                          and candidate_avg < run_avg.value)
-        decision = self.rescore_window(
+        decision = ports.rescore_window(
             has_score=candidate_avg is not None, has_current=run_avg.value is not None,
             score=candidate_avg, current=run_avg.value, threshold=self.entropy_threshold,
             retry_count=replans.count + 1, budget=self.max_replans,
@@ -77,7 +79,7 @@ class Legitimate(LegitimateBindings):
             self.logger.info("LEGITIMATE: candidate avg %.3f (current %s, "
                              "threshold %.3f) -> ACCEPT (%s)",
                              candidate_avg, cur, self.entropy_threshold, reason)
-            self.plan_validated(result, evidence=verdict)
+            ports.plan_validated(self, result, evidence=verdict)
             self.service_completed("SV-07")
             return Accepted(candidate, result)
         else:
@@ -91,7 +93,7 @@ class Legitimate(LegitimateBindings):
                 self.logger.warning("LEGITIMATE: reject (cand %s >= cur %s and >= "
                                     "threshold %.3f) -> re-plan #%d",
                                     ca, cur, self.entropy_threshold, replans.count)
-                self.plan_rejected(result, evidence=verdict)
+                ports.plan_rejected(self, result, evidence=verdict)
                 self.service_completed("SV-08")
                 return Rejected(candidate, result)
             self.service_started("SV-10")
@@ -100,7 +102,7 @@ class Legitimate(LegitimateBindings):
             self.write_knowledge(in_planning)
             self.logger.error("LEGITIMATE: reject and max replans (%d) reached -> abort",
                               self.max_replans)
-            self.adaptation_aborted(result, evidence=verdict,
+            ports.adaptation_aborted(self, result, evidence=verdict,
                       reason="replan_budget_exhausted")
             self.service_completed("SV-10")
             return Aborted(BudgetExhausted())

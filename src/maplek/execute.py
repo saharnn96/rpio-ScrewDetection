@@ -4,12 +4,14 @@ from rpclpy.utils import timeit_callback
 from maplek.messages import FrameRef, Detections, EntropyHistory, RunningAvgEntropy, ActiveModel, CandidateModel, InPlanning, LegitResult, ActionCommand
 from maplek import correlation as corr
 from rpio_observation.outcomes import Aborted, Applied, NotApplied
-from maplek.runtime import safe_callback
-from maplek.bindings.execute import Execute as ExecuteBindings
+from maplek.runtime import MapleNode, safe_callback
+from maplek.bindings import execute as ports
 
 
-class Execute(ExecuteBindings):
+class Execute(MapleNode):
     """EXECUTE: commit the validated model swap and log the cycle."""
+
+    register_callbacks = ports.register_callbacks
 
     def __init__(self, config=None, verbose=True, **options):
         super().__init__(config=config, verbose=verbose, **options)
@@ -26,7 +28,7 @@ class Execute(ExecuteBindings):
         acknowledged = bool(previous and result.attempt_id
                             and previous.attempt_id == result.attempt_id
                             and previous.effect_acknowledged)
-        if self.check_authorization(authorized=authorized, has_candidate=candidate is not None,
+        if ports.check_authorization(authorized=authorized, has_candidate=candidate is not None,
                                     acknowledged=acknowledged) == "Idle":
             if not authorized:
                 return Aborted("invalid authorization")
@@ -36,7 +38,7 @@ class Execute(ExecuteBindings):
 
         # Apply the swap through the managed system's effector.
         self.service_started("SV-09")
-        effect_model_id = self.request_swap_model(result.candidate_model_id)
+        effect_model_id = ports.request_swap_model(self, result.candidate_model_id)
         active = corr.stamp(ActiveModel(), result)
         active.model_id = result.candidate_model_id
         self.write_knowledge(active)
@@ -63,13 +65,13 @@ class Execute(ExecuteBindings):
         # KNOWLEDGE write-back.
         frame_ref = self.read_knowledge(FrameRef)
         dets = self.read_knowledge(Detections)
-        self.request_log_knowledge(cmd.timestamp,
+        ports.request_log_knowledge(self, cmd.timestamp,
                               {"brightness": getattr(frame_ref, "brightness", 0)},
                               dets.items if dets else [])
 
         self.logger.info("EXECUTE: swapped to model %s and reset entropy window",
                          result.candidate_model_id)
-        self.plan_executed(cmd, model_id=cmd.effect_model_id,
+        ports.plan_executed(self, cmd, model_id=cmd.effect_model_id,
                   evidence={"plan": candidate, "command": cmd, "active": active})
         self.service_completed("SV-10")
         return Applied(candidate, cmd)

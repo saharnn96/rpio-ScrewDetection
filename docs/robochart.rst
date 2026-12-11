@@ -51,17 +51,16 @@ checks it against the reference, and writes
 ``src/maplek/bindings/``. Omit ``--write-python``
 to regenerate in memory and check the packaged bindings for drift.
 
-Each callback has its own generated binding module and its own implementation
-module under ``src/maplek/``. Shared Knowledge records live in
-``messages.py``. The generated classes bind required AADL services to correlated rpclpy requests.
-A separate message listener receives replies while an event callback waits.
+Each MAPLE-K role inherits directly from ``MapleNode``, which handles correlated
+rpclpy requests and receives replies while an event callback waits. Each role
+uses a generated module in ``src/maplek/bindings/`` for callback registration,
+event publication, service requests and branch guards. The generated package
+also defines the node construction order for all three deployments.
+
+The role implementations in ``src/maplek/`` supply guard inputs, payloads and
+evidence. Shared Knowledge records live in ``messages.py``. For example,
 Legitimate requests scores for the ordered frame references in EntropyHistory.
-The generated classes register dispatch callbacks, publish modelled events,
-and define the node construction order used by all three deployments.
-The generated classes evaluate the branch guards. The callbacks supply their
-inputs, event payloads and evidence.
-They implement the numerical, journal and device operations abstracted by
-the model. The binding generator handles the screw-detection deployment;
+The binding generator handles the screw-detection deployment;
 RoboTransform 0.1.8's general Python backend cannot resolve its subprogram
 access connections.
 

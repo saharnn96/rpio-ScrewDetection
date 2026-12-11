@@ -3,13 +3,15 @@ from rpclpy.utils import timeit_callback
 from maplek.messages import ActiveModel, CandidateModel, InPlanning, ReplanningCounter
 from maplek import correlation as corr
 from rpio_observation.outcomes import Generated, NoPlan
-from maplek.runtime import safe_callback
-from maplek.bindings.plan import Plan as PlanBindings
+from maplek.runtime import MapleNode, safe_callback
+from maplek.bindings import plan as ports
 from maplek.policy import DEFAULT_ADAPTATION
 
 
-class Plan(PlanBindings):
+class Plan(MapleNode):
     """PLAN: propose a different model / light configuration."""
+
+    register_callbacks = ports.register_callbacks
 
     entropy_threshold = DEFAULT_ADAPTATION["entropy_threshold"]
     candidate_model_id = DEFAULT_ADAPTATION["candidate_model_id"]
@@ -27,14 +29,14 @@ class Plan(PlanBindings):
         replans = self.read_knowledge(ReplanningCounter)
 
         planning = self.read_knowledge(InPlanning)
-        allowed = self.request_adaptive_model_ids()
+        allowed = ports.request_adaptive_model_ids(self)
         alternatives = [mid for mid in allowed if mid != active.model_id]
-        if self.select_candidate(candidates=len(alternatives)) == "adaptation_aborted":
+        if ports.select_candidate(candidates=len(alternatives)) == "adaptation_aborted":
             self.service_completed("SV-05", outcome="NotDelivered")
             self.service_started("SV-10")
             planning.in_planning = False
             self.write_knowledge(planning)
-            self.adaptation_aborted(planning, evidence={"counter": replans},
+            ports.adaptation_aborted(self, planning, evidence={"counter": replans},
                       reason="no_distinct_candidate")
             self.service_completed("SV-10")
             return NoPlan()
@@ -50,7 +52,7 @@ class Plan(PlanBindings):
 
         self.logger.info("PLAN: proposing candidate model %s (%s)",
                          candidate.model_id, candidate.reason)
-        self.plan_generated(candidate,
+        ports.plan_generated(self, candidate,
                   evidence={"plan": candidate, "active": active})
         self.service_completed("SV-05")
         return Generated(candidate)

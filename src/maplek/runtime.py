@@ -26,6 +26,11 @@ def safe_callback(fn):
     return wrapper
 
 
+def register_callbacks(node: Node, callbacks):
+    for event, method in callbacks.items():
+        subscribe(node, event, getattr(node, method))
+
+
 def subscribe(node: Node, event_key, callback):
     """Register the model event and report observed failures on the node's message bus."""
     wire_topic = node.config.get("input_topics", {}).get(event_key, event_key)

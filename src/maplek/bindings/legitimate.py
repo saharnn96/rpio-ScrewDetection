@@ -1,5 +1,4 @@
 """Generated from the screw-detection AADL bundle by docs/tools/check_robochart.py."""
-from maplek.runtime import subscribe
 
 SCORE_WINDOW = "score_window"
 
@@ -7,9 +6,9 @@ ADAPTATION_ABORTED = "adaptation_aborted"
 PLAN_REJECTED = "plan_rejected"
 PLAN_VALIDATED = "plan_validated"
 
-
-def register_callbacks(node):
-    subscribe(node, event_key="plan_generated", callback=node.legitimizer)
+CALLBACKS = {
+    "plan_generated": "legitimizer",
+}
 
 
 def rescore_window(*, has_score, has_current, score, current, threshold, retry_count, budget):

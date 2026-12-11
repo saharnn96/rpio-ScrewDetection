@@ -95,16 +95,17 @@ def render_runtime(packages):
         features = package.public_types[classifier].features
         role, dispatch, sends = callbacks(machine, features, classifier)
         roles.append(role)
-        lines = [header, "from maplek.runtime import subscribe", "",
+        lines = [header, "",
                  *service_constants(features), "",
                  *(f'{event.upper()} = "{event}"' for event in sorted(sends)),
-                 "", "", "def register_callbacks(node):"]
+                 "", "CALLBACKS = {"]
         for event, (_, method) in dispatch.items():
             sources = {c.source.feature for c in process.connections if c.kind == "port"
                        and c.destination.component == instance and c.destination.feature == event}
             if sources != {event}:
                 raise ValueError(f"Expected a matching rpclpy topic for {instance}.{event}")
-            lines.append(f'    subscribe(node, event_key="{event}", callback=node.{method})')
+            lines.append(f'    "{event}": "{method}",')
+        lines.append("}")
         lines.extend(decisions(machine))
         files[f"{role.lower()}.py"] = "\n".join(lines) + "\n"
     platform = by_name["Managed_Platform"]

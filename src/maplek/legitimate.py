@@ -1,10 +1,11 @@
 """Legitimate callback for the screw-detection MAPLE-K loop."""
+from functools import partialmethod
 from rpclpy.utils import timeit_callback
 from maplek.messages import EntropyHistory, RunningAvgEntropy, CandidateModel, InPlanning, ReplanningCounter, LegitResult
 from maplek import correlation as corr
 from rpio_observation.outcomes import Aborted, Accepted, BudgetExhausted, Rejected
 from rpclpy.node import Node
-from maplek.runtime import ServiceClient, safe_callback
+from maplek.runtime import ServiceClient, register_callbacks, safe_callback
 from maplek.bindings import legitimate as ports
 from maplek.policy import DEFAULT_ADAPTATION
 
@@ -12,7 +13,7 @@ from maplek.policy import DEFAULT_ADAPTATION
 class Legitimate(Node):
     """LEGITIMATE: re-test the candidate on the last N frames before committing."""
 
-    register_callbacks = ports.register_callbacks
+    register_callbacks = partialmethod(register_callbacks, ports.CALLBACKS)
 
     max_replans = DEFAULT_ADAPTATION["max_replans"]
     entropy_threshold = DEFAULT_ADAPTATION["entropy_threshold"]

@@ -1,18 +1,19 @@
 """Monitor callback for the screw-detection MAPLE-K loop."""
+from functools import partialmethod
 import os
 from rpclpy.utils import timeit_callback
 from maplek.messages import FrameRef, EntropyHistory, RunningAvgEntropy, ActiveModel, InPlanning, ReplanningCounter
 from maplek import correlation as corr
 from rpio_observation.outcomes import Monitored
 from rpclpy.node import Node
-from maplek.runtime import ServiceClient, safe_callback
+from maplek.runtime import ServiceClient, register_callbacks, safe_callback
 from maplek.bindings import monitor as ports
 
 
 class Monitor(Node):
     """MONITOR: capture a frame from the injected camera and announce new data."""
 
-    register_callbacks = ports.register_callbacks
+    register_callbacks = partialmethod(register_callbacks, ports.CALLBACKS)
 
     def __init__(self, config=None, verbose=True, **options):
         super().__init__(config=config, verbose=verbose, **options)

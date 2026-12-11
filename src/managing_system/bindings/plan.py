@@ -12,3 +12,9 @@ class Plan(MapleNode):
 
     adaptation_aborted = partialmethod(emit, "adaptation_aborted")
     plan_generated = partialmethod(emit, "plan_generated")
+
+    @staticmethod
+    def select_candidate(*, candidates):
+        if candidates > 0:
+            return 'plan_generated'
+        return 'adaptation_aborted'

@@ -1,6 +1,6 @@
 package Adaptation_Analyse
 public
-  with messages;
+  with Base_Types, messages;
   thread Adaptation_Analyse
     features
       observation_recorded: in event port;
@@ -23,18 +23,27 @@ public
   end Adaptation_Analyse;
   thread implementation Adaptation_Analyse.impl
     annex behavior_specification {**
+      variables
+        adaptive: Base_Types::Boolean;
+        has_entropy: Base_Types::Boolean;
+        samples: Base_Types::Natural;
+        window_size: Base_Types::Natural;
+        average: Base_Types::Float;
+        threshold: Base_Types::Float;
+        planning: Base_Types::Boolean;
+
       states
-        Idle: initial complete state;
+        initialise_variables: initial state;
+        Idle: complete state;
         DetectFrame: state;
         EvaluateWindow: state;
 
       transitions
+        initialise_values: initialise_variables -[]-> Idle { adaptive := false; has_entropy := false; average := 0.0; threshold := 0.0; planning := false };
         t0: Idle -[on dispatch observation_recorded]-> DetectFrame;
         t1: DetectFrame -[]-> EvaluateWindow { detection_completed! };
-        -- Python branch: fixed task, missing entropy, incomplete window, mean <= threshold or already planning
-        t2: EvaluateWindow -[]-> Idle { cycle_completed! };
-        -- Python branch: adaptive full window, mean > threshold and no episode in progress
-        t3: EvaluateWindow -[]-> Idle { anomaly_detected!; cycle_completed! };
+        t2: EvaluateWindow -[otherwise]-> Idle { cycle_completed! };
+        t3: EvaluateWindow -[adaptive  and  has_entropy  and  samples >= window_size  and  average > threshold  and  not planning]-> Idle { anomaly_detected!; cycle_completed! };
     **};
   end Adaptation_Analyse.impl;
 end Adaptation_Analyse;

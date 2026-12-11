@@ -3158,6 +3158,7 @@
       "$type": "AADLPackage",
       "name": "Adaptation_Analyse",
       "with_packages": [
+        "Base_Types",
         "messages"
       ],
       "public_types": {
@@ -3306,7 +3307,43 @@
           "modes": [],
           "behavior": {
             "$type": "BehaviorSpecification",
-            "variables": [],
+            "variables": [
+              {
+                "$type": "BehaviorVariable",
+                "name": "adaptive",
+                "data_type": "Base_Types::Boolean"
+              },
+              {
+                "$type": "BehaviorVariable",
+                "name": "has_entropy",
+                "data_type": "Base_Types::Boolean"
+              },
+              {
+                "$type": "BehaviorVariable",
+                "name": "samples",
+                "data_type": "Base_Types::Natural"
+              },
+              {
+                "$type": "BehaviorVariable",
+                "name": "window_size",
+                "data_type": "Base_Types::Natural"
+              },
+              {
+                "$type": "BehaviorVariable",
+                "name": "average",
+                "data_type": "Base_Types::Float"
+              },
+              {
+                "$type": "BehaviorVariable",
+                "name": "threshold",
+                "data_type": "Base_Types::Float"
+              },
+              {
+                "$type": "BehaviorVariable",
+                "name": "planning",
+                "data_type": "Base_Types::Boolean"
+              }
+            ],
             "states": [
               {
                 "$type": "BehaviorState",
@@ -3364,7 +3401,7 @@
                 "actions": [
                   {
                     "$type": "Send",
-                    "text": "",
+                    "text": "-- event detection_completed;",
                     "source": null,
                     "deadline": null,
                     "role": null,
@@ -3380,11 +3417,14 @@
                 "$type": "BehaviorTransition",
                 "source": "EvaluateWindow",
                 "destination": "Idle",
-                "guard": null,
+                "guard": {
+                  "$type": "ElseGuard",
+                  "dispatch_events": []
+                },
                 "actions": [
                   {
                     "$type": "Send",
-                    "text": "",
+                    "text": "-- event cycle_completed;",
                     "source": null,
                     "deadline": null,
                     "role": null,
@@ -3400,11 +3440,15 @@
                 "$type": "BehaviorTransition",
                 "source": "EvaluateWindow",
                 "destination": "Idle",
-                "guard": null,
+                "guard": {
+                  "$type": "ConditionGuard",
+                  "condition": "adaptive /\\ has_entropy /\\ samples >= window_size /\\ average > threshold /\\ not planning",
+                  "dispatch_events": []
+                },
                 "actions": [
                   {
                     "$type": "Send",
-                    "text": "",
+                    "text": "-- event anomaly_detected;",
                     "source": null,
                     "deadline": null,
                     "role": null,
@@ -3413,7 +3457,7 @@
                   },
                   {
                     "$type": "Send",
-                    "text": "",
+                    "text": "-- event cycle_completed;",
                     "source": null,
                     "deadline": null,
                     "role": null,
@@ -3439,6 +3483,7 @@
       "$type": "AADLPackage",
       "name": "Adaptation_Plan",
       "with_packages": [
+        "Base_Types",
         "messages"
       ],
       "public_types": {
@@ -3535,7 +3580,13 @@
           "modes": [],
           "behavior": {
             "$type": "BehaviorSpecification",
-            "variables": [],
+            "variables": [
+              {
+                "$type": "BehaviorVariable",
+                "name": "candidates",
+                "data_type": "Base_Types::Natural"
+              }
+            ],
             "states": [
               {
                 "$type": "BehaviorState",
@@ -3595,11 +3646,15 @@
                 "$type": "BehaviorTransition",
                 "source": "SelectCandidate",
                 "destination": "Idle",
-                "guard": null,
+                "guard": {
+                  "$type": "ConditionGuard",
+                  "condition": "candidates > 0",
+                  "dispatch_events": []
+                },
                 "actions": [
                   {
                     "$type": "Send",
-                    "text": "",
+                    "text": "-- event plan_generated;",
                     "source": null,
                     "deadline": null,
                     "role": null,
@@ -3615,11 +3670,14 @@
                 "$type": "BehaviorTransition",
                 "source": "SelectCandidate",
                 "destination": "Idle",
-                "guard": null,
+                "guard": {
+                  "$type": "ElseGuard",
+                  "dispatch_events": []
+                },
                 "actions": [
                   {
                     "$type": "Send",
-                    "text": "",
+                    "text": "-- event adaptation_aborted;",
                     "source": null,
                     "deadline": null,
                     "role": null,
@@ -3645,6 +3703,7 @@
       "$type": "AADLPackage",
       "name": "Adaptation_Legitimate",
       "with_packages": [
+        "Base_Types",
         "messages"
       ],
       "public_types": {
@@ -3770,7 +3829,43 @@
           "modes": [],
           "behavior": {
             "$type": "BehaviorSpecification",
-            "variables": [],
+            "variables": [
+              {
+                "$type": "BehaviorVariable",
+                "name": "has_score",
+                "data_type": "Base_Types::Boolean"
+              },
+              {
+                "$type": "BehaviorVariable",
+                "name": "has_current",
+                "data_type": "Base_Types::Boolean"
+              },
+              {
+                "$type": "BehaviorVariable",
+                "name": "score",
+                "data_type": "Base_Types::Float"
+              },
+              {
+                "$type": "BehaviorVariable",
+                "name": "current",
+                "data_type": "Base_Types::Float"
+              },
+              {
+                "$type": "BehaviorVariable",
+                "name": "threshold",
+                "data_type": "Base_Types::Float"
+              },
+              {
+                "$type": "BehaviorVariable",
+                "name": "retry_count",
+                "data_type": "Base_Types::Natural"
+              },
+              {
+                "$type": "BehaviorVariable",
+                "name": "budget",
+                "data_type": "Base_Types::Natural"
+              }
+            ],
             "states": [
               {
                 "$type": "BehaviorState",
@@ -3814,11 +3909,15 @@
                 "$type": "BehaviorTransition",
                 "source": "RescoreWindow",
                 "destination": "Idle",
-                "guard": null,
+                "guard": {
+                  "$type": "ConditionGuard",
+                  "condition": "has_score /\\ ((has_current /\\ score < current) \\/ score < threshold)",
+                  "dispatch_events": []
+                },
                 "actions": [
                   {
                     "$type": "Send",
-                    "text": "",
+                    "text": "-- event plan_validated;",
                     "source": null,
                     "deadline": null,
                     "role": null,
@@ -3834,11 +3933,15 @@
                 "$type": "BehaviorTransition",
                 "source": "RescoreWindow",
                 "destination": "Idle",
-                "guard": null,
+                "guard": {
+                  "$type": "ConditionGuard",
+                  "condition": "not (has_score /\\ ((has_current /\\ score < current) \\/ score < threshold)) /\\ retry_count <= budget",
+                  "dispatch_events": []
+                },
                 "actions": [
                   {
                     "$type": "Send",
-                    "text": "",
+                    "text": "-- event plan_rejected;",
                     "source": null,
                     "deadline": null,
                     "role": null,
@@ -3854,11 +3957,14 @@
                 "$type": "BehaviorTransition",
                 "source": "RescoreWindow",
                 "destination": "Idle",
-                "guard": null,
+                "guard": {
+                  "$type": "ElseGuard",
+                  "dispatch_events": []
+                },
                 "actions": [
                   {
                     "$type": "Send",
-                    "text": "",
+                    "text": "-- event adaptation_aborted;",
                     "source": null,
                     "deadline": null,
                     "role": null,
@@ -3884,6 +3990,7 @@
       "$type": "AADLPackage",
       "name": "Adaptation_Execute",
       "with_packages": [
+        "Base_Types",
         "messages"
       ],
       "public_types": {
@@ -4009,7 +4116,23 @@
           "modes": [],
           "behavior": {
             "$type": "BehaviorSpecification",
-            "variables": [],
+            "variables": [
+              {
+                "$type": "BehaviorVariable",
+                "name": "authorized",
+                "data_type": "Base_Types::Boolean"
+              },
+              {
+                "$type": "BehaviorVariable",
+                "name": "has_candidate",
+                "data_type": "Base_Types::Boolean"
+              },
+              {
+                "$type": "BehaviorVariable",
+                "name": "acknowledged",
+                "data_type": "Base_Types::Boolean"
+              }
+            ],
             "states": [
               {
                 "$type": "BehaviorState",
@@ -4063,7 +4186,10 @@
                 "$type": "BehaviorTransition",
                 "source": "CheckAuthorization",
                 "destination": "Idle",
-                "guard": null,
+                "guard": {
+                  "$type": "ElseGuard",
+                  "dispatch_events": []
+                },
                 "actions": [],
                 "deadline": null,
                 "resets": [],
@@ -4073,7 +4199,11 @@
                 "$type": "BehaviorTransition",
                 "source": "CheckAuthorization",
                 "destination": "SwapModel",
-                "guard": null,
+                "guard": {
+                  "$type": "ConditionGuard",
+                  "condition": "authorized /\\ has_candidate /\\ not acknowledged",
+                  "dispatch_events": []
+                },
                 "actions": [],
                 "deadline": null,
                 "resets": [],
@@ -4087,7 +4217,7 @@
                 "actions": [
                   {
                     "$type": "Send",
-                    "text": "",
+                    "text": "-- event plan_executed;",
                     "source": null,
                     "deadline": null,
                     "role": null,

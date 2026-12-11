@@ -1,0 +1,60 @@
+package Adaptation_Legitimate
+
+import Types::*
+
+stm Adaptation_Legitimate {
+    event plan_generated
+    event plan_validated
+    event plan_rejected
+    event adaptation_aborted
+    event read_CandidateModel : CandidateModel
+    event read_RunningAvgEntropy : RunningAvgEntropy
+    event read_ReplanningCounter : ReplanningCounter
+    event read_EntropyHistory : EntropyHistory
+    event read_InPlanning : InPlanning
+    event write_LegitResult : LegitResult
+    event write_ReplanningCounter : ReplanningCounter
+    event write_InPlanning : InPlanning
+    requires Service_list_rolling_images
+    requires Service_detect
+
+    var has_score : boolean
+    var has_current : boolean
+    var score : real
+    var current : real
+    var threshold : real
+    var retry_count : nat
+    var budget : nat
+
+    initial start
+    state Idle {}
+    state RescoreWindow {}
+
+    transition initialise { from start to Idle }
+    transition t0 {
+        from Idle
+        to RescoreWindow
+        trigger plan_generated
+    }
+
+    transition t1 {
+        from RescoreWindow
+        to Idle
+        condition has_score /\ ((has_current /\ score < current) \/ score < threshold)
+        action plan_validated
+    }
+
+    transition t2 {
+        from RescoreWindow
+        to Idle
+        condition not (has_score /\ ((has_current /\ score < current) \/ score < threshold)) /\ retry_count <= budget
+        action plan_rejected
+    }
+
+    transition t3 {
+        from RescoreWindow
+        to Idle
+        condition else
+        action adaptation_aborted
+    }
+}

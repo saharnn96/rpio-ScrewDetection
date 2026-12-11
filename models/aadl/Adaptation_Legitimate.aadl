@@ -1,6 +1,6 @@
 package Adaptation_Legitimate
 public
-  with messages;
+  with Base_Types, messages;
   thread Adaptation_Legitimate
     features
       plan_generated: in event port;
@@ -20,18 +20,26 @@ public
   end Adaptation_Legitimate;
   thread implementation Adaptation_Legitimate.impl
     annex behavior_specification {**
+      variables
+        has_score: Base_Types::Boolean;
+        has_current: Base_Types::Boolean;
+        score: Base_Types::Float;
+        current: Base_Types::Float;
+        threshold: Base_Types::Float;
+        retry_count: Base_Types::Natural;
+        budget: Base_Types::Natural;
+
       states
-        Idle: initial complete state;
+        initialise_variables: initial state;
+        Idle: complete state;
         RescoreWindow: state;
 
       transitions
+        initialise_values: initialise_variables -[]-> Idle { has_score := false; has_current := false; score := 0.0; current := 0.0; threshold := 0.0 };
         t0: Idle -[on dispatch plan_generated]-> RescoreWindow;
-        -- Python branch: candidate mean below current mean or below threshold
-        t1: RescoreWindow -[]-> Idle { plan_validated! };
-        -- Python branch: failed gate and incremented count <= budget
-        t2: RescoreWindow -[]-> Idle { plan_rejected! };
-        -- Python branch: failed gate and incremented count > budget
-        t3: RescoreWindow -[]-> Idle { adaptation_aborted! };
+        t1: RescoreWindow -[has_score  and  ((has_current  and  score < current)  or  score < threshold)]-> Idle { plan_validated! };
+        t2: RescoreWindow -[not (has_score  and  ((has_current  and  score < current)  or  score < threshold))  and  retry_count <= budget]-> Idle { plan_rejected! };
+        t3: RescoreWindow -[otherwise]-> Idle { adaptation_aborted! };
     **};
   end Adaptation_Legitimate.impl;
 end Adaptation_Legitimate;

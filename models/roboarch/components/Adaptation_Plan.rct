@@ -1,0 +1,48 @@
+package Adaptation_Plan
+
+import Types::*
+
+stm Adaptation_Plan {
+    event anomaly_detected
+    event plan_rejected
+    event plan_generated
+    event adaptation_aborted
+    event read_ActiveModel : ActiveModel
+    event read_ReplanningCounter : ReplanningCounter
+    event read_InPlanning : InPlanning
+    event write_InPlanning : InPlanning
+    event write_CandidateModel : CandidateModel
+    requires Service_adaptive_model_ids
+
+    var candidates : nat
+
+    initial start
+    state Idle {}
+    state SelectCandidate {}
+
+    transition initialise { from start to Idle }
+    transition t0 {
+        from Idle
+        to SelectCandidate
+        trigger anomaly_detected
+    }
+    transition t1 {
+        from Idle
+        to SelectCandidate
+        trigger plan_rejected
+    }
+
+    transition t2 {
+        from SelectCandidate
+        to Idle
+        condition candidates > 0
+        action plan_generated
+    }
+
+    transition t3 {
+        from SelectCandidate
+        to Idle
+        condition else
+        action adaptation_aborted
+    }
+}

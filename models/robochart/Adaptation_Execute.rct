@@ -18,6 +18,10 @@ stm Adaptation_Execute {
     requires Service_swap_model
     requires Service_log_knowledge
 
+    var authorized : boolean
+    var has_candidate : boolean
+    var acknowledged : boolean
+
     initial start
     state Idle {}
     state CheckAuthorization {}
@@ -30,16 +34,16 @@ stm Adaptation_Execute {
         trigger plan_validated
     }
 
-    // Python branch: invalid authorization, absent candidate or already acknowledged attempt
     transition t1 {
         from CheckAuthorization
         to Idle
+        condition else
     }
 
-    // Python branch: authorized fresh attempt
     transition t2 {
         from CheckAuthorization
         to SwapModel
+        condition authorized /\ has_candidate /\ not acknowledged
     }
     transition t3 {
         from SwapModel

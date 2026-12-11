@@ -5,8 +5,8 @@ Start with ``models/robochart/ScrewDetection.rct``. Its Adaptation controller
 connects six state machines: five callbacks and shared Knowledge. Each callback
 has its own file. For example, Analyse publishes detection completion before
 it chooses whether to report an anomaly, and Legitimate can route a rejected
-plan back to Plan. As in the reference AADL, numerical decision predicates
-are recorded in comments; the machine enumerates the possible outcomes.
+plan back to Plan. Transition guards evaluate observations and policy parameters
+to select the outcome.
 
 ``Hardware.rct`` supplies a second view of the robotic platform. It identifies
 the detection core and its camera, telemetry and detector providers. Both
@@ -33,7 +33,7 @@ It writes a third bundle to ``build/screw-detection/aadl/``. Only after
 writing and reloading that bundle does the check read the reference AADL.
 
 The comparison covers native classifiers, records, features, connections,
-and Behavior Annex states, triggers and ordered actions. It disregards
+and Behavior Annex states, triggers, guards and ordered actions. It disregards
 connection labels, independent declaration order and source trace metadata.
 A difference produces a unified diff and a failing exit status. This checks
 the modelled architecture and callback behaviour; numerical inference and
@@ -55,7 +55,8 @@ Each callback has its own generated binding module and its own implementation
 module under ``src/managing_system/``. Shared Knowledge records live in
 ``messages.py``. The generated classes register dispatch callbacks, publish modelled events,
 and define the node construction order used by all three deployments.
-The Python callbacks supply event payloads, evidence and branch decisions.
+The generated classes evaluate the branch guards. The callbacks supply their
+inputs, event payloads and evidence.
 They implement the numerical, journal and device operations abstracted by
 the model. The binding generator handles the screw-detection deployment;
 RoboTransform 0.1.8's general Python backend cannot resolve its subprogram

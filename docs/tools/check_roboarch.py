@@ -10,6 +10,9 @@ import tempfile
 import xml.etree.ElementTree as ET
 from zipfile import ZipFile
 
+from robotransform.robochart.parser import parse_robochart
+from robotransform.robochart.convert import generate_aadl_model
+
 ROOT = Path(__file__).resolve().parents[2]
 ARCH = ROOT / "models/roboarch"
 
@@ -46,50 +49,6 @@ def package(name, imports, declaration, lines):
                       "", declaration + " {", *("    " + line for line in lines), "}", ""])
 
 
-def machine(name, declarations, initial, transitions):
-    states = dict.fromkeys([initial, *(state for row in transitions for state in row[:2])])
-    lines = [*declarations, "initial start", *(f"state {s} {{}}" for s in states),
-             f"transition initialise {{ from start to {initial} }}"]
-    for index, (a, b, trigger, sends, *note) in enumerate(transitions):
-        if note:
-            lines.append("// Python branch: " + note[0])
-        lines.extend([f"transition t{index} {{", f"    from {a}", f"    to {b}"])
-        if trigger:
-            lines.append("    trigger " + trigger)
-        if sends:
-            lines.append("    action " + "; ".join(sends))
-        lines.append("}")
-    return package(name, ["Types"], "stm " + name, lines)
-
-
-def read_callback(path):
-    model = ET.parse(path).getroot()
-    if model.tag != "callback":
-        raise ValueError(f"{path}: expected a callback model")
-    config = {"initial": model.attrib["initial"]}
-    fields = {"event": "events", "read": "reads", "write": "writes", "service": "services"}
-    for field in fields.values():
-        config[field] = []
-    transitions = config["transitions"] = []
-    for element in model:
-        if element.tag in fields:
-            config[fields[element.tag]].append(element.attrib["name"])
-        elif element.tag == "transition":
-            sends = []
-            row = [element.attrib["from"], element.attrib["to"], element.get("on", ""), sends]
-            for action in element:
-                if action.tag == "publish":
-                    sends.append(action.attrib["event"])
-                elif action.tag == "branch" and len(row) == 4 and action.text:
-                    row.append(action.text)
-                else:
-                    raise ValueError(f"{path}: unexpected transition element {action.tag}")
-            transitions.append(row)
-        else:
-            raise ValueError(f"{path}: unexpected callback element {element.tag}")
-    return config
-
-
 def refine(native, components):
     types = ET.parse(native / "Types.xmi").getroot()
     top = ET.parse(native / "ScrewDetection.xmi").find(".//modules")
@@ -105,9 +64,7 @@ def refine(native, components):
         return element_ref(types, ref.attrib["href"]).attrib["name"]
 
     services = [service_name(e) for e in platform.findall("pInterfaces")]
-    roles = {}
-    for part in ("Monitor", "Analyse", "Plan", "Legitimate", "Execute"):
-        roles[part] = read_callback(components / f"{part}.callback.xml")
+    roles = ("Monitor", "Analyse", "Plan", "Legitimate", "Execute")
     parts = {s.find("ref").attrib["href"].split(".xmi")[0] for s in controller.findall("machines")}
     if parts != {f"{layer}_{r}" for r in [*roles, "Knowledge"]}:
         raise ValueError(f"Native MAPLE-K machine set differs: {sorted(parts)}")
@@ -162,50 +119,48 @@ def refine(native, components):
     publications = []
     instances = []
     machines = []
-    for role, config in roles.items():
+    for role in roles:
         name = layer + "_" + role
         machines.append(name)
         instance = role.lower() + "_node"
         instances.append(f"sref {instance} = {name}")
-        transitions = config["transitions"]
-        triggers = {t[2] for t in transitions if t[2]}
-        sends = {event for t in transitions for event in t[3]}
-        if set(config["events"]) != triggers | sends:
+        path = components / (name + ".rct")
+        model = parse_robochart(path)
+        chart, = model.machines
+        if str(chart.name) != name or str(model.name) != name:
+            raise ValueError(f"{path}: expected state machine {name}")
+        converted = generate_aadl_model(model)[0]
+        behavior = converted.public_implementations[name + ".impl"].behavior
+        triggers = {event for t in behavior.transitions if t.guard for event in t.guard.dispatch_events}
+        sends = {action.port for t in behavior.transitions for action in t.actions}
+        events_used = {str(e.name) for e in chart.events if e.type is None}
+        if events_used != triggers | sends:
             raise ValueError(f"Event declarations disagree with transitions in {name}")
-        decl = []
-        for event in config["events"]:
-            decl.append("event " + event)
-            if event in triggers:
-                consumers[event].append(instance)
-            if event in sends:
-                publications.append((instance, event))
-        for mode, keys in [("read", config.get("reads", [])), ("write", config.get("writes", []))]:
-            expanded = []
-            for key in keys:
-                if key.startswith("@"):
-                    interface = types.find(f"interfaces[@name='{layer}_{key[1:]}_events']")
-                    if interface is None:
-                        raise ValueError(f"Missing native Knowledge group {key}")
-                    for field in interface.findall("events/type"):
-                        expanded.append(element_ref(types, field.attrib["ref"]).attrib["name"])
-                else:
-                    expanded.append(key)
-            for key in expanded:
-                if key not in records:
-                    raise ValueError(f"Unknown Knowledge record {key}")
-                port = mode + "_" + key
-                store = role + "_" + port
-                decl.append(f"event {port} : {key}")
-                knowledge.append(f"event {store} : {key}")
-                a, b = f"{instance} on {port}", f"knowledge on {store}"
-                wiring.append(f"connection {b} to {a}" if mode == "read" else f"connection {a} to {b}")
-        for op in config["services"]:
-            if "Service_" + op not in services:
-                raise ValueError(f"Platform does not provide {op}")
-            decl.append("requires Service_" + op)
-        packages[name] = machine(name, decl, config["initial"], transitions)
+        for event in chart.events:
+            topic = str(event.name)
+            if topic in triggers:
+                consumers[topic].append(instance)
+            if topic in sends:
+                publications.append((instance, topic))
+        for event in chart.events:
+            if event.type is None:
+                continue
+            port, key = str(event.name), str(event.type)
+            mode = port.split("_", 1)[0]
+            if mode not in ("read", "write") or key not in records or port != f"{mode}_{key}":
+                raise ValueError(f"{name}: unknown Knowledge access {port} : {key}")
+            store = role + "_" + port
+            knowledge.append(f"event {store} : {key}")
+            a, b = f"{instance} on {port}", f"knowledge on {store}"
+            wiring.append(f"connection {b} to {a}" if mode == "read" else f"connection {a} to {b}")
+        for interface in chart.requires:
+            if str(interface) not in services:
+                raise ValueError(f"Platform does not provide {interface}")
+        packages[name] = path.read_text()
     store = layer + "_Knowledge"
-    packages[store] = machine(store, knowledge, "Available", [])
+    packages[store] = package(store, ["Types"], "stm " + store,
+                              [*knowledge, "initial start", "state Available {}",
+                               "transition initialise { from start to Available }"])
     for event in controller.findall("events"):
         name = event.attrib["name"]
         if name in consumers:

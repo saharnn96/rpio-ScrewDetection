@@ -21,15 +21,18 @@ class Execute(ExecuteBindings):
     @safe_callback
     def executer(self, msg):
         result = self.read_knowledge(LegitResult)
-        if not result or not result.is_legit:
-            return Aborted("invalid authorization")
-        candidate = self.read_knowledge(CandidateModel)
-        if candidate is None:
-            return Aborted("missing candidate")
-        previous = self.read_knowledge(ActionCommand)
-        if (previous and result.attempt_id
-                and previous.attempt_id == result.attempt_id
-                and previous.effect_acknowledged):
+        authorized = bool(result and result.is_legit)
+        candidate = self.read_knowledge(CandidateModel) if authorized else None
+        previous = self.read_knowledge(ActionCommand) if candidate is not None else None
+        acknowledged = bool(previous and result.attempt_id
+                            and previous.attempt_id == result.attempt_id
+                            and previous.effect_acknowledged)
+        if self.check_authorization(authorized=authorized, has_candidate=candidate is not None,
+                                    acknowledged=acknowledged) == "Idle":
+            if not authorized:
+                return Aborted("invalid authorization")
+            if candidate is None:
+                return Aborted("missing candidate")
             return NotApplied(candidate, "duplicate acknowledged attempt")
 
         # Apply the swap through the managed system's effector.

@@ -14,6 +14,8 @@ stm Adaptation_Plan {
     event write_CandidateModel : CandidateModel
     requires Service_adaptive_model_ids
 
+    var candidates : nat
+
     initial start
     state Idle {}
     state SelectCandidate {}
@@ -30,17 +32,17 @@ stm Adaptation_Plan {
         trigger plan_rejected
     }
 
-    // Python branch: distinct approved candidate exists
     transition t2 {
         from SelectCandidate
         to Idle
+        condition candidates > 0
         action plan_generated
     }
 
-    // Python branch: no distinct approved candidate
     transition t3 {
         from SelectCandidate
         to Idle
+        condition else
         action adaptation_aborted
     }
 }

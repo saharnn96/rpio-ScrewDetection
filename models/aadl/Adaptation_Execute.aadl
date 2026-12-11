@@ -1,6 +1,6 @@
 package Adaptation_Execute
 public
-  with messages;
+  with Base_Types, messages;
   thread Adaptation_Execute
     features
       plan_validated: in event port;
@@ -20,17 +20,22 @@ public
   end Adaptation_Execute;
   thread implementation Adaptation_Execute.impl
     annex behavior_specification {**
+      variables
+        authorized: Base_Types::Boolean;
+        has_candidate: Base_Types::Boolean;
+        acknowledged: Base_Types::Boolean;
+
       states
-        Idle: initial complete state;
+        initialise_variables: initial state;
+        Idle: complete state;
         CheckAuthorization: state;
         SwapModel: state;
 
       transitions
+        initialise_values: initialise_variables -[]-> Idle { authorized := false; has_candidate := false; acknowledged := false };
         t0: Idle -[on dispatch plan_validated]-> CheckAuthorization;
-        -- Python branch: invalid authorization, absent candidate or already acknowledged attempt
-        t1: CheckAuthorization -[]-> Idle;
-        -- Python branch: authorized fresh attempt
-        t2: CheckAuthorization -[]-> SwapModel;
+        t1: CheckAuthorization -[otherwise]-> Idle;
+        t2: CheckAuthorization -[authorized  and  has_candidate  and  not acknowledged]-> SwapModel;
         t3: SwapModel -[]-> Idle { plan_executed! };
     **};
   end Adaptation_Execute.impl;

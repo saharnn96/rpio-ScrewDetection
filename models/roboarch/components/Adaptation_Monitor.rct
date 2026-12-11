@@ -1,0 +1,32 @@
+package Adaptation_Monitor
+
+import Types::*
+
+stm Adaptation_Monitor {
+    event sensor_data_received
+    event observation_recorded
+    event write_FrameRef : FrameRef
+    event write_ActiveModel : ActiveModel
+    event write_EntropyHistory : EntropyHistory
+    event write_RunningAvgEntropy : RunningAvgEntropy
+    event write_InPlanning : InPlanning
+    event write_ReplanningCounter : ReplanningCounter
+    requires Service_capture
+    requires Service_get_tcp_pose
+
+    initial start
+    state Idle {}
+    state CaptureFrame {}
+
+    transition initialise { from start to Idle }
+    transition t0 {
+        from Idle
+        to CaptureFrame
+        trigger sensor_data_received
+    }
+    transition t1 {
+        from CaptureFrame
+        to Idle
+        action observation_recorded
+    }
+}

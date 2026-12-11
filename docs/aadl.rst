@@ -55,12 +55,10 @@ The default policy uses a window of 10, a threshold of 0.35, preferred model
 Scope and interchange
 ---------------------
 
-The annexes capture callback dispatch and publication order. Branches after
-a computation enumerate the Python outcomes. Their source predicates appear
-in the AADL comments and per-thread trace files. Numerical inference, Redis
-transport, XML-RPC, journal persistence, timing and exception handling remain
-implementation details. This abstraction permits paths that concrete data
-would rule out and is unsuitable for proving numerical policy properties.
+The annexes capture dispatch, publication order and the guards that select
+each outcome. The Python bindings evaluate those guards with values supplied
+by the callbacks. Numerical inference, Redis transport, XML-RPC, journal
+persistence, timing and exception handling are implementation details.
 
 RoboTransform 0.1.8 can load the native bundle and its JSON interchange.
 From the checkout, in an environment with RoboTransform installed::

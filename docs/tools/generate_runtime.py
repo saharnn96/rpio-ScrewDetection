@@ -1,5 +1,8 @@
 """Generate rpclpy callback bindings from the deployed Adaptation process."""
-from robotransform.aadl.model import Port, Send
+import ast
+import re
+
+from robotransform.aadl.model import ElseGuard, Port, Send
 
 # Implementation bindings for the five entry states. The model supplies
 # the dispatch ports, publications, component instances and their order.
@@ -39,6 +42,35 @@ def callbacks(machine, features, machine_name):
     return role, dispatch, sends
 
 
+def decisions(machine):
+    """Compile the guarded exits of each decision state into a callback method."""
+    variables = [v.name for v in machine.variables]
+    states = dict.fromkeys(t.source for t in machine.transitions
+                           if isinstance(t.guard, ElseGuard) or getattr(t.guard, "condition", None))
+    lines = []
+    for state in states:
+        exits = [t for t in machine.transitions if t.source == state]
+        fallback, = [t for t in exits if isinstance(t.guard, ElseGuard)]
+        method = re.sub(r"(?<!^)(?=[A-Z])", "_", state).lower()
+        lines.extend(["", "    @staticmethod", f"    def {method}(*, {', '.join(variables)}):"])
+        for t in [*(t for t in exits if t is not fallback), fallback]:
+            result = t.actions[0].port if t.actions else t.destination
+            if t is fallback:
+                lines.append(f"        return {result!r}")
+                continue
+            expr = t.guard.condition.replace("/\\", " and ").replace("\\/", " or ")
+            tree = ast.parse(expr.strip(), mode="eval")
+            for node in ast.walk(tree):
+                if not isinstance(node, (ast.Expression, ast.BoolOp, ast.And, ast.Or, ast.UnaryOp,
+                                         ast.Not, ast.Compare, ast.Lt, ast.LtE, ast.Gt, ast.GtE,
+                                         ast.Name, ast.Load, ast.Constant)):
+                    raise ValueError(f"Unsupported guard in {state}: {expr}")
+                if isinstance(node, ast.Name) and node.id not in variables:
+                    raise ValueError(f"Unknown guard input: {node.id}")
+            lines.extend([f"        if {ast.unparse(tree)}:", f"            return {result!r}"])
+    return lines
+
+
 def render_runtime(packages):
     by_name = {package.name: package for package in packages}
     process = by_name["Adaptation"].public_implementations["Adaptation.impl"]
@@ -76,6 +108,7 @@ def render_runtime(packages):
         lines.append("")
         for event in sorted(sends):
             lines.append(f'    {event} = partialmethod(emit, "{event}")')
+        lines.extend(decisions(machine))
         files[f"{role.lower()}.py"] = "\n".join(lines) + "\n"
     imports = [f"    from ..{role.lower()} import {role}" for role in roles]
     files["__init__.py"] = "\n".join([

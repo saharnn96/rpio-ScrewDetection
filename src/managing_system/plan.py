@@ -30,7 +30,7 @@ class Plan(PlanBindings):
         planning = self.read_knowledge(InPlanning)
         allowed = ss.CORE.adaptive_model_ids()
         alternatives = [mid for mid in allowed if mid != active.model_id]
-        if not alternatives:
+        if self.select_candidate(candidates=len(alternatives)) == "adaptation_aborted":
             self.service_completed("SV-05", outcome="NotDelivered")
             self.service_started("SV-10")
             planning.in_planning = False

@@ -18,6 +18,14 @@ stm Adaptation_Legitimate {
     requires Service_list_rolling_images
     requires Service_detect
 
+    var has_score : boolean
+    var has_current : boolean
+    var score : real
+    var current : real
+    var threshold : real
+    var retry_count : nat
+    var budget : nat
+
     initial start
     state Idle {}
     state RescoreWindow {}
@@ -29,24 +37,24 @@ stm Adaptation_Legitimate {
         trigger plan_generated
     }
 
-    // Python branch: candidate mean below current mean or below threshold
     transition t1 {
         from RescoreWindow
         to Idle
+        condition has_score /\ ((has_current /\ score < current) \/ score < threshold)
         action plan_validated
     }
 
-    // Python branch: failed gate and incremented count <= budget
     transition t2 {
         from RescoreWindow
         to Idle
+        condition not (has_score /\ ((has_current /\ score < current) \/ score < threshold)) /\ retry_count <= budget
         action plan_rejected
     }
 
-    // Python branch: failed gate and incremented count > budget
     transition t3 {
         from RescoreWindow
         to Idle
+        condition else
         action adaptation_aborted
     }
 }

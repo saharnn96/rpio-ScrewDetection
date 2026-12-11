@@ -60,13 +60,15 @@ class Legitimate(LegitimateBindings):
         # clear the anomaly that started this planning cycle.
         beats_current = (candidate_avg is not None and run_avg.value is not None
                          and candidate_avg < run_avg.value)
-        clears_threshold = (candidate_avg is not None
-                            and candidate_avg < self.entropy_threshold)
-        accept = beats_current or clears_threshold
+        decision = self.rescore_window(
+            has_score=candidate_avg is not None, has_current=run_avg.value is not None,
+            score=candidate_avg, current=run_avg.value, threshold=self.entropy_threshold,
+            retry_count=replans.count + 1, budget=self.max_replans,
+        )
 
         cur = f"{run_avg.value:.3f}" if run_avg.value is not None else "n/a"
         verdict = {"plan": candidate, "result": result, "counter": replans}
-        if accept:
+        if decision == "plan_validated":
             self.service_started("SV-07")
             result.is_legit = True
             self.write_knowledge(result)
@@ -86,7 +88,7 @@ class Legitimate(LegitimateBindings):
             replans.count += 1
             self.write_knowledge(replans)
             ca = f"{candidate_avg:.3f}" if candidate_avg is not None else "n/a"
-            if replans.count <= self.max_replans:
+            if decision == "plan_rejected":
                 self.service_started("SV-08")
                 self.logger.warning("LEGITIMATE: reject (cand %s >= cur %s and >= "
                                     "threshold %.3f) -> re-plan #%d",

@@ -20,14 +20,14 @@
       "callback": "Analysis.analysis",
       "from": "EvaluateWindow",
       "to": "Idle",
-      "python_condition": "fixed task, missing entropy, incomplete window, mean <= threshold or already planning"
+      "guard": "else"
     },
     "Adaptation_Analyse.impl.t3": {
       "source": "src/managing_system/analysis.py",
       "callback": "Analysis.analysis",
       "from": "EvaluateWindow",
       "to": "Idle",
-      "python_condition": "adaptive full window, mean > threshold and no episode in progress"
+      "guard": "adaptive /\\ has_entropy /\\ samples >= window_size /\\ average > threshold /\\ not planning"
     }
   }
 }

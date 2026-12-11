@@ -60,19 +60,33 @@ class Analysis(AnalysisBindings):
                   evidence={"frame": frame_ref, "result": det_msg, "active": active})
         self.service_completed("SV-03")
 
-        # Non-adaptive tasks (topview / screen / fixture) detect and stop here -
-        # no entropy window, no anomaly, no model swap.
-        if not det_msg.adaptive_cycle:
-            self.logger.info("ANALYZE: detection_type=%s is non-adaptive (model %s); "
-                             "skipping entropy/anomaly logic", detection_type, model_id)
-            self.cycle_completed(det_msg, evidence={"result": det_msg})
-            return Nominal()
+        hist = run_avg = in_planning = None
+        if det_msg.adaptive_cycle and screw_entropy is not None:
+            hist, run_avg, in_planning = self.update_window(frame_ref, model_id, screw_entropy)
+        decision = self.evaluate_window(
+            adaptive=det_msg.adaptive_cycle, has_entropy=screw_entropy is not None,
+            samples=len(hist.values) if hist is not None else 0, window_size=self.entropy_window_size,
+            average=run_avg.value if run_avg is not None else 0.0, threshold=self.entropy_threshold,
+            planning=bool(in_planning and in_planning.in_planning),
+        )
+        anomaly = decision == "anomaly_detected"
+        if anomaly:
+            self.service_started("SV-04")
+            corr.stamp(in_planning, frame_ref, episode_id=corr.uuid.uuid4().hex)
+            # A terminal rejection may retain R+1. Only a NEW episode resets it.
+            counter = corr.stamp(ReplanningCounter(), in_planning)
+            self.write_knowledge(counter)
+            in_planning.in_planning = True
+            self.write_knowledge(in_planning)
+            self.logger.warning("ANALYZE: anomaly! avg %.3f > threshold %.3f -> trigger Plan",
+                                run_avg.value, self.entropy_threshold)
+            self.anomaly_detected(in_planning,
+                      evidence={"history": hist, "average": run_avg, "counter": counter})
+            self.service_completed("SV-04")
+        self.cycle_completed(det_msg, evidence={"result": det_msg})
+        return Anomaly(run_avg) if anomaly else Nominal()
 
-        if screw_entropy is None:
-            self.logger.info("ANALYZE: no single screw/noscrew detection; skipping entropy update")
-            self.cycle_completed(det_msg, evidence={"result": det_msg})
-            return Nominal()
-
+    def update_window(self, frame_ref, model_id, screw_entropy):
         hist = self.read_knowledge(EntropyHistory)
         corr.stamp(hist, frame_ref)
         hist.model_id = model_id
@@ -95,20 +109,4 @@ class Analysis(AnalysisBindings):
                          screw_entropy, avg, len(hist.values))
 
         in_planning = self.read_knowledge(InPlanning)
-        anomaly = (avg > self.entropy_threshold and not in_planning.in_planning
-                   and len(hist.values) >= self.entropy_window_size)
-        if anomaly:
-            self.service_started("SV-04")
-            corr.stamp(in_planning, frame_ref, episode_id=corr.uuid.uuid4().hex)
-            # A terminal rejection may retain R+1. Only a NEW episode resets it.
-            counter = corr.stamp(ReplanningCounter(), in_planning)
-            self.write_knowledge(counter)
-            in_planning.in_planning = True
-            self.write_knowledge(in_planning)
-            self.logger.warning("ANALYZE: anomaly! avg %.3f > threshold %.3f -> trigger Plan",
-                                avg, self.entropy_threshold)
-            self.anomaly_detected(in_planning,
-                      evidence={"history": hist, "average": run_avg, "counter": counter})
-            self.service_completed("SV-04")
-        self.cycle_completed(det_msg, evidence={"result": det_msg})
-        return Anomaly(run_avg) if anomaly else Nominal()
+        return hist, run_avg, in_planning

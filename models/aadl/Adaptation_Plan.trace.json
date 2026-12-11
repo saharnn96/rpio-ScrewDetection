@@ -20,14 +20,14 @@
       "callback": "Plan.planner",
       "from": "SelectCandidate",
       "to": "Idle",
-      "python_condition": "distinct approved candidate exists"
+      "guard": "candidates > 0"
     },
     "Adaptation_Plan.impl.t3": {
       "source": "src/managing_system/plan.py",
       "callback": "Plan.planner",
       "from": "SelectCandidate",
       "to": "Idle",
-      "python_condition": "no distinct approved candidate"
+      "guard": "else"
     }
   }
 }

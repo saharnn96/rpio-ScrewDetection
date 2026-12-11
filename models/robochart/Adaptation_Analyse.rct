@@ -21,6 +21,14 @@ stm Adaptation_Analyse {
     requires Service_is_adaptive
     requires Service_append_rolling_image
 
+    var adaptive : boolean
+    var has_entropy : boolean
+    var samples : nat
+    var window_size : nat
+    var average : real
+    var threshold : real
+    var planning : boolean
+
     initial start
     state Idle {}
     state DetectFrame {}
@@ -38,17 +46,17 @@ stm Adaptation_Analyse {
         action detection_completed
     }
 
-    // Python branch: fixed task, missing entropy, incomplete window, mean <= threshold or already planning
     transition t2 {
         from EvaluateWindow
         to Idle
+        condition else
         action cycle_completed
     }
 
-    // Python branch: adaptive full window, mean > threshold and no episode in progress
     transition t3 {
         from EvaluateWindow
         to Idle
+        condition adaptive /\ has_entropy /\ samples >= window_size /\ average > threshold /\ not planning
         action anomaly_detected; cycle_completed
     }
 }

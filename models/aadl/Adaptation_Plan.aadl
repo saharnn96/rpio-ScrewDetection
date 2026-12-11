@@ -1,6 +1,6 @@
 package Adaptation_Plan
 public
-  with messages;
+  with Base_Types, messages;
   thread Adaptation_Plan
     features
       anomaly_detected: in event port;
@@ -16,6 +16,9 @@ public
   end Adaptation_Plan;
   thread implementation Adaptation_Plan.impl
     annex behavior_specification {**
+      variables
+        candidates: Base_Types::Natural;
+
       states
         Idle: initial complete state;
         SelectCandidate: state;
@@ -23,10 +26,8 @@ public
       transitions
         t0: Idle -[on dispatch anomaly_detected]-> SelectCandidate;
         t1: Idle -[on dispatch plan_rejected]-> SelectCandidate;
-        -- Python branch: distinct approved candidate exists
-        t2: SelectCandidate -[]-> Idle { plan_generated! };
-        -- Python branch: no distinct approved candidate
-        t3: SelectCandidate -[]-> Idle { adaptation_aborted! };
+        t2: SelectCandidate -[candidates > 0]-> Idle { plan_generated! };
+        t3: SelectCandidate -[otherwise]-> Idle { adaptation_aborted! };
     **};
   end Adaptation_Plan.impl;
 end Adaptation_Plan;

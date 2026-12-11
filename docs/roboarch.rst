@@ -26,17 +26,22 @@ to inspect the composed model.
 
 The exporter validates the composed model and runs RoboTool's published
 Epsilon rules to produce native RoboChart XMI in ``build/roboarch/native/``.
-The pattern describes the architecture. The project-specific callback states,
-ordered publications, additional Knowledge accesses and service calls are
-defined in each role's ``*.callback.xml`` model beside its ``.rac`` file.
-A transition names its source and target states, optional triggering event,
-and publications in delivery order. The branch text records the condition
-implemented by the Python callback. The refinement uses the native
-Knowledge interfaces to expand record groups such as ``@RecordedData``.
+Each active role has a native RoboChart state machine in
+``models/roboarch/components/Adaptation_<role>.rct``. These refinements
+supply the callback states, event actions, typed Knowledge ports, service
+requirements and decision guards. The exporter derives the controller wiring
+from the machines and the RoboArch platform. Run it in the RoboTransform
+Python environment used for the downstream check.
+
+RoboTransform translates the guards into the AADL Behavior Annex. The
+binding generator compiles the guarded decisions into Python methods.
+Callbacks supply the observations and policy parameters at each decision and
+carry out the selected outcome. An ``else`` transition is the fallback
+when the other guards are false.
 
 The refined RCT files are written to ``build/roboarch/robochart/``. The check
 compares their complete file set and ordered tokens with the checked-in
-RoboChart models, including the branch comments and ignoring formatting whitespace. It then becomes
+RoboChart models, including the executable guards and ignoring formatting whitespace. It then becomes
 possible to check the downstream path against those freshly generated files::
 
    ../turtlebot-validation/.venv/bin/python docs/tools/check_robochart.py --robochart build/roboarch/robochart

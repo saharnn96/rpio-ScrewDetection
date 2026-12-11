@@ -26,8 +26,9 @@ def safe_callback(fn):
     return wrapper
 
 
-def subscribe(node: Node, event_key, callback):
-    """Register the model event and report observed failures on the node's message bus."""
+def subscribe(node: Node, event_key, method):
+    """Subscribe a role method to an event and report observed failures over rpclpy."""
+    callback = functools.partial(method, node)
     wire_topic = node.config.get("input_topics", {}).get(event_key, event_key)
     if node._observation is None:
         return node.register_event_callback(wire_topic, callback)

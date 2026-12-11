@@ -28,8 +28,10 @@ from managed_system.core import (
 # the real adapters load - vendored RDTEReceive config, model weights - is
 # resolved against this so `real_main.py` works no matter what CWD the UR
 # controller launches it from.
-_REPO_ROOT = os.path.dirname(os.path.dirname(
-    os.path.dirname(os.path.abspath(__file__))))
+from pathlib import Path
+
+_source_root = Path(__file__).resolve().parents[2]
+_REPO_ROOT = str(_source_root.parent if _source_root.name == "src" else Path.cwd())
 
 # The vendored RDTEReceive package these adapters wrap lives under
 # screw_detection/python (the original tree); put it on sys.path so the lazy
@@ -120,7 +122,7 @@ class RealRTDE:
         # it to the vendored copy next to this module so it resolves regardless
         # of where the process was launched from.
         if config_file is None:
-            config_file = os.path.join(_REPO_ROOT, "record_configuration.xml")
+            config_file = str(Path(__file__).resolve().parents[1] / "record_configuration.xml")
 
         self._rtde = RTDEReceive(robot_ip, config_file=config_file)
         self._rtde.connect_to_robot()

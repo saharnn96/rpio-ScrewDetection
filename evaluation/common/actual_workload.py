@@ -88,7 +88,7 @@ def record(directory: pathlib.Path, name: str, ticks: int, entropy, namespace_pr
     from simulation import SensorPublisher
 
     ss.set_core(ScriptedCore(entropy))
-    config = trial_config(yaml.safe_load((REPO / "managing_system/config.yaml").read_text()),
+    config = trial_config(yaml.safe_load((REPO / "src" / "managing_system/config.yaml").read_text()),
                           namespace=fresh_namespace(namespace_prefix), transport="local")
     trial = ObservedTrial.open(config, directory, name)
     driver = None

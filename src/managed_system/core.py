@@ -1,7 +1,7 @@
 """MANAGED SYSTEM core - hardware-agnostic screw-detection primitives.
 
 `ScrewDetectionCore` is the managed system's application layer AND its
-touchpoint surface for the managing system (MAPLE-K, `managing_system/`):
+touchpoint surface for the managing system (MAPLE-K, `managing_system/`)::
 
     PROBES     capture(), detect(), append_rolling_image(),
                list_rolling_images(), log_knowledge()

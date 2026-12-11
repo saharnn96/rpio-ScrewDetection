@@ -5,10 +5,10 @@ system: the properties a trustworthiness checker must verify **before,
 during and after** each adaptation episode. The monitor itself is developed
 by the RV team; this is the contract they implement against.
 
-* [`maple_k.lola`](maple_k.lola) — the specification in LOLA (stream
+* [`maple_k.lola`](../../trustworthiness_specs/maple_k.lola) — the specification in LOLA (stream
   equations). Each property is a `v_*` (violation) or `w_*` (warning)
   output stream; `violation` / `warning` aggregate them.
-* [`maple_k.dsrv`](maple_k.dsrv) — the same 15 properties ported to the
+* [`maple_k.dsrv`](../../trustworthiness_specs/maple_k.dsrv) — the same 15 properties ported to the
   `.dsrv` grammar the RV team's checker actually runs (`in`/`out` streams,
   `Struct<...>`/`List<...>` types, `default()`/`stream[1]` past references,
   `List.fold`). Bus events are demultiplexed from one tagged `new_data`

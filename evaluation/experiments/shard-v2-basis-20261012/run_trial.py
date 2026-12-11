@@ -90,7 +90,7 @@ def freeze_subject(args):
     application = subject / 'application'
     application.mkdir()
     for name in ('managed_system', 'managing_system'):
-        shutil.copytree(STUDY / name, application / name, ignore=shutil.ignore_patterns('__pycache__'))
+        shutil.copytree(STUDY / 'src' / name, application / name, ignore=shutil.ignore_patterns('__pycache__'))
     for name in ('simulation.py',):
         shutil.copy2(STUDY / name, application / name)
     rpio = subject / 'rpio'

@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rpio-screw-detection"
+version = "0.1.0"
+description = "Self-adaptive screw detection with a MAPLE-K control loop"
+readme = "docs/overview.md"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.20",
+    "opencv-python>=4.5",
+    "PyYAML>=5.4",
+    "rpclpy>=1.0.1",
+    "redis>=4.0",
+    "dash>=2.0",
+]
+
+[project.scripts]
+screw-detection-sim = "simulation:cli"
+screw-detection-lightbox = "lightbox_main:main"
+screw-detection-real = "real_main:main"
+
+[dependency-groups]
+dev = ["pytest", {include-group = "doc"}]
+doc = ["sphinx", "sphinx-rtd-theme", "sphinx-notfound-page", "myst-parser"]
+
+[tool.setuptools]
+packages = ["managed_system", "managed_system.adapters", "managing_system"]
+py-modules = ["simulation", "real_main", "lightbox_main", "bridge"]
+package-dir = {managed_system = "src/managed_system", managing_system = "src/managing_system"}
+
+[tool.setuptools.package-data]
+managed_system = ["config.yaml", "record_configuration.xml"]
+"managed_system.adapters" = ["lightbox_models/*.pt"]
+managing_system = ["config.yaml", "observation_schema.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

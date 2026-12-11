@@ -27,3 +27,4 @@ Desktop.ini
 
 # Local design and validation artifacts
 .local-design/
+docs/_build/

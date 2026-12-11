@@ -19,7 +19,6 @@ Ctrl+C stops the loop and releases the camera.
 """
 
 import logging
-import os
 import time
 
 from managed_system import core as ss
@@ -31,7 +30,6 @@ from managing_system.nodes import build_nodes, start_dashboard
 from managing_system.messages import ActiveModel, RunningAvgEntropy
 from simulation import SensorPublisher, _load_managing_config
 
-_HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 def main(num_ticks=None, interval=2.0, detection_type="pc_screen"):

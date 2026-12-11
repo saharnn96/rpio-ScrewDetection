@@ -15,21 +15,21 @@
       "title": "ScrewDetection Trustworthiness \u2014 Evaluation, Ablation and TC Extensions",
       "pages": 59,
       "sha256": "e2b2a147e270c2dd39a26135b2defe806e883a6597bf3c7b3316229af9606a33",
-      "source": "talks/screw-detection-v4/talk.pdf"
+      "source": "docs/talks/screw-detection-v4/talk.pdf"
     },
     {
       "file": "owner-review.pdf",
       "title": "ScrewDetection Trustworthiness \u2014 Scenarios, SHARD and Properties",
       "pages": 131,
       "sha256": "c972981bd00beb8731206db2ec6d622fd8c30e961a45f82f1786edf44f9ce042",
-      "source": "talks/screw-detection-owner-review/talk.pdf"
+      "source": "docs/talks/screw-detection-owner-review/talk.pdf"
     },
     {
       "file": "owner-meeting.pdf",
       "title": "ScrewDetection Trustworthiness \u2014 Workflow and Fault Derivation",
       "pages": 41,
       "sha256": "c9f696596e3789655fb4e8fdb084b2df41c67c5c1b08019c12b5257b9e6e23c9",
-      "source": "talks/screw-detection-owner-meeting/talk.pdf"
+      "source": "docs/talks/screw-detection-owner-meeting/talk.pdf"
     }
   ],
   "evidence": {
@@ -37,13 +37,13 @@
       "measured_detections": 1800,
       "controls": 60,
       "excluded_warmups": 60,
-      "provenance_source": "talks/screw-detection-v4/latency/provenance.json",
+      "provenance_source": "docs/talks/screw-detection-v4/latency/provenance.json",
       "provenance_sha256": "d60681b48f419c29050d4c959bc09f27e8b6d217f592dc3dc7a12a69de546098"
     },
     "ablation": {
       "cases": 11815,
       "paired_replays": 104797,
-      "provenance_source": "talks/screw-detection-v4/ablation-v4/provenance.json",
+      "provenance_source": "docs/talks/screw-detection-v4/ablation-v4/provenance.json",
       "provenance_sha256": "96927eabdfda925a7159ad5b47ffc924ebef6fb14968ce339e6258631712f0d9"
     },
     "shard": "Historical campaign results retain their original subject identities. The current overnight pilot is separate; wider catalogue revisions are deferred."
@@ -85,7 +85,7 @@
   "property_comparison": {
     "source_worktree": "/home/twright/Documents/Research/Repositories/robosapiens-trustworthiness-checker2-worktree-2026-10-12-b",
     "source_head": "c98da6ba538d7f8e0b06e07744df2ee315b2afb0",
-    "source_path": "talks/screw-detection-v4/property-correspondence-frames.tex",
+    "source_path": "docs/talks/screw-detection-v4/property-correspondence-frames.tex",
     "source_status": "untracked, uncommitted authored property table",
     "sha256": "8c5415d47051d021a8b6d1dbfef4ecb425e1fe67f91bf02e9b2d16d429066d7c",
     "import": "Authored table imported; repositioned after the scenario catalogue with matching scenario identifiers and colour highlights.",
@@ -123,7 +123,7 @@
   "ablation_display_labels": "S denotes actual Read and commit steps; -S and combined S labels used consistently.",
   "editable_sources": {
     "repository": "rpio-ScrewDetection",
-    "path": "talks/",
+    "path": "docs/talks/",
     "imported_from": {
       "repository": "robosapiens-trustworthiness-checker2",
       "commit": "e4c2902d4cc6e58afcd99be352f8d8665dfe891e"

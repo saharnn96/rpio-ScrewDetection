@@ -67,7 +67,7 @@ def source_state(args):
             raise RuntimeError(f'{name} imported from {loaded}, not selected RPIO checkout; set PYTHONPATH')
     files=list(HERE.glob('*.py'))+list((STUDY/'evaluation/common').glob('*.py'))+[HERE/'campaign-policy.json',args.consistency,STUDY/'simulation.py']
     files += list(args.roots.glob('*.dsrv'))
-    for directory in (STUDY/'managing_system',STUDY/'managed_system',args.rpio/'rpio_observation',args.rpio/'rpclpy'):
+    for directory in (STUDY/'src/managing_system',STUDY/'src/managed_system',args.rpio/'rpio_observation',args.rpio/'rpclpy'):
         files += [p for p in directory.rglob('*') if p.suffix in ('.py','.json','.yaml')]
     heads={name:subprocess.check_output(['git','-C',str(path),'rev-parse','HEAD'],text=True).strip()
            for name,path in (('study',STUDY),('producer',args.rpio))}

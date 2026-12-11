@@ -11,7 +11,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 STUDY = HERE.parents[3]
-SCHEMA = json.loads((STUDY / 'managing_system/observation_schema.json').read_text())
+SCHEMA = json.loads((STUDY / 'src/managing_system/observation_schema.json').read_text())
 VIEWS = {
     'F': (), '-W': ('writers',), '-C': ('causality',), '-I': ('identity',),
     '-W-I-C': ('writers', 'identity', 'causality'), '-R': ('reads',),

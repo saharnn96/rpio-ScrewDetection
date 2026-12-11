@@ -33,7 +33,7 @@ def _anomaly_threshold(default=0.35):
     always shows the same anomaly limit the live MAPLE-K loop uses."""
     try:
         import yaml
-        with open(os.path.join(_REPO_ROOT, "managing_system", "config.yaml")) as f:
+        with open(os.path.join(_REPO_ROOT, "src", "managing_system", "config.yaml")) as f:
             return float(yaml.safe_load(f)["Adaptation_Config"]["entropy_threshold"])
     except Exception:
         return default

@@ -7,16 +7,16 @@ README documents the API); this repository supplies the application side.
 
 | File | Role |
 |---|---|
-| [`managing_system/nodes.py`](../managing_system/nodes.py) | The five nodes. Each callback returns an `rpio_observation.outcomes` object and names the Knowledge objects each published event is about. |
-| [`managing_system/observation_schema.json`](../managing_system/observation_schema.json) | The types of the Knowledge values and messages, in DSRV type syntax. The application codec reads it to encode declared types. |
-| [`managing_system/observation_codec.py`](../managing_system/observation_codec.py) | Encodes typed Knowledge, triggers and publications on the classic journal; validates named evidence keys. |
-| [`managing_system/observation_trial.py`](../managing_system/observation_trial.py) | One observed trial: create the run, build the nodes, run a workload, shut down, check failures, dump. |
-| [`simulation.py`](../simulation.py) | `python simulation.py --observe OUT [--redis HOST:PORT]` runs the simulated loop as one trial. |
+| [`src/managing_system/nodes.py`](https://github.com/saharnn96/rpio-ScrewDetection/blob/arch/src/managing_system/nodes.py) | The five nodes. Each callback returns an `rpio_observation.outcomes` object and names the Knowledge objects each published event is about. |
+| [`src/managing_system/observation_schema.json`](https://github.com/saharnn96/rpio-ScrewDetection/blob/arch/src/managing_system/observation_schema.json) | The types of the Knowledge values and messages, in DSRV type syntax. The application codec reads it to encode declared types. |
+| [`src/managing_system/observation_codec.py`](https://github.com/saharnn96/rpio-ScrewDetection/blob/arch/src/managing_system/observation_codec.py) | Encodes typed Knowledge, triggers and publications on the classic journal; validates named evidence keys. |
+| [`src/managing_system/observation_trial.py`](https://github.com/saharnn96/rpio-ScrewDetection/blob/arch/src/managing_system/observation_trial.py) | One observed trial: create the run, build the nodes, run a workload, shut down, check failures, dump. |
+| [`simulation.py`](https://github.com/saharnn96/rpio-ScrewDetection/blob/arch/simulation.py) | `python simulation.py --observe OUT [--redis HOST:PORT]` runs the simulated loop as one trial. |
 
 ## Configuration
 
 `Observation_Config` in
-[`managing_system/config.yaml`](../managing_system/config.yaml) is the
+[`src/managing_system/config.yaml`](https://github.com/saharnn96/rpio-ScrewDetection/blob/arch/src/managing_system/config.yaml) is the
 template of a trial, not a node setting. `trial_config()` copies it into every
 node section with a fresh `namespace` and the application codec:
 

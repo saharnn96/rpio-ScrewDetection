@@ -22,7 +22,7 @@ The camera diagram and technical examples are retained; the split-record wire
 example is illustrative. The owner decks provide the workflow and fault derivations.
 
 Editable LaTeX, shared assets, build scripts and imported measurement provenance
-live under [`../talks/`](../talks/) in this ScrewDetection repository. Exact PDF hashes, archived
+live under [`../talks/`](../talks) in this ScrewDetection repository. Exact PDF hashes, archived
 implementation identities and the measured v2 candidate are recorded in
 [delivery-provenance.json](delivery-provenance.json). Language/property excerpts
 are checked against the archived latest implementation whose improvements

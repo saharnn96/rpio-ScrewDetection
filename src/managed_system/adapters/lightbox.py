@@ -41,8 +41,10 @@ from managed_system.core import (
 # Repo root (this file lives at managed_system/adapters/lightbox.py). The box
 # model weights are resolved against this so the scripts work no matter what
 # CWD they are launched from.
-_REPO_ROOT = os.path.dirname(os.path.dirname(
-    os.path.dirname(os.path.abspath(__file__))))
+from pathlib import Path
+
+_source_root = Path(__file__).resolve().parents[2]
+_REPO_ROOT = str(_source_root.parent if _source_root.name == "src" else Path.cwd())
 _DETECTION_MODEL_DIR = os.path.join(
     _REPO_ROOT, "screw_detection", "detection_model"
 )

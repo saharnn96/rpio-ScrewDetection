@@ -27,7 +27,7 @@ import sys
 import subprocess
 
 HERE = pathlib.Path(__file__).resolve().parent
-ROOT = HERE.parents[1]
+ROOT = HERE.parents[2]
 DEFAULT_DECK = HERE.parent / "screw-detection-v4/tc-v4-frames.tex"
 SOURCE_COMMENT = re.compile(r"^\s*%\s*listing:\s*(\S+)\s*$")
 BEGIN = re.compile(r"^\s*\\begin\{lstlisting\}(\[[^\]]*\])?\s*$")

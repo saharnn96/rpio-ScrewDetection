@@ -38,12 +38,11 @@ from managed_system.core import DetectionClasses
 from managing_system.nodes import Node
 from managing_system.messages import Detections, FrameRef
 
-_HERE = os.path.dirname(os.path.abspath(__file__))
 
 # ---------------------------------------------------------------------------
 # XMLRPC error logging (ported from the original python/screwSegmentation.py).
 # ---------------------------------------------------------------------------
-_RPC_LOG_FILENAME = os.path.join(_HERE, "xmlrpc_errors.log")
+_RPC_LOG_FILENAME = os.path.abspath("xmlrpc_errors.log")
 rpc_logger = logging.getLogger("bridge.xmlrpc")
 
 

@@ -26,6 +26,7 @@ to run the same MAPLE-K loop against real hardware.
 import json
 import logging
 import os
+from importlib.resources import files
 import time
 
 from managed_system import core as ss
@@ -38,7 +39,6 @@ from managing_system.messages import ActionCommand, InPlanning
 from managing_system import correlation as corr
 import threading
 
-_HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 # ---------------------------------------------------------------------------
@@ -101,7 +101,7 @@ class SensorPublisher(Node):
 def _load_managing_config():
     try:
         import yaml
-        cfg_path = os.path.join(_HERE, "managing_system", "config.yaml")
+        cfg_path = files("managing_system").joinpath("config.yaml")
         if os.path.exists(cfg_path):
             with open(cfg_path) as f:
                 return yaml.safe_load(f) or {}
@@ -209,7 +209,7 @@ def main(num_ticks=24, interval=0.05):
     print("=" * 78)
 
 
-if __name__ == "__main__":
+def cli():
     import argparse
 
     parser = argparse.ArgumentParser(description="Screw-detection MAPLE-K simulation")
@@ -228,3 +228,7 @@ if __name__ == "__main__":
         observed_main(args.observe, args.ticks, redis)
     else:
         main(args.ticks)
+
+
+if __name__ == "__main__":
+    cli()

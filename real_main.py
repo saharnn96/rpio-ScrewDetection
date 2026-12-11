@@ -17,6 +17,7 @@ To run in the field:
 
 import logging
 import os
+from importlib.resources import files
 
 from managed_system import core as dc
 from managed_system.core import ScrewDetectionCore
@@ -24,6 +25,8 @@ from managing_system.nodes import build_nodes, start_dashboard
 from bridge import RobotBridge, build_server
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
+if not os.path.isfile(os.path.join(_HERE, "pyproject.toml")):
+    _HERE = os.getcwd()
 
 # Fallback when managed_system/config.yaml is absent - same layout the
 # original code used.
@@ -50,8 +53,8 @@ def main():
     print("Screw-detection MAPLE-K (real hardware)  (rpclpy + redis)")
     print("=" * 78)
 
-    managed_cfg = _load_yaml(os.path.join(_HERE, "managed_system", "config.yaml"))
-    managing_cfg = _load_yaml(os.path.join(_HERE, "managing_system", "config.yaml"))
+    managed_cfg = _load_yaml(files("managed_system").joinpath("config.yaml"))
+    managing_cfg = _load_yaml(files("managing_system").joinpath("config.yaml"))
 
     # --- MANAGED system: real adapters + core ------------------------------
     from managed_system.adapters.real import RealCamera, RealRTDE, RealDetector

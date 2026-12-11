@@ -33,7 +33,7 @@ from managing_system.observation_trial import (  # noqa: E402
 from rpio_observation import dump  # noqa: E402
 import simulation  # noqa: E402
 
-SCHEMA = json.loads((ROOT / "managing_system" / "observation_schema.json").read_text())
+SCHEMA = json.loads((ROOT / "src" / "managing_system" / "observation_schema.json").read_text())
 ROLES = ("Monitor", "Analysis", "Plan", "Legitimate", "Execute")
 KNOWLEDGE = {cls.name: cls for cls in vars(m).values()
              if isinstance(cls, type) and hasattr(cls, "name")}
@@ -207,7 +207,7 @@ class SchemaTests(unittest.TestCase):
         self.assertIsNone(m.ActionCommand().effect_model_id)
 
     def test_observation_config_is_a_template_without_bounds(self):
-        config = yaml.safe_load((ROOT / "managing_system/config.yaml").read_text())
+        config = yaml.safe_load((ROOT / "src" / "managing_system/config.yaml").read_text())
         self.assertEqual(config["Observation_Config"], {"loop": ["screw_detection"]})
         trial = trial_config(config, namespace="ns")
         observation = trial["Plan_Config"]["Observation_Config"]
@@ -337,7 +337,7 @@ class Failing:
 
 class FailureTests(unittest.TestCase):
     def test_a_failing_callback_fails_the_trial_and_is_journalled(self):
-        template = yaml.safe_load((ROOT / "managing_system/config.yaml").read_text())
+        template = yaml.safe_load((ROOT / "src" / "managing_system/config.yaml").read_text())
         config = trial_config(template, namespace=fresh_namespace("failure"))
         ss.set_core(Failing())
         with tempfile.TemporaryDirectory() as directory:

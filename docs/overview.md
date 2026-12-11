@@ -17,7 +17,7 @@ reference and is not modified.
 
 ```
    ┌──────────────────────────────────────────────────────┐
-   │  MANAGING SYSTEM              managing_system/       │
+   │  MANAGING SYSTEM              src/managing_system/       │
    │  The five rpclpy Nodes: Monitor, Analysis, Plan,     │  nodes.py
    │  Legitimate, Execute. Knowledge classes (the K).     │  messages.py
    │  Adaptation policy (thresholds, window, candidate).  │  config.yaml
@@ -27,7 +27,7 @@ reference and is not modified.
                    │         append_rolling_image(), log_knowledge()
                    │ effectors: swap_model()
    ┌───────────────▼───────────────────┴──────────────────┐
-   │  MANAGED SYSTEM               managed_system/        │
+   │  MANAGED SYSTEM               src/managed_system/        │
    │  ScrewDetectionCore (application primitives +        │  core.py
    │  coordinate transforms + the probe/effector surface).│
    │  Hardware adapters:                                  │  adapters/sim.py
@@ -47,9 +47,9 @@ reference and is not modified.
    outbound) nor a node of the loop (it exists only for the pendant).
 ```
 
-**Debug rule of thumb:** adaptation logic bug → `managing_system/nodes.py`.
-Wrong detection or coordinate math → `managed_system/core.py` or an adapter.
-Camera / robot / model not talking → `managed_system/adapters/` only.
+**Debug rule of thumb:** adaptation logic bug → `src/managing_system/nodes.py`.
+Wrong detection or coordinate math → `src/managed_system/core.py` or an adapter.
+Camera / robot / model not talking → `src/managed_system/adapters/` only.
 Pendant call failing → `bridge.py` (grep `xmlrpc_errors.log` for the
 `[rpc:xxxxxxxx]` id shown on the pendant).
 
@@ -57,7 +57,7 @@ Pendant call failing → `bridge.py` (grep `xmlrpc_errors.log` for the
 
 ## Prerequisites (all modes)
 
-1. Python 3.11 and `pip install -r requirements.txt`.
+1. Python 3.11 or later and `uv sync --locked` (see [installation](installation.rst) for the Adaptive Platform prerequisite).
 2. A **redis server on `127.0.0.1:6379`** — the MAPLE-K nodes, knowledge
    store and dashboard all run over it. Any recent redis works with zero
    configuration (`sudo apt install redis-server`, or
@@ -70,7 +70,7 @@ Pendant call failing → `bridge.py` (grep `xmlrpc_errors.log` for the
 
 ### Simulation (no hardware)
 ```bash
-python simulation.py
+uv run screw-detection-sim
 ```
 Around tick ~12 the simulated lighting drops and you should see, in order:
 
@@ -85,14 +85,13 @@ Artefacts land in `./_sim_out/`.
 ### Light box (real camera, no robot)
 ```bash
 pip install pyrealsense2                     # + ultralytics torch torchmetrics deepluq for real detection
-python lightbox_main.py
+uv run screw-detection-lightbox
 ```
 Change the box lighting by hand mid-run to trigger the adaptation.
 
 ### Real hardware (field)
 
-1. **Install the hardware extras** listed (commented) at the bottom of
-   `requirements.txt`: `pyrealsense2`, `ultralytics`, `torch`,
+1. **Install the hardware dependencies**: `pyrealsense2`, `ultralytics`, `torch`,
    `torchmetrics`, `deepluq`, `ur_rtde`. Note: `run_uq` expects the
    project's **patched ultralytics fork** (the one exposing raw logits via
    `Results.detection`), same as the original code.
@@ -103,7 +102,7 @@ Change the box lighting by hand mid-run to trigger the adaptation.
    * the hand-eye calibration
      (`screw_detection/python/camera_robot_calibration/screwdriver_tcp/CalibData/`),
    * the model weights.
-3. **Configure** `managed_system/config.yaml`: set `robot_ip`, check
+3. **Configure** `src/managed_system/config.yaml`: set `robot_ip`, check
    `xmlrpc_port`, and point `detector.model_paths` ids 1 and 2 at your two
    lighting-calibrated closeup `.pt` files (the in-code defaults are
    fixture-weight stand-ins).
@@ -143,8 +142,8 @@ python tests/test_real_adapters.py         # step 5: field-deployment checks
 
 ### Trustworthiness checker
 
-The current paper roots are [`sahar.dsrv`](trustworthiness_specs/screw-detection/sahar.dsrv)
-and [`strengthened.dsrv`](trustworthiness_specs/screw-detection/strengthened.dsrv).
+The current paper roots are [`sahar.dsrv`](https://github.com/saharnn96/rpio-ScrewDetection/blob/arch/trustworthiness_specs/screw-detection/sahar.dsrv)
+and [`strengthened.dsrv`](https://github.com/saharnn96/rpio-ScrewDetection/blob/arch/trustworthiness_specs/screw-detection/strengthened.dsrv).
 They read the classic Phase and Knowledge journals, including exact acquired evidence,
 callback activations, causal publications and service timing. The TC paper branch
 supplies the native input adapters and shared DSRV libraries.
@@ -154,23 +153,23 @@ Put the RPIO paper worktree on `PYTHONPATH` and run
 Set `SD_TEST_REDIS=HOST:PORT` to include real Redis producer captures. Native
 checker replay uses the evaluation scripts: set `TC_CHECKER` to the frozen
 checker and `TC_ROOTS` to `trustworthiness_specs/screw-detection`.
-See [evaluation/README.md](evaluation/README.md) for the native-v2 rerun protocols and validation status. The three meeting PDFs are in
-[slides/](slides/), with exact evidence and source identities in their manifest.
+See [evaluation/README.md](https://github.com/saharnn96/rpio-ScrewDetection/blob/arch/docs/evaluation/README.md) for the native-v2 rerun protocols and validation status. The three meeting PDFs are in
+[slides/](https://github.com/saharnn96/rpio-ScrewDetection/tree/arch/docs/slides), with exact evidence and source identities in their manifest.
 Sahar's original `maple_k.dsrv` and `maple_k.lola` remain available separately.
 
 An observed trial journals every MAPLE-K callback (activation Start/End,
 exact-version Knowledge reads/writes, emissions and SV-01..SV-10 service
 boundaries) as a classic reference-journal JSONL export: `python simulation.py --observe OUT`
 (add `--redis HOST:PORT` for Redis Knowledge and pub/sub). See the
-[observation architecture](docs/maple-observation-architecture.md) and
-[configuration](docs/observation-configuration.md). A deployment is observed
+[observation architecture](maple-observation-architecture.md) and
+[configuration](observation-configuration.md). A deployment is observed
 only when its nodes carry an `Observation_Config`; the default simulation is not.
 
 ---
 
 ## Simulation notes
 
-The sim adapters (`managed_system/adapters/sim.py`) satisfy the same
+The sim adapters (`src/managed_system/adapters/sim.py`) satisfy the same
 interfaces as the real ones. `SimulatedCamera` renders a synthetic scene
 whose background dims after tick 12 — that brightness swing is the "lighting
 change" driving the adaptation. `SimulatedDetector` computes screw entropy
@@ -206,11 +205,11 @@ runs the whole chain inline.
 | **K** Knowledge | (shared) | — | `knowledge_log.csv` appended per swap | — |
 
 The adaptation parameters each node uses (window, threshold, candidate id,
-budget) come from `Adaptation_Config` in `managing_system/config.yaml`,
+budget) come from `Adaptation_Config` in `src/managing_system/config.yaml`,
 applied by `build_nodes()`.
 
 The full event wiring (who publishes/consumes which event, topics, QoS)
-lives in `managing_system/config.yaml` and is summarized in its header
+lives in `src/managing_system/config.yaml` and is summarized in its header
 comment.
 
 ---
@@ -219,7 +218,7 @@ comment.
 
 | # | Task | Files to touch |
 |---|---|---|
-| 1 | Point ids 1/2 at the real closeup weights (in-code defaults are fixture stand-ins) | `managed_system/config.yaml` |
-| 2 | Segmentation model (screen/screen_frame obj_types) not ported — those pendant calls raise a Fault | `managed_system/adapters/real.py`, `core.py` |
-| 3 | Brightness-variant closeup models + auto-exposure from the original are not ported | `managed_system/adapters/real.py` |
-| 4 | (Optional) smarter Plan policy with more than one candidate model | `managing_system/nodes.py` |
+| 1 | Point ids 1/2 at the real closeup weights (in-code defaults are fixture stand-ins) | `src/managed_system/config.yaml` |
+| 2 | Segmentation model (screen/screen_frame obj_types) not ported — those pendant calls raise a Fault | `src/managed_system/adapters/real.py`, `core.py` |
+| 3 | Brightness-variant closeup models + auto-exposure from the original are not ported | `src/managed_system/adapters/real.py` |
+| 4 | (Optional) smarter Plan policy with more than one candidate model | `src/managing_system/nodes.py` |

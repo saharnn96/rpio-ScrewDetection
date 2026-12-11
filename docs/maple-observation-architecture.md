@@ -41,6 +41,6 @@ published, topic mismatch, emission order, evidence not acquired by the
 activation, evidence that disagrees with the outcome) are TC's
 `state_v2::track`, the retained current coordinator behind the native-v2 facade. The application checks (which evidence slots
 each event cites and which publications each outcome requires) are DSRV in
-[`trustworthiness_specs/screw-detection/evidence.dsrv`](../trustworthiness_specs/screw-detection/evidence.dsrv), over the
+[`trustworthiness_specs/screw-detection/evidence.dsrv`](https://github.com/saharnn96/rpio-ScrewDetection/blob/arch/trustworthiness_specs/screw-detection/evidence.dsrv), over the
 types generated from
-[`observation_schema.json`](../managing_system/observation_schema.json).
+[`observation_schema.json`](https://github.com/saharnn96/rpio-ScrewDetection/blob/arch/src/managing_system/observation_schema.json).

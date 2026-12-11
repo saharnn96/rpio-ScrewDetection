@@ -1,0 +1,62 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram name="System" id="system">
+    <mxGraphModel>
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="ra" parent="1" vertex="1" value="RoboArch" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#e8f2f7;strokeColor=#506b78;fontColor=#173445;fontFamily=Helvetica;fontSize=16;">
+          <mxGeometry as="geometry" x="0" y="0" width="120" height="56" />
+        </mxCell>
+        <mxCell id="rc" parent="1" vertex="1" value="RoboChart" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#e8f2f7;strokeColor=#506b78;fontColor=#173445;fontFamily=Helvetica;fontSize=16;">
+          <mxGeometry as="geometry" x="155" y="0" width="125" height="56" />
+        </mxCell>
+        <mxCell id="aadl" parent="1" vertex="1" value="AADL" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#e8f2f7;strokeColor=#506b78;fontColor=#173445;fontFamily=Helvetica;fontSize=16;">
+          <mxGeometry as="geometry" x="315" y="0" width="95" height="56" />
+        </mxCell>
+        <mxCell id="bindings" parent="1" vertex="1" value="Python bindings&#10;Dispatch and guards" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#e8f2f7;strokeColor=#506b78;fontColor=#173445;fontFamily=Helvetica;fontSize=16;">
+          <mxGeometry as="geometry" x="445" y="0" width="226" height="56" />
+        </mxCell>
+        <mxCell id="loop" parent="1" vertex="1" value="MAPLE-K callbacks&#10;Monitor, Analyse, Plan, Legitimate, Execute" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#def2e9;strokeColor=#506b78;fontColor=#173445;fontFamily=Helvetica;fontSize=16;">
+          <mxGeometry as="geometry" x="231" y="108" width="440" height="64" />
+        </mxCell>
+        <mxCell id="knowledge" parent="1" vertex="1" value="Shared Knowledge&#10;Frames, scores and plans" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#fff1d2;strokeColor=#506b78;fontColor=#173445;fontFamily=Helvetica;fontSize=16;">
+          <mxGeometry as="geometry" x="0" y="108" width="198" height="64" />
+        </mxCell>
+        <mxCell id="core" parent="1" vertex="1" value="Managed system core&#10;Capture, detect, switch model" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#def2e9;strokeColor=#506b78;fontColor=#173445;fontFamily=Helvetica;fontSize=16;">
+          <mxGeometry as="geometry" x="231" y="214" width="440" height="60" />
+        </mxCell>
+        <mxCell id="sim" parent="1" vertex="1" value="Simulator adapters" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#e8f2f7;strokeColor=#506b78;fontColor=#173445;fontFamily=Helvetica;fontSize=16;">
+          <mxGeometry as="geometry" x="231" y="316" width="200" height="48" />
+        </mxCell>
+        <mxCell id="hw" parent="1" vertex="1" value="Hardware adapters" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#e8f2f7;strokeColor=#506b78;fontColor=#173445;fontFamily=Helvetica;fontSize=16;">
+          <mxGeometry as="geometry" x="471" y="316" width="200" height="48" />
+        </mxCell>
+        <mxCell id="ra-rc" parent="1" edge="1" source="ra" target="rc" style="endArrow=block;endFill=1;strokeColor=#506b78;strokeWidth=2;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="rc-aadl" parent="1" edge="1" source="rc" target="aadl" style="endArrow=block;endFill=1;strokeColor=#506b78;strokeWidth=2;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="aadl-bindings" parent="1" edge="1" source="aadl" target="bindings" style="endArrow=block;endFill=1;strokeColor=#506b78;strokeWidth=2;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="bindings-loop" parent="1" edge="1" source="bindings" target="loop" style="endArrow=block;endFill=1;strokeColor=#506b78;strokeWidth=2;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="knowledge-loop" parent="1" edge="1" source="knowledge" target="loop" style="endArrow=block;endFill=1;strokeColor=#506b78;strokeWidth=2;startArrow=block;startFill=1;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="loop-core" parent="1" edge="1" source="loop" target="core" style="endArrow=block;endFill=1;strokeColor=#506b78;strokeWidth=2;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="core-sim" parent="1" edge="1" source="core" target="sim" style="endArrow=block;endFill=1;strokeColor=#506b78;strokeWidth=2;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="core-hw" parent="1" edge="1" source="core" target="hw" style="endArrow=block;endFill=1;strokeColor=#506b78;strokeWidth=2;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

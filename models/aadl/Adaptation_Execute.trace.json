@@ -1,0 +1,33 @@
+{
+  "schema_version": 2,
+  "aadl_file": "Adaptation_Execute.aadl",
+  "package": "Adaptation_Execute",
+  "elements": {
+    "Adaptation_Execute.impl.t0": {
+      "source": "src/managing_system/nodes.py",
+      "callback": "Execute.executer",
+      "from": "Idle",
+      "to": "CheckAuthorization"
+    },
+    "Adaptation_Execute.impl.t1": {
+      "source": "src/managing_system/nodes.py",
+      "callback": "Execute.executer",
+      "from": "CheckAuthorization",
+      "to": "Idle",
+      "python_condition": "invalid authorization, absent candidate or already acknowledged attempt"
+    },
+    "Adaptation_Execute.impl.t2": {
+      "source": "src/managing_system/nodes.py",
+      "callback": "Execute.executer",
+      "from": "CheckAuthorization",
+      "to": "SwapModel",
+      "python_condition": "authorized fresh attempt"
+    },
+    "Adaptation_Execute.impl.t3": {
+      "source": "src/managing_system/nodes.py",
+      "callback": "Execute.executer",
+      "from": "SwapModel",
+      "to": "Idle"
+    }
+  }
+}

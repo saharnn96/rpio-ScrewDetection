@@ -1,0 +1,28 @@
+package Adaptation_Monitor
+public
+  with messages;
+  thread Adaptation_Monitor
+    features
+      sensor_data_received: in event port;
+      observation_recorded: out event port;
+      write_FrameRef: out data port messages::FrameRef;
+      write_ActiveModel: out data port messages::ActiveModel;
+      write_EntropyHistory: out data port messages::EntropyHistory;
+      write_RunningAvgEntropy: out data port messages::RunningAvgEntropy;
+      write_InPlanning: out data port messages::InPlanning;
+      write_ReplanningCounter: out data port messages::ReplanningCounter;
+      capture: requires subprogram access;
+      get_tcp_pose: requires subprogram access;
+  end Adaptation_Monitor;
+  thread implementation Adaptation_Monitor.impl
+    annex behavior_specification {**
+      states
+        Idle: initial complete state;
+        CaptureFrame: state;
+
+      transitions
+        t0: Idle -[on dispatch sensor_data_received]-> CaptureFrame;
+        t1: CaptureFrame -[]-> Idle { observation_recorded! };
+    **};
+  end Adaptation_Monitor.impl;
+end Adaptation_Monitor;

@@ -1,0 +1,37 @@
+package Adaptation_Legitimate
+public
+  with messages;
+  thread Adaptation_Legitimate
+    features
+      plan_generated: in event port;
+      plan_validated: out event port;
+      plan_rejected: out event port;
+      adaptation_aborted: out event port;
+      read_CandidateModel: in data port messages::CandidateModel;
+      read_RunningAvgEntropy: in data port messages::RunningAvgEntropy;
+      read_ReplanningCounter: in data port messages::ReplanningCounter;
+      read_EntropyHistory: in data port messages::EntropyHistory;
+      read_InPlanning: in data port messages::InPlanning;
+      write_LegitResult: out data port messages::LegitResult;
+      write_ReplanningCounter: out data port messages::ReplanningCounter;
+      write_InPlanning: out data port messages::InPlanning;
+      list_rolling_images: requires subprogram access;
+      detect: requires subprogram access;
+  end Adaptation_Legitimate;
+  thread implementation Adaptation_Legitimate.impl
+    annex behavior_specification {**
+      states
+        Idle: initial complete state;
+        RescoreWindow: state;
+
+      transitions
+        t0: Idle -[on dispatch plan_generated]-> RescoreWindow;
+        -- Python branch: candidate mean below current mean or below threshold
+        t1: RescoreWindow -[]-> Idle { plan_validated! };
+        -- Python branch: failed gate and incremented count <= budget
+        t2: RescoreWindow -[]-> Idle { plan_rejected! };
+        -- Python branch: failed gate and incremented count > budget
+        t3: RescoreWindow -[]-> Idle { adaptation_aborted! };
+    **};
+  end Adaptation_Legitimate.impl;
+end Adaptation_Legitimate;

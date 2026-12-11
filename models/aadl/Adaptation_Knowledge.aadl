@@ -1,0 +1,45 @@
+package Adaptation_Knowledge
+public
+  with messages;
+  thread Adaptation_Knowledge
+    features
+      Monitor_write_FrameRef: in data port messages::FrameRef;
+      Monitor_write_ActiveModel: in data port messages::ActiveModel;
+      Monitor_write_EntropyHistory: in data port messages::EntropyHistory;
+      Monitor_write_RunningAvgEntropy: in data port messages::RunningAvgEntropy;
+      Monitor_write_InPlanning: in data port messages::InPlanning;
+      Monitor_write_ReplanningCounter: in data port messages::ReplanningCounter;
+      Analyse_read_FrameRef: out data port messages::FrameRef;
+      Analyse_read_ActiveModel: out data port messages::ActiveModel;
+      Analyse_read_EntropyHistory: out data port messages::EntropyHistory;
+      Analyse_read_InPlanning: out data port messages::InPlanning;
+      Analyse_write_Detections: in data port messages::Detections;
+      Analyse_write_EntropyHistory: in data port messages::EntropyHistory;
+      Analyse_write_RunningAvgEntropy: in data port messages::RunningAvgEntropy;
+      Analyse_write_InPlanning: in data port messages::InPlanning;
+      Analyse_write_ReplanningCounter: in data port messages::ReplanningCounter;
+      Plan_read_ActiveModel: out data port messages::ActiveModel;
+      Plan_read_ReplanningCounter: out data port messages::ReplanningCounter;
+      Plan_read_InPlanning: out data port messages::InPlanning;
+      Plan_write_InPlanning: in data port messages::InPlanning;
+      Plan_write_CandidateModel: in data port messages::CandidateModel;
+      Legitimate_read_CandidateModel: out data port messages::CandidateModel;
+      Legitimate_read_RunningAvgEntropy: out data port messages::RunningAvgEntropy;
+      Legitimate_read_ReplanningCounter: out data port messages::ReplanningCounter;
+      Legitimate_read_EntropyHistory: out data port messages::EntropyHistory;
+      Legitimate_read_InPlanning: out data port messages::InPlanning;
+      Legitimate_write_LegitResult: in data port messages::LegitResult;
+      Legitimate_write_ReplanningCounter: in data port messages::ReplanningCounter;
+      Legitimate_write_InPlanning: in data port messages::InPlanning;
+      Execute_read_LegitResult: out data port messages::LegitResult;
+      Execute_read_CandidateModel: out data port messages::CandidateModel;
+      Execute_read_ActionCommand: out data port messages::ActionCommand;
+      Execute_read_FrameRef: out data port messages::FrameRef;
+      Execute_read_Detections: out data port messages::Detections;
+      Execute_write_ActiveModel: in data port messages::ActiveModel;
+      Execute_write_ActionCommand: in data port messages::ActionCommand;
+      Execute_write_EntropyHistory: in data port messages::EntropyHistory;
+      Execute_write_RunningAvgEntropy: in data port messages::RunningAvgEntropy;
+      Execute_write_InPlanning: in data port messages::InPlanning;
+  end Adaptation_Knowledge;
+end Adaptation_Knowledge;

@@ -1,0 +1,123 @@
+package messages
+public
+  with Base_Types;
+  data OptionalString
+  end OptionalString;
+  data OptionalInteger
+  end OptionalInteger;
+  data OptionalReal
+  end OptionalReal;
+  data OptionalPose
+  end OptionalPose;
+  data DetectionSequence
+  end DetectionSequence;
+  data RealSequence
+  end RealSequence;
+  data StringSequence
+  end StringSequence;
+  data FrameRef
+    features
+      run_id: provides data access Base_Types::String;
+      cycle_id: provides data access Base_Types::String;
+      episode_id: provides data access Base_Types::String;
+      attempt_id: provides data access Base_Types::String;
+      frame_path: provides data access OptionalString;
+      timestamp: provides data access OptionalString;
+      detection_type: provides data access OptionalString;
+      tcp_pose: provides data access OptionalPose;
+      brightness: provides data access OptionalReal;
+  end FrameRef;
+  data Detections
+    features
+      run_id: provides data access Base_Types::String;
+      cycle_id: provides data access Base_Types::String;
+      episode_id: provides data access Base_Types::String;
+      attempt_id: provides data access Base_Types::String;
+      items: provides data access DetectionSequence;
+      screw_entropy: provides data access OptionalReal;
+      adaptive_cycle: provides data access Base_Types::Boolean;
+      model_id: provides data access Base_Types::Integer;
+      detection_type: provides data access Base_Types::String;
+      frame_path: provides data access Base_Types::String;
+  end Detections;
+  data EntropyHistory
+    features
+      run_id: provides data access Base_Types::String;
+      cycle_id: provides data access Base_Types::String;
+      episode_id: provides data access Base_Types::String;
+      attempt_id: provides data access Base_Types::String;
+      values: provides data access RealSequence;
+      model_id: provides data access OptionalInteger;
+      frame_paths: provides data access StringSequence;
+      cycle_ids: provides data access StringSequence;
+  end EntropyHistory;
+  data RunningAvgEntropy
+    features
+      run_id: provides data access Base_Types::String;
+      cycle_id: provides data access Base_Types::String;
+      episode_id: provides data access Base_Types::String;
+      attempt_id: provides data access Base_Types::String;
+      value: provides data access OptionalReal;
+  end RunningAvgEntropy;
+  data ActiveModel
+    features
+      run_id: provides data access Base_Types::String;
+      cycle_id: provides data access Base_Types::String;
+      episode_id: provides data access Base_Types::String;
+      attempt_id: provides data access Base_Types::String;
+      model_id: provides data access Base_Types::Integer;
+  end ActiveModel;
+  data CandidateModel
+    features
+      run_id: provides data access Base_Types::String;
+      cycle_id: provides data access Base_Types::String;
+      episode_id: provides data access Base_Types::String;
+      attempt_id: provides data access Base_Types::String;
+      model_id: provides data access OptionalInteger;
+      reason: provides data access OptionalString;
+  end CandidateModel;
+  data InPlanning
+    features
+      run_id: provides data access Base_Types::String;
+      cycle_id: provides data access Base_Types::String;
+      episode_id: provides data access Base_Types::String;
+      attempt_id: provides data access Base_Types::String;
+      in_planning: provides data access Base_Types::Boolean;
+  end InPlanning;
+  data ReplanningCounter
+    features
+      run_id: provides data access Base_Types::String;
+      cycle_id: provides data access Base_Types::String;
+      episode_id: provides data access Base_Types::String;
+      attempt_id: provides data access Base_Types::String;
+      count: provides data access Base_Types::Integer;
+  end ReplanningCounter;
+  data LegitResult
+    features
+      run_id: provides data access Base_Types::String;
+      cycle_id: provides data access Base_Types::String;
+      episode_id: provides data access Base_Types::String;
+      attempt_id: provides data access Base_Types::String;
+      is_legit: provides data access Base_Types::Boolean;
+      candidate_model_id: provides data access OptionalInteger;
+      candidate_avg_entropy: provides data access OptionalReal;
+      current_avg_entropy: provides data access OptionalReal;
+      evidence_count: provides data access Base_Types::Integer;
+      evidence_complete: provides data access Base_Types::Boolean;
+      evidence_matches_window: provides data access Base_Types::Boolean;
+      evidence_unique: provides data access Base_Types::Boolean;
+      evidence_paths: provides data access StringSequence;
+  end LegitResult;
+  data ActionCommand
+    features
+      run_id: provides data access Base_Types::String;
+      cycle_id: provides data access Base_Types::String;
+      episode_id: provides data access Base_Types::String;
+      attempt_id: provides data access Base_Types::String;
+      command: provides data access OptionalString;
+      model_id: provides data access OptionalInteger;
+      effect_model_id: provides data access OptionalInteger;
+      effect_acknowledged: provides data access Base_Types::Boolean;
+      timestamp: provides data access OptionalString;
+  end ActionCommand;
+end messages;

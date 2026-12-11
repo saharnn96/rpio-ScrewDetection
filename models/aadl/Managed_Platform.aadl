@@ -1,0 +1,71 @@
+package Managed_Platform
+public
+  system Managed_Platform
+    features
+      capture: provides subprogram access;
+      get_tcp_pose: provides subprogram access;
+      resolve_model_id: provides subprogram access;
+      detect: provides subprogram access;
+      is_adaptive: provides subprogram access;
+      append_rolling_image: provides subprogram access;
+      adaptive_model_ids: provides subprogram access;
+      list_rolling_images: provides subprogram access;
+      swap_model: provides subprogram access;
+      log_knowledge: provides subprogram access;
+  end Managed_Platform;
+  system ScrewDetectionCore
+    features
+      capture: provides subprogram access;
+      get_tcp_pose: provides subprogram access;
+      resolve_model_id: provides subprogram access;
+      detect: provides subprogram access;
+      is_adaptive: provides subprogram access;
+      append_rolling_image: provides subprogram access;
+      adaptive_model_ids: provides subprogram access;
+      list_rolling_images: provides subprogram access;
+      swap_model: provides subprogram access;
+      log_knowledge: provides subprogram access;
+      camera_adapter_get_color_image: requires subprogram access;
+      camera_adapter_get_depth_snapshot: requires subprogram access;
+      robottelemetry_adapter_get_tcp_pose: requires subprogram access;
+      detector_adapter_detect: requires subprogram access;
+      detector_adapter_model_selection: requires subprogram access;
+  end ScrewDetectionCore;
+  system Camera
+    features
+      get_color_image: provides subprogram access;
+      get_depth_snapshot: provides subprogram access;
+  end Camera;
+  system RobotTelemetry
+    features
+      get_tcp_pose: provides subprogram access;
+  end RobotTelemetry;
+  system Detector
+    features
+      detect: provides subprogram access;
+      model_selection: provides subprogram access;
+  end Detector;
+  system implementation Managed_Platform.impl
+    subcomponents
+      core: system ScrewDetectionCore;
+      camera_adapter: system Camera;
+      robottelemetry_adapter: system RobotTelemetry;
+      detector_adapter: system Detector;
+    connections
+      core_capture_to_capture: access core.capture -> capture;
+      core_get_tcp_pose_to_get_tcp_pose: access core.get_tcp_pose -> get_tcp_pose;
+      core_resolve_model_id_to_resolve_model_id: access core.resolve_model_id -> resolve_model_id;
+      core_detect_to_detect: access core.detect -> detect;
+      core_is_adaptive_to_is_adaptive: access core.is_adaptive -> is_adaptive;
+      core_append_rolling_image_to_append_rolling_image: access core.append_rolling_image -> append_rolling_image;
+      core_adaptive_model_ids_to_adaptive_model_ids: access core.adaptive_model_ids -> adaptive_model_ids;
+      core_list_rolling_images_to_list_rolling_images: access core.list_rolling_images -> list_rolling_images;
+      core_swap_model_to_swap_model: access core.swap_model -> swap_model;
+      core_log_knowledge_to_log_knowledge: access core.log_knowledge -> log_knowledge;
+      camera_adapter_get_color_image_to_core_camera_adapter_get_color_image: access camera_adapter.get_color_image -> core.camera_adapter_get_color_image;
+      camera_adapter_get_depth_snapshot_to_core_camera_adapter_get_depth_snapshot: access camera_adapter.get_depth_snapshot -> core.camera_adapter_get_depth_snapshot;
+      robottelemetry_adapter_get_tcp_pose_to_core_robottelemetry_adapter_get_tcp_pose: access robottelemetry_adapter.get_tcp_pose -> core.robottelemetry_adapter_get_tcp_pose;
+      detector_adapter_detect_to_core_detector_adapter_detect: access detector_adapter.detect -> core.detector_adapter_detect;
+      detector_adapter_model_selection_to_core_detector_adapter_model_selection: access detector_adapter.model_selection -> core.detector_adapter_model_selection;
+  end Managed_Platform.impl;
+end Managed_Platform;

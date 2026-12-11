@@ -12,3 +12,4 @@ detection uncertainty and decides when to switch models.
    maple-observation-architecture
    observation-configuration
    api
+   aadl

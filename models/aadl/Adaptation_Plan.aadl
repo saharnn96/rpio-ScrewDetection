@@ -1,0 +1,32 @@
+package Adaptation_Plan
+public
+  with messages;
+  thread Adaptation_Plan
+    features
+      anomaly_detected: in event port;
+      plan_rejected: in event port;
+      plan_generated: out event port;
+      adaptation_aborted: out event port;
+      read_ActiveModel: in data port messages::ActiveModel;
+      read_ReplanningCounter: in data port messages::ReplanningCounter;
+      read_InPlanning: in data port messages::InPlanning;
+      write_InPlanning: out data port messages::InPlanning;
+      write_CandidateModel: out data port messages::CandidateModel;
+      adaptive_model_ids: requires subprogram access;
+  end Adaptation_Plan;
+  thread implementation Adaptation_Plan.impl
+    annex behavior_specification {**
+      states
+        Idle: initial complete state;
+        SelectCandidate: state;
+
+      transitions
+        t0: Idle -[on dispatch anomaly_detected]-> SelectCandidate;
+        t1: Idle -[on dispatch plan_rejected]-> SelectCandidate;
+        -- Python branch: distinct approved candidate exists
+        t2: SelectCandidate -[]-> Idle { plan_generated! };
+        -- Python branch: no distinct approved candidate
+        t3: SelectCandidate -[]-> Idle { adaptation_aborted! };
+    **};
+  end Adaptation_Plan.impl;
+end Adaptation_Plan;

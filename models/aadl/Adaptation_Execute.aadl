@@ -1,0 +1,37 @@
+package Adaptation_Execute
+public
+  with messages;
+  thread Adaptation_Execute
+    features
+      plan_validated: in event port;
+      plan_executed: out event port;
+      read_LegitResult: in data port messages::LegitResult;
+      read_CandidateModel: in data port messages::CandidateModel;
+      read_ActionCommand: in data port messages::ActionCommand;
+      read_FrameRef: in data port messages::FrameRef;
+      read_Detections: in data port messages::Detections;
+      write_ActiveModel: out data port messages::ActiveModel;
+      write_ActionCommand: out data port messages::ActionCommand;
+      write_EntropyHistory: out data port messages::EntropyHistory;
+      write_RunningAvgEntropy: out data port messages::RunningAvgEntropy;
+      write_InPlanning: out data port messages::InPlanning;
+      swap_model: requires subprogram access;
+      log_knowledge: requires subprogram access;
+  end Adaptation_Execute;
+  thread implementation Adaptation_Execute.impl
+    annex behavior_specification {**
+      states
+        Idle: initial complete state;
+        CheckAuthorization: state;
+        SwapModel: state;
+
+      transitions
+        t0: Idle -[on dispatch plan_validated]-> CheckAuthorization;
+        -- Python branch: invalid authorization, absent candidate or already acknowledged attempt
+        t1: CheckAuthorization -[]-> Idle;
+        -- Python branch: authorized fresh attempt
+        t2: CheckAuthorization -[]-> SwapModel;
+        t3: SwapModel -[]-> Idle { plan_executed! };
+    **};
+  end Adaptation_Execute.impl;
+end Adaptation_Execute;

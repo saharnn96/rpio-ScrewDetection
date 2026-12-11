@@ -1,0 +1,33 @@
+package ScrewDetection
+public
+  with Adaptation, Managed_Platform;
+  system ScrewDetection
+    features
+      detection_completed: out event port;
+      cycle_completed: out event port;
+      adaptation_aborted: out event port;
+      plan_executed: out event port;
+      sensor_data_received: in event port;
+  end ScrewDetection;
+  system implementation ScrewDetection.impl
+    subcomponents
+      adapt: process Adaptation::Adaptation.impl;
+      platform: system Managed_Platform::Managed_Platform.impl;
+    connections
+      platform_capture_to_adapt_capture: access platform.capture -> adapt.capture;
+      platform_get_tcp_pose_to_adapt_get_tcp_pose: access platform.get_tcp_pose -> adapt.get_tcp_pose;
+      platform_resolve_model_id_to_adapt_resolve_model_id: access platform.resolve_model_id -> adapt.resolve_model_id;
+      platform_detect_to_adapt_detect: access platform.detect -> adapt.detect;
+      platform_is_adaptive_to_adapt_is_adaptive: access platform.is_adaptive -> adapt.is_adaptive;
+      platform_append_rolling_image_to_adapt_append_rolling_image: access platform.append_rolling_image -> adapt.append_rolling_image;
+      platform_adaptive_model_ids_to_adapt_adaptive_model_ids: access platform.adaptive_model_ids -> adapt.adaptive_model_ids;
+      platform_list_rolling_images_to_adapt_list_rolling_images: access platform.list_rolling_images -> adapt.list_rolling_images;
+      platform_swap_model_to_adapt_swap_model: access platform.swap_model -> adapt.swap_model;
+      platform_log_knowledge_to_adapt_log_knowledge: access platform.log_knowledge -> adapt.log_knowledge;
+      adapt_detection_completed_to_detection_completed: port adapt.detection_completed -> detection_completed;
+      adapt_cycle_completed_to_cycle_completed: port adapt.cycle_completed -> cycle_completed;
+      adapt_adaptation_aborted_to_adaptation_aborted: port adapt.adaptation_aborted -> adaptation_aborted;
+      adapt_plan_executed_to_plan_executed: port adapt.plan_executed -> plan_executed;
+      sensor_data_received_to_adapt_sensor_data_received: port sensor_data_received -> adapt.sensor_data_received;
+  end ScrewDetection.impl;
+end ScrewDetection;

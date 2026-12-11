@@ -1,0 +1,19 @@
+{
+  "schema_version": 2,
+  "aadl_file": "Adaptation_Monitor.aadl",
+  "package": "Adaptation_Monitor",
+  "elements": {
+    "Adaptation_Monitor.impl.t0": {
+      "source": "src/managing_system/nodes.py",
+      "callback": "Monitor.monitor",
+      "from": "Idle",
+      "to": "CaptureFrame"
+    },
+    "Adaptation_Monitor.impl.t1": {
+      "source": "src/managing_system/nodes.py",
+      "callback": "Monitor.monitor",
+      "from": "CaptureFrame",
+      "to": "Idle"
+    }
+  }
+}

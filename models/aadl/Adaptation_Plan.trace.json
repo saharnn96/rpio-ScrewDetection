@@ -1,0 +1,33 @@
+{
+  "schema_version": 2,
+  "aadl_file": "Adaptation_Plan.aadl",
+  "package": "Adaptation_Plan",
+  "elements": {
+    "Adaptation_Plan.impl.t0": {
+      "source": "src/managing_system/nodes.py",
+      "callback": "Plan.planner",
+      "from": "Idle",
+      "to": "SelectCandidate"
+    },
+    "Adaptation_Plan.impl.t1": {
+      "source": "src/managing_system/nodes.py",
+      "callback": "Plan.planner",
+      "from": "Idle",
+      "to": "SelectCandidate"
+    },
+    "Adaptation_Plan.impl.t2": {
+      "source": "src/managing_system/nodes.py",
+      "callback": "Plan.planner",
+      "from": "SelectCandidate",
+      "to": "Idle",
+      "python_condition": "distinct approved candidate exists"
+    },
+    "Adaptation_Plan.impl.t3": {
+      "source": "src/managing_system/nodes.py",
+      "callback": "Plan.planner",
+      "from": "SelectCandidate",
+      "to": "Idle",
+      "python_condition": "no distinct approved candidate"
+    }
+  }
+}

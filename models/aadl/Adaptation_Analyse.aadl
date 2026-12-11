@@ -1,0 +1,40 @@
+package Adaptation_Analyse
+public
+  with messages;
+  thread Adaptation_Analyse
+    features
+      observation_recorded: in event port;
+      detection_completed: out event port;
+      anomaly_detected: out event port;
+      cycle_completed: out event port;
+      read_FrameRef: in data port messages::FrameRef;
+      read_ActiveModel: in data port messages::ActiveModel;
+      read_EntropyHistory: in data port messages::EntropyHistory;
+      read_InPlanning: in data port messages::InPlanning;
+      write_Detections: out data port messages::Detections;
+      write_EntropyHistory: out data port messages::EntropyHistory;
+      write_RunningAvgEntropy: out data port messages::RunningAvgEntropy;
+      write_InPlanning: out data port messages::InPlanning;
+      write_ReplanningCounter: out data port messages::ReplanningCounter;
+      resolve_model_id: requires subprogram access;
+      detect: requires subprogram access;
+      is_adaptive: requires subprogram access;
+      append_rolling_image: requires subprogram access;
+  end Adaptation_Analyse;
+  thread implementation Adaptation_Analyse.impl
+    annex behavior_specification {**
+      states
+        Idle: initial complete state;
+        DetectFrame: state;
+        EvaluateWindow: state;
+
+      transitions
+        t0: Idle -[on dispatch observation_recorded]-> DetectFrame;
+        t1: DetectFrame -[]-> EvaluateWindow { detection_completed! };
+        -- Python branch: fixed task, missing entropy, incomplete window, mean <= threshold or already planning
+        t2: EvaluateWindow -[]-> Idle { cycle_completed! };
+        -- Python branch: adaptive full window, mean > threshold and no episode in progress
+        t3: EvaluateWindow -[]-> Idle { anomaly_detected!; cycle_completed! };
+    **};
+  end Adaptation_Analyse.impl;
+end Adaptation_Analyse;

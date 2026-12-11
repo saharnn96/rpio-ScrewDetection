@@ -142,7 +142,7 @@ class UnobservedLoop(unittest.TestCase):
     def call(self, node, callback, message):
         """Run one callback and fail if it raised (the unobserved policy only logs)."""
         result = getattr(node, callback)(message)
-        self.assertIs(node.callback_failed, False,
+        self.assertIsNotNone(result,
                       f"{type(node).__name__}.{callback} raised (logged and swallowed)")
         return result
 

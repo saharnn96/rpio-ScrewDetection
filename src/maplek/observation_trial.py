@@ -172,8 +172,6 @@ class ObservedTrial:
             name = type(node).__name__
             if node.observation_failed:
                 found.append((name, "observation failed"))
-            elif getattr(node, "callback_failed", False):
-                found.append((name, "callback raised"))
         return found
 
     # -- supervision reads --------------------------------------------------

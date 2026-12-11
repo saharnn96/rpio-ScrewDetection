@@ -10,4 +10,4 @@ html_theme = "sphinx_rtd_theme"
 html_theme_options = {"collapse_navigation": False}
 html_baseurl = os.environ.get("CI_PAGES_URL", "")
 notfound_urls_prefix = urlsplit(html_baseurl or "/").path.rstrip("/") + "/"
-exclude_patterns = ["_build", "slides/**", "talks/**", "evaluation/**", "trustworthiness_specs/**"]
+exclude_patterns = ["_build", "paper/**", "slides/**", "talks/**", "evaluation/**", "trustworthiness_specs/**"]

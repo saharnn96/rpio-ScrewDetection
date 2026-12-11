@@ -11,3 +11,6 @@ upstream `dec31d4ef96d99034f384cfadf0fc0dab8bf49c0`. Those specifications use
 the original event/latest-value input contract. The current `sahar.dsrv` is a
 journal-based formulation of the same finding families; it is not a substitute
 for the original specification when comparing property sets.
+
+The [TC event profile](events/README.md) includes the Redis input configuration,
+P1–P15 dashboard and fault scenarios from the TC integration branch.

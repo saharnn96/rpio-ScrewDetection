@@ -32,12 +32,14 @@ class ScriptedCore:
         self.validations = list(validations)
         self.adaptive = adaptive
         self.detector = types.SimpleNamespace(model_id=1)
-        self.rtde = types.SimpleNamespace(get_tcp_pose=lambda: {"x": 0.0})
         self.cycles = 0
         self.rolling: list = []
         self.validation = 0
         self._validating = 0
         self.swaps: list = []
+
+    def get_tcp_pose(self):
+        return {"x": 0.0}
 
     def capture(self, task):
         self.cycles += 1
@@ -72,6 +74,7 @@ class ScriptedCore:
     def swap_model(self, model):
         self.swaps.append(model)
         self.detector.model_id = model
+        return self.detector.model_id
 
     def log_knowledge(self, *args):
         pass

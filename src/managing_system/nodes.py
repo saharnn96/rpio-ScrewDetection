@@ -117,7 +117,7 @@ class Monitor(bindings.Monitor):
         data = json.loads(msg) if isinstance(msg, str) else (msg or {})
         context = corr.identity(data, cycle_id=data.get("cycle_id") or corr.uuid.uuid4().hex)
         detection_type = data.get("detection_type", "pc_screen")
-        tcp_pose = data.get("tcp_pose") or ss.CORE.rtde.get_tcp_pose()
+        tcp_pose = data.get("tcp_pose") or ss.CORE.get_tcp_pose()
 
         ref = ss.CORE.capture(detection_type)
         frame_ref = corr.stamp(FrameRef(), context)
@@ -421,7 +421,7 @@ class Execute(bindings.Execute):
 
         # Apply the swap through the managed system's effector.
         self.service_started("SV-09")
-        ss.CORE.swap_model(result.candidate_model_id)
+        effect_model_id = ss.CORE.swap_model(result.candidate_model_id)
         active = corr.stamp(ActiveModel(), result)
         active.model_id = result.candidate_model_id
         self.write_knowledge(active)
@@ -430,7 +430,7 @@ class Execute(bindings.Execute):
         cmd.command = "swap_model"
         cmd.model_id = result.candidate_model_id
         cmd.timestamp = time.strftime("%Y%m%d_%H%M%S")
-        cmd.effect_model_id = ss.CORE.detector.model_id
+        cmd.effect_model_id = effect_model_id
         cmd.effect_acknowledged = cmd.effect_model_id == cmd.model_id
         self.write_knowledge(cmd)
         self.service_completed("SV-09")

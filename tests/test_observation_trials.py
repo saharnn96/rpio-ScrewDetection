@@ -320,7 +320,9 @@ class Failing:
 
     def __init__(self):
         self.detector = types.SimpleNamespace(model_id=1)
-        self.rtde = types.SimpleNamespace(get_tcp_pose=lambda: {"x": 0.0})
+
+    def get_tcp_pose(self):
+        return {"x": 0.0}
 
     def capture(self, task):
         return {"frame_path": "f.jpg", "timestamp": "t", "brightness": 1.0}

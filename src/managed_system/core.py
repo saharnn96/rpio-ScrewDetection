@@ -143,6 +143,9 @@ class ScrewDetectionCore:
         return cv2
 
     # --- MONITOR primitive -------------------------------------------------
+    def get_tcp_pose(self):
+        return self.rtde.get_tcp_pose()
+
     def capture(self, detection_type):
         """Grab a frame from the injected camera and persist it to disk.
 
@@ -230,8 +233,9 @@ class ScrewDetectionCore:
 
     # --- EXECUTE effector ---------------------------------------------------
     def swap_model(self, model_id):
-        """EFFECTOR: deploy a different detection model (called by Execute)."""
+        """Deploy the requested model and report the model ID observed afterwards."""
         self.detector.model_id = model_id
+        return self.detector.model_id
 
     def list_rolling_images(self):
         return [

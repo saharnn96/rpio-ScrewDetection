@@ -40,11 +40,13 @@ TOPICS = ("sensor_data_received", "observation_recorded", "detection_completed",
 class Core:
     def __init__(self):
         self.detector = types.SimpleNamespace(model_id=1)
-        self.rtde = types.SimpleNamespace(get_tcp_pose=lambda: {})
         self.paths = []
         self.entropies = {1: 0.9, 2: 0.1}
         self.swaps = []
         self.captures = 0
+
+    def get_tcp_pose(self):
+        return {}
 
     def capture(self, task):
         self.captures += 1
@@ -72,6 +74,7 @@ class Core:
     def swap_model(self, model):
         self.swaps.append(model)
         self.detector.model_id = model
+        return self.detector.model_id
 
     def log_knowledge(self, *args):
         pass

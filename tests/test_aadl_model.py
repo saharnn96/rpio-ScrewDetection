@@ -1,4 +1,5 @@
 """Check the reverse-engineered event interface against the deployment wiring."""
+import ast
 import json
 from pathlib import Path
 
@@ -20,3 +21,17 @@ def test_callback_event_ports_match_deployment_configuration():
                      if f.get("port_category") == "event" and f["direction"] == direction}
             entries = config[role + "_Config"][section]["properties"]
             assert ports == {item["property"]["topic"] for item in entries}, (role, direction)
+
+
+def test_managing_nodes_use_their_modelled_core_services():
+    model = json.loads((ROOT / "models/aadl/model.aadl.json").read_text())
+    packages = {package["name"]: package for package in model["packages"]}
+    source = ast.parse((ROOT / "src/managing_system/nodes.py").read_text())
+    classes = {cls.name: cls for cls in source.body if isinstance(cls, ast.ClassDef)}
+    for role in ("Monitor", "Analysis", "Plan", "Legitimate", "Execute"):
+        name = "Adaptation_" + ("Analyse" if role == "Analysis" else role)
+        features = packages[name]["public_types"][name]["features"].values()
+        services = {f["name"] for f in features if f["$type"] == "SubprogramAccess"}
+        used = {node.attr for node in ast.walk(classes[role])
+                if isinstance(node, ast.Attribute) and ast.unparse(node.value) == "ss.CORE"}
+        assert used == services, role

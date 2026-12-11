@@ -34,7 +34,6 @@ class ScriptedCore:
     """Current probe/effector interface with explicit entropy workloads."""
     def __init__(self):
         self.detector = types.SimpleNamespace(model_id=1)
-        self.rtde = types.SimpleNamespace(get_tcp_pose=lambda: {'x': 0.0})
         self.entropies = {1: 0.2, 2: 0.2}
         self.validations = [0.1]
         self.validation_index = 0
@@ -44,6 +43,9 @@ class ScriptedCore:
         self.cycles = 0
         self.paths = []
         self.swaps = []
+
+    def get_tcp_pose(self):
+        return {'x': 0.0}
 
     def capture(self, task):
         self.cycles += 1
@@ -77,6 +79,7 @@ class ScriptedCore:
     def swap_model(self, model):
         self.swaps.append(model)
         self.detector.model_id = model
+        return self.detector.model_id
 
     def log_knowledge(self, *args):
         pass

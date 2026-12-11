@@ -16,7 +16,3 @@ def node_bindings():
         Legitimate: legitimate.CALLBACKS,
         Execute: execute.CALLBACKS,
     }
-
-
-def node_types():
-    return tuple(node_bindings())

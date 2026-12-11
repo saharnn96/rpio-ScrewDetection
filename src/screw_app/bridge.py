@@ -215,7 +215,7 @@ class RobotBridge(Node):
         ) or dets.frame_path != frame_ref.frame_path:
             return []
         if obj_type in _SCREEN_OBJ_TYPES:
-            return ports.request_screen_coords(self, frame_ref.frame_path, obj_type, pose, camera_view)
+            return self.services.call(ports.SCREEN_COORDS, frame_ref.frame_path, obj_type, pose, camera_view)
 
         label = _OBJ_TYPE_TO_LABEL[obj_type]
         centers = [
@@ -227,17 +227,17 @@ class RobotBridge(Node):
             print(f"No {obj_type} detected in the last cycle.")
             return []
 
-        return ports.request_coordinates(self, frame_ref.frame_path, centers, pose, camera_view)
+        return self.services.call(ports.COORDINATES, frame_ref.frame_path, centers, pose, camera_view)
 
     # --- auxiliary pendant RPCs (same surface as the original server) ------
     def get_trans_T_cam2gripper(self):
-        return ports.request_get_translation_T_cam2gripper(self)
+        return self.services.call(ports.GET_TRANSLATION_T_CAM2GRIPPER)
 
     def get_exposure_time(self):
-        return ports.request_get_exposure(self)
+        return self.services.call(ports.GET_EXPOSURE)
 
     def set_exposure_time(self, exposure_time=400):
-        ports.request_set_exposure(self, exposure_time)
+        self.services.call(ports.SET_EXPOSURE, exposure_time)
         return None
 
     # The original toggled a live OpenCV display / drove on-screen timers.

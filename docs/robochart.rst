@@ -54,7 +54,8 @@ to regenerate in memory and check the packaged bindings for drift.
 Each MAPLE-K role inherits directly from ``rpclpy.node.Node``. Each has its own service
 client that receives correlated rpclpy replies while an event callback waits. Each role
 uses a generated module in ``src/maplek/bindings/`` for callback registration,
-event publication, service requests and branch guards. The generated package
+branch guards, and the names of its events and required services. Callbacks pass
+those names directly to the event publisher or service client. The generated package
 also defines the node construction order for all three deployments.
 
 The role implementations in ``src/maplek/`` supply guard inputs, payloads and

@@ -34,8 +34,8 @@ class Analysis(Node):
         # The task (detection_type) picks the base model; MAPLE-K only owns the
         # model choice for the adaptive (closeup) task.
         detection_type = getattr(frame_ref, "detection_type", None)
-        model_id = ports.request_resolve_model_id(self, detection_type, active.model_id)
-        detections, screw_entropy = ports.request_detect(self, frame_ref.frame_path, model_id)
+        model_id = self.services.call(ports.RESOLVE_MODEL_ID, detection_type, active.model_id)
+        detections, screw_entropy = self.services.call(ports.DETECT, frame_ref.frame_path, model_id)
 
         # Store a JSON-friendly detection summary.
         det_msg = corr.stamp(Detections(), corr.caused_by(msg, frame_ref))
@@ -43,7 +43,7 @@ class Analysis(Node):
         det_msg.frame_path = frame_ref.frame_path
         det_msg.detection_type = detection_type
         # Record the execution branch, not a guess from the selected model ID.
-        det_msg.adaptive_cycle = bool(ports.request_is_adaptive(self, detection_type))
+        det_msg.adaptive_cycle = bool(self.services.call(ports.IS_ADAPTIVE, detection_type))
         det_msg.items = detections
         det_msg.screw_entropy = float(screw_entropy) if screw_entropy is not None else None
         self.write_knowledge(det_msg)
@@ -53,7 +53,7 @@ class Analysis(Node):
         # (e.g. the XMLRPC bridge serving the UR pendant) can proceed now.
         # The entropy/adaptation logic below is MAPLE-K-internal and must not
         # gate the pendant's synchronous call.
-        ports.detection_completed(self, det_msg,
+        corr.emit(self, ports.DETECTION_COMPLETED, det_msg,
                   evidence={"frame": frame_ref, "result": det_msg, "active": active})
         self.service_completed("SV-03")
 
@@ -79,10 +79,10 @@ class Analysis(Node):
             self.write_knowledge(in_planning)
             self.logger.warning("ANALYZE: anomaly! avg %.3f > threshold %.3f -> trigger Plan",
                                 run_avg.value, self.entropy_threshold)
-            ports.anomaly_detected(self, in_planning,
+            corr.emit(self, ports.ANOMALY_DETECTED, in_planning,
                       evidence={"history": hist, "average": run_avg, "counter": counter})
             self.service_completed("SV-04")
-        ports.cycle_completed(self, det_msg, evidence={"result": det_msg},
+        corr.emit(self, ports.CYCLE_COMPLETED, det_msg, evidence={"result": det_msg},
                              episode_id=episode_id)
         return Anomaly(run_avg) if anomaly else Nominal()
 

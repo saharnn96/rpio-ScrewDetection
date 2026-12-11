@@ -1,6 +1,7 @@
 """Check the reverse-engineered event interface against the deployment wiring."""
 import ast
 import json
+from importlib import import_module
 from pathlib import Path
 
 import yaml
@@ -26,12 +27,22 @@ def test_callback_event_ports_match_deployment_configuration():
 def test_managing_nodes_use_their_modelled_core_services():
     model = json.loads((ROOT / "models/aadl/model.aadl.json").read_text())
     packages = {package["name"]: package for package in model["packages"]}
-    for role in ("Monitor", "Analysis", "Plan", "Legitimate", "Execute"):
-        name = "Adaptation_" + ("Analyse" if role == "Analysis" else role)
-        features = packages[name]["public_types"][name]["features"].values()
-        services = {f["name"] for f in features if f["$type"] == "SubprogramAccess"}
-        module = ROOT / "src/maplek" / (role.lower() + ".py")
-        used = {node.func.attr.removeprefix("request_") for node in ast.walk(ast.parse(module.read_text()))
-                if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
-                and node.func.attr.startswith("request_")}
-        assert used == services, role
+    for role in ("Monitor", "Analysis", "Plan", "Legitimate", "Execute", "RobotBridge"):
+        if role == "RobotBridge":
+            features = packages["Managed_Platform"]["public_types"][role]["features"].values()
+            module = ROOT / "src/screw_app/bridge.py"
+            bindings = import_module("maplek.bindings.pendant")
+        else:
+            name = "Adaptation_" + ("Analyse" if role == "Analysis" else role)
+            features = packages[name]["public_types"][name]["features"].values()
+            module = ROOT / "src/maplek" / (role.lower() + ".py")
+            bindings = import_module("maplek.bindings." + role.lower())
+        required = {f["name"] for f in features
+                    if f["$type"] == "SubprogramAccess" and f["direction"] == "requires"}
+        used = set()
+        for call in ast.walk(ast.parse(module.read_text())):
+            if isinstance(call, ast.Call) and ast.unparse(call.func) == "self.services.call":
+                operation = call.args[0]
+                assert isinstance(operation, ast.Attribute) and ast.unparse(operation.value) == "ports"
+                used.add(getattr(bindings, operation.attr))
+        assert used == required, role

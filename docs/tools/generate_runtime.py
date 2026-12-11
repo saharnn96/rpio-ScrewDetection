@@ -71,13 +71,9 @@ def decisions(machine):
     return lines
 
 
-def service_bindings(features):
-    lines = []
-    for name, feature in features.items():
-        if isinstance(feature, SubprogramAccess) and feature.direction == "requires":
-            lines.extend(["", "", f"def request_{name}(node, *args):",
-                          f'    return node.services.call("{name}", *args)'])
-    return lines
+def service_constants(features):
+    return [f'{name.upper()} = "{name}"' for name, feature in features.items()
+            if isinstance(feature, SubprogramAccess) and feature.direction == "requires"]
 
 
 def render_runtime(packages):
@@ -99,22 +95,21 @@ def render_runtime(packages):
         features = package.public_types[classifier].features
         role, dispatch, sends = callbacks(machine, features, classifier)
         roles.append(role)
-        lines = [header, "from maplek.correlation import emit", "from maplek.runtime import subscribe", "", "", "def register_callbacks(node):"]
+        lines = [header, "from maplek.runtime import subscribe", "",
+                 *service_constants(features), "",
+                 *(f'{event.upper()} = "{event}"' for event in sorted(sends)),
+                 "", "", "def register_callbacks(node):"]
         for event, (_, method) in dispatch.items():
             sources = {c.source.feature for c in process.connections if c.kind == "port"
                        and c.destination.component == instance and c.destination.feature == event}
             if sources != {event}:
                 raise ValueError(f"Expected a matching rpclpy topic for {instance}.{event}")
             lines.append(f'    subscribe(node, event_key="{event}", callback=node.{method})')
-        for event in sorted(sends):
-            lines.extend(["", "", f"def {event}(node, source=None, **fields):",
-                          f'    return emit(node, "{event}", source, **fields)'])
-        lines.extend(service_bindings(features))
         lines.extend(decisions(machine))
         files[f"{role.lower()}.py"] = "\n".join(lines) + "\n"
     platform = by_name["Managed_Platform"]
     bridge = platform.public_types["RobotBridge"]
-    lines = [header, *service_bindings(bridge.features)]
+    lines = [header, "", *service_constants(bridge.features)]
     files["pendant.py"] = "\n".join(lines) + "\n"
     core = platform.public_types["ScrewDetectionCore"]
     operations = sorted(name for name, feature in core.features.items()

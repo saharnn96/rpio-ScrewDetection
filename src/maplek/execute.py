@@ -40,7 +40,7 @@ class Execute(Node):
 
         # Apply the swap through the managed system's effector.
         self.service_started("SV-09")
-        effect_model_id = ports.request_swap_model(self, result.candidate_model_id)
+        effect_model_id = self.services.call(ports.SWAP_MODEL, result.candidate_model_id)
         active = corr.stamp(ActiveModel(), result)
         active.model_id = result.candidate_model_id
         self.write_knowledge(active)
@@ -67,13 +67,13 @@ class Execute(Node):
         # KNOWLEDGE write-back.
         frame_ref = self.read_knowledge(FrameRef)
         dets = self.read_knowledge(Detections)
-        ports.request_log_knowledge(self, cmd.timestamp,
+        self.services.call(ports.LOG_KNOWLEDGE, cmd.timestamp,
                               {"brightness": getattr(frame_ref, "brightness", 0)},
                               dets.items if dets else [])
 
         self.logger.info("EXECUTE: swapped to model %s and reset entropy window",
                          result.candidate_model_id)
-        ports.plan_executed(self, cmd, model_id=cmd.effect_model_id,
+        corr.emit(self, ports.PLAN_EXECUTED, cmd, model_id=cmd.effect_model_id,
                   evidence={"plan": candidate, "command": cmd, "active": active})
         self.service_completed("SV-10")
         return Applied(candidate, cmd)

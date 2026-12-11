@@ -31,14 +31,14 @@ class Plan(Node):
         replans = self.read_knowledge(ReplanningCounter)
 
         planning = self.read_knowledge(InPlanning)
-        allowed = ports.request_adaptive_model_ids(self)
+        allowed = self.services.call(ports.ADAPTIVE_MODEL_IDS)
         alternatives = [mid for mid in allowed if mid != active.model_id]
         if ports.select_candidate(candidates=len(alternatives)) == "adaptation_aborted":
             self.service_completed("SV-05", outcome="NotDelivered")
             self.service_started("SV-10")
             planning.in_planning = False
             self.write_knowledge(planning)
-            ports.adaptation_aborted(self, planning, evidence={"counter": replans},
+            corr.emit(self, ports.ADAPTATION_ABORTED, planning, evidence={"counter": replans},
                       reason="no_distinct_candidate")
             self.service_completed("SV-10")
             return NoPlan()
@@ -54,7 +54,7 @@ class Plan(Node):
 
         self.logger.info("PLAN: proposing candidate model %s (%s)",
                          candidate.model_id, candidate.reason)
-        ports.plan_generated(self, candidate,
+        corr.emit(self, ports.PLAN_GENERATED, candidate,
                   evidence={"plan": candidate, "active": active})
         self.service_completed("SV-05")
         return Generated(candidate)

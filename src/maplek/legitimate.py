@@ -37,7 +37,7 @@ class Legitimate(Node):
         complete = True
         history = self.read_knowledge(EntropyHistory)
         window = getattr(history, "frame_paths", [])
-        scored = ports.request_score_window(self, window, candidate.model_id)
+        scored = self.services.call(ports.SCORE_WINDOW, window, candidate.model_id)
         evidence_paths = []
         for img_path, e in scored:
             evidence_paths.append(img_path)
@@ -81,7 +81,7 @@ class Legitimate(Node):
             self.logger.info("LEGITIMATE: candidate avg %.3f (current %s, "
                              "threshold %.3f) -> ACCEPT (%s)",
                              candidate_avg, cur, self.entropy_threshold, reason)
-            ports.plan_validated(self, result, evidence=verdict)
+            corr.emit(self, ports.PLAN_VALIDATED, result, evidence=verdict)
             self.service_completed("SV-07")
             return Accepted(candidate, result)
         else:
@@ -95,7 +95,7 @@ class Legitimate(Node):
                 self.logger.warning("LEGITIMATE: reject (cand %s >= cur %s and >= "
                                     "threshold %.3f) -> re-plan #%d",
                                     ca, cur, self.entropy_threshold, replans.count)
-                ports.plan_rejected(self, result, evidence=verdict)
+                corr.emit(self, ports.PLAN_REJECTED, result, evidence=verdict)
                 self.service_completed("SV-08")
                 return Rejected(candidate, result)
             self.service_started("SV-10")
@@ -104,7 +104,7 @@ class Legitimate(Node):
             self.write_knowledge(in_planning)
             self.logger.error("LEGITIMATE: reject and max replans (%d) reached -> abort",
                               self.max_replans)
-            ports.adaptation_aborted(self, result, evidence=verdict,
+            corr.emit(self, ports.ADAPTATION_ABORTED, result, evidence=verdict,
                       reason="replan_budget_exhausted")
             self.service_completed("SV-10")
             return Aborted(BudgetExhausted())

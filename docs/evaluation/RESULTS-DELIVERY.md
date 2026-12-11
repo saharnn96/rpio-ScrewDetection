@@ -5,7 +5,7 @@ The export below collects existing summaries without recomputing metrics or
 changing the experimental population:
 
 ```sh
-python3 evaluation/export_results.py \
+python3 docs/evaluation/export_results.py \
   --performance /tmp/seams-v2-paper-run-20261012 \
   --ablation /tmp/seams-v2-paper-run-20261012/ablation-full \
   --out /tmp/seams-v2-paper-results-20261012

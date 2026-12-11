@@ -31,7 +31,7 @@ export RPIO_SOURCE=/absolute/path/to/RoboSAPIENS-Adaptive-Platform
 export PYTHONPATH="$RPIO_SOURCE:$PWD"
 export PYTHONDONTWRITEBYTECODE=1
 export TC_CHECKER=/absolute/path/to/frozen/trustworthiness_checker
-export TC_ROOTS="$PWD/trustworthiness_specs/screw-detection"
+export TC_ROOTS="$PWD/docs/trustworthiness_specs/screw-detection"
 ```
 
 A new study must freeze its own files and pass its own native/paired preflight.

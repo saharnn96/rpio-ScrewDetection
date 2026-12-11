@@ -142,8 +142,8 @@ python tests/test_real_adapters.py         # step 5: field-deployment checks
 
 ### Trustworthiness checker
 
-The current paper roots are [`sahar.dsrv`](https://github.com/saharnn96/rpio-ScrewDetection/blob/arch/trustworthiness_specs/screw-detection/sahar.dsrv)
-and [`strengthened.dsrv`](https://github.com/saharnn96/rpio-ScrewDetection/blob/arch/trustworthiness_specs/screw-detection/strengthened.dsrv).
+The current paper roots are [`sahar.dsrv`](https://github.com/saharnn96/rpio-ScrewDetection/blob/arch/docs/trustworthiness_specs/screw-detection/sahar.dsrv)
+and [`strengthened.dsrv`](https://github.com/saharnn96/rpio-ScrewDetection/blob/arch/docs/trustworthiness_specs/screw-detection/strengthened.dsrv).
 They read the classic Phase and Knowledge journals, including exact acquired evidence,
 callback activations, causal publications and service timing. The TC paper branch
 supplies the native input adapters and shared DSRV libraries.
@@ -152,8 +152,8 @@ Put the RPIO paper worktree on `PYTHONPATH` and run
 `python -m pytest tests/test_observation_trials.py tests/test_correlation_contract.py`.
 Set `SD_TEST_REDIS=HOST:PORT` to include real Redis producer captures. Native
 checker replay uses the evaluation scripts: set `TC_CHECKER` to the frozen
-checker and `TC_ROOTS` to `trustworthiness_specs/screw-detection`.
-See [evaluation/README.md](https://github.com/saharnn96/rpio-ScrewDetection/blob/arch/docs/evaluation/README.md) for the native-v2 rerun protocols and validation status. The three meeting PDFs are in
+checker and `TC_ROOTS` to `docs/trustworthiness_specs/screw-detection`.
+See [docs/evaluation/README.md](https://github.com/saharnn96/rpio-ScrewDetection/blob/arch/docs/evaluation/README.md) for the native-v2 rerun protocols and validation status. The three meeting PDFs are in
 [slides/](https://github.com/saharnn96/rpio-ScrewDetection/tree/arch/docs/slides), with exact evidence and source identities in their manifest.
 Sahar's original `maple_k.dsrv` and `maple_k.lola` remain available separately.
 

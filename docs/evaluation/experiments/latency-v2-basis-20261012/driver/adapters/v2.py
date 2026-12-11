@@ -139,7 +139,7 @@ def stage_spec(out_dir, finding_names=()):
     """Stage the current strengthened roots, freezing every source byte."""
     out = pathlib.Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    roots = pathlib.Path(os.environ['TC_ROOTS']) if os.environ.get('TC_ROOTS') else _case_study_root() / 'trustworthiness_specs/screw-detection'
+    roots = pathlib.Path(os.environ['TC_ROOTS']) if os.environ.get('TC_ROOTS') else _case_study_root() / 'docs/trustworthiness_specs/screw-detection'
     originals = {}
     for path in sorted(roots.glob('*.dsrv')):
         data = path.read_bytes()

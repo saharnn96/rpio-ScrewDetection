@@ -18,7 +18,7 @@ import sys
 import time
 
 HERE=Path(__file__).resolve().parent
-STUDY=HERE.parents[3]
+STUDY=HERE.parents[4]
 sys.path.insert(0,str(STUDY))
 from full_workloads import NAMES, run
 from execution_population import Injection, sites
@@ -65,7 +65,7 @@ def source_state(args):
         loaded = Path(package.__file__).resolve().parent
         if loaded != args.rpio.resolve() / name:
             raise RuntimeError(f'{name} imported from {loaded}, not selected RPIO checkout; set PYTHONPATH')
-    files=list(HERE.glob('*.py'))+list((STUDY/'evaluation/common').glob('*.py'))+[HERE/'campaign-policy.json',args.consistency,STUDY/'src/rpio_screw_detection/simulation.py']
+    files=list(HERE.glob('*.py'))+list((STUDY/'docs/evaluation/common').glob('*.py'))+[HERE/'campaign-policy.json',args.consistency,STUDY/'src/rpio_screw_detection/simulation.py']
     files += list(args.roots.glob('*.dsrv'))
     for directory in (STUDY/'src/managing_system',STUDY/'src/managed_system',args.rpio/'rpio_observation',args.rpio/'rpclpy'):
         files += [p for p in directory.rglob('*') if p.suffix in ('.py','.json','.yaml')]
@@ -262,7 +262,7 @@ if __name__=='__main__':
     parser.add_argument('phase',choices=('capture','generate','freeze','score'))
     parser.add_argument('--out',type=Path,required=True)
     parser.add_argument('--checker',type=Path,required=True)
-    parser.add_argument('--roots',type=Path,default=STUDY/'trustworthiness_specs/screw-detection')
+    parser.add_argument('--roots',type=Path,default=STUDY/'docs/trustworthiness_specs/screw-detection')
     parser.add_argument('--rpio',type=Path,default=Path(os.environ.get('RPIO_SOURCE', STUDY.parent/'RoboSAPIENS-Adaptive-Platform-worktree-2026-10-12')))
     parser.add_argument('--consistency',type=Path,default=HERE/'consistency.dsrv')
     parser.add_argument('--transports',default='local,redis-store,redis')

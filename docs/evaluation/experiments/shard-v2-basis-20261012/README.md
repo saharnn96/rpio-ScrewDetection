@@ -47,7 +47,7 @@ Outputs are always created in a fresh directory. `status.json` and an append-onl
 Run the bounded functional smoke against verified existing controls:
 
 ```sh
-python3 evaluation/experiments/shard-v2-basis-20261012/run_trial.py OUT \
+python3 docs/evaluation/experiments/shard-v2-basis-20261012/run_trial.py OUT \
   --checker FROZEN_TC \
   --capture-index /tmp/v2-postpilot-preflight-003/captures/captures.json
 ```
@@ -57,7 +57,7 @@ same Python environment as the application preflight. Start this after latency
 measurements have finished:
 
 ```sh
-nice -n 10 python3 evaluation/experiments/shard-v2-basis-20261012/run_trial.py OUT \
+nice -n 10 python3 docs/evaluation/experiments/shard-v2-basis-20261012/run_trial.py OUT \
   --checker FROZEN_TC \
   --python /home/twright/worktrees/journal-comparison-tools/venv/bin/python \
   --port 16381 --rounds 8 --hours 8 \

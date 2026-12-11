@@ -18,7 +18,7 @@ Generate and compare
 Use a Python environment containing RoboTransform 0.1.8. From this checkout,
 the sibling TurtleBot validation environment can run the check directly::
 
-   ../turtlebot-validation/.venv/bin/python tools/check_robochart.py
+   ../turtlebot-validation/.venv/bin/python docs/tools/check_robochart.py
 
 The command calls the same RoboTransform bundle exporter as TurtleBot. The
 two unmodified exports are under ``build/screw-detection/logical/`` and

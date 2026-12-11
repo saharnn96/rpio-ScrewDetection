@@ -19,7 +19,7 @@ import sys
 import time
 
 HERE = Path(__file__).resolve().parent
-STUDY = HERE.parents[2]
+STUDY = HERE.parents[3]
 import checker
 import mutations
 
@@ -99,7 +99,7 @@ def freeze_subject(args):
         shutil.copytree(args.rpio / name, rpio / name, ignore=shutil.ignore_patterns('__pycache__'))
     helper = subject / 'helpers'
     helper.mkdir()
-    basis = STUDY / 'evaluation/experiments/maplek/ablation-v2-basis-20261012'
+    basis = STUDY / 'docs/evaluation/experiments/maplek/ablation-v2-basis-20261012'
     for name in ('full_workloads.py', 'native_projection.py'):
         shutil.copy2(basis / name, helper / name)
     return subject
@@ -251,7 +251,7 @@ if __name__ == '__main__':
     parser.add_argument('--checker', type=Path, required=True)
     parser.add_argument('--python', type=Path, default=Path(sys.executable),
                         help='Python environment with application dependencies for fresh captures')
-    parser.add_argument('--roots', type=Path, default=STUDY/'trustworthiness_specs/screw-detection')
+    parser.add_argument('--roots', type=Path, default=STUDY/'docs/trustworthiness_specs/screw-detection')
     parser.add_argument('--rpio', type=Path, default=Path(os.environ.get('RPIO_SOURCE', STUDY.parent/'RoboSAPIENS-Adaptive-Platform-worktree-2026-10-12')))
     parser.add_argument('--capture-index', type=Path, help='verified existing captures.json for functional smoke only')
     parser.add_argument('--names', default='clean')

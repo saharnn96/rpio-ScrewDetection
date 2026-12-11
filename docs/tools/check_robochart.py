@@ -11,7 +11,7 @@ from robotransform.output import write_generated_files
 from robotransform.robochart.convert import generate_aadl_bundle
 
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 MODELS = ROOT / "models"
 
 

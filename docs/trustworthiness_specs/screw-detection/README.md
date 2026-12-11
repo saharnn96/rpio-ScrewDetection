@@ -111,7 +111,7 @@ synthetic replay clock.
 ```
 
 ```sh
-"$TC_CHECKER" trustworthiness_specs/screw-detection/strengthened.dsrv \
+"$TC_CHECKER" docs/trustworthiness_specs/screw-detection/strengthened.dsrv \
   --input-config trial.json --output-stdout --semantics gradual-typed-untimed \
   --execution-policy synchronous
 ```
@@ -121,4 +121,4 @@ The live source uses `rpio-observation-clock`, with separate `phase_stream` and
 period. The roots run on the `dataflow` runtime. Paper trials retain every output
 row and distinguish complete trials, source rejection, runtime failure and
 property findings. See the fresh v2 latency and ablation workspaces in
-[`evaluation/README.md`](../../evaluation/README.md).
+[`docs/evaluation/README.md`](../../evaluation/README.md).

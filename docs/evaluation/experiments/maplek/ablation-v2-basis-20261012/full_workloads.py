@@ -17,7 +17,7 @@ import time
 import types
 
 from pathlib import Path
-STUDY = Path(__file__).resolve().parents[4]
+STUDY = Path(__file__).resolve().parents[5]
 from managing_system import messages as m
 from managed_system import core as managed
 from managing_system import correlation as corr

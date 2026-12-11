@@ -11,8 +11,8 @@ import subprocess
 import sys
 
 HERE = Path(__file__).resolve().parent
-STUDY = HERE.parents[2]
-sys.path.insert(0, str(STUDY/'evaluation/common'))
+STUDY = HERE.parents[3]
+sys.path.insert(0, str(STUDY/'docs/evaluation/common'))
 import checker_output as checkerlib
 
 
@@ -70,7 +70,7 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('directory',type=Path)
     parser.add_argument('--checker',required=True,type=Path)
-    parser.add_argument('--roots',type=Path,default=STUDY/'trustworthiness_specs/screw-detection')
+    parser.add_argument('--roots',type=Path,default=STUDY/'docs/trustworthiness_specs/screw-detection')
     args=parser.parse_args()
     report=verify(args.directory.resolve(),args.checker.resolve(),args.roots.resolve())
     raise SystemExit(0 if report['passed'] else 1)

@@ -14,7 +14,7 @@ import shutil
 import sys
 
 HERE = Path(__file__).resolve().parent
-STUDY = HERE.parents[3]
+STUDY = HERE.parents[4]
 sys.path.insert(0, str(STUDY))
 from run_full import load, records, sha, source_state, write
 from full_workloads import NAMES, run
@@ -173,7 +173,7 @@ if __name__ == '__main__':
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--captures', type=Path, required=True)
     parser.add_argument('--checker', type=Path, required=True)
-    parser.add_argument('--roots', type=Path, default=STUDY / 'trustworthiness_specs/screw-detection')
+    parser.add_argument('--roots', type=Path, default=STUDY / 'docs/trustworthiness_specs/screw-detection')
     parser.add_argument('--rpio', type=Path, default=Path(os.environ.get('RPIO_SOURCE', STUDY.parent/'RoboSAPIENS-Adaptive-Platform-worktree-2026-10-12')))
     parser.add_argument('--consistency', type=Path, default=HERE / 'consistency.dsrv')
     parser.add_argument('--port', type=int, default=16381)

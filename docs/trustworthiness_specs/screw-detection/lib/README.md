@@ -18,6 +18,6 @@ current coordinator, timing and publication semantics are kept here as they
 are, rather than taken from the TC library. The roots declare them as
 `mod lib::<name>`.
 
-The evaluation drivers under `evaluation/experiments/` stage only the top-level
+The evaluation drivers under `docs/evaluation/experiments/` stage only the top-level
 `*.dsrv` files and are kept byte-identical to the measured runs, which used
 their own frozen copies of the flat layout from before these files moved here.

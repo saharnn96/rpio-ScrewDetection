@@ -20,7 +20,7 @@ import sys
 import types
 from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
-CASE_STUDY = pathlib.Path(__file__).resolve().parents[3]
+CASE_STUDY = pathlib.Path(__file__).resolve().parents[4]
 RPIO = pathlib.Path(os.environ.get('RPIO_SOURCE', CASE_STUDY.parent / 'RoboSAPIENS-Adaptive-Platform-worktree-2026-10-12')).resolve()
 TICKS = 65
 TRIGGER_CYCLE = 30
@@ -47,7 +47,7 @@ def record_v2(entropy, ticks):
     # Retain the latest application callback path, using the current reference journal.
     import importlib.util
     import tempfile
-    module_path = CASE_STUDY / 'evaluation/common/actual_workload.py'
+    module_path = CASE_STUDY / 'docs/evaluation/common/actual_workload.py'
     spec = importlib.util.spec_from_file_location('actual_callback_workload', module_path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -300,7 +300,7 @@ def source_hashes():
         loaded = pathlib.Path(package.__file__).resolve().parent
         if loaded != RPIO / name:
             raise RuntimeError(f'{name} imported from {loaded}, not selected RPIO checkout; set PYTHONPATH')
-    files=[pathlib.Path(__file__).resolve(), CASE_STUDY/'evaluation/common/actual_workload.py', CASE_STUDY/'src/rpio_screw_detection/simulation.py']
+    files=[pathlib.Path(__file__).resolve(), CASE_STUDY/'docs/evaluation/common/actual_workload.py', CASE_STUDY/'src/rpio_screw_detection/simulation.py']
     for directory in (CASE_STUDY/'src/managing_system', CASE_STUDY/'src/managed_system', RPIO/'rpio_observation', RPIO/'rpclpy'):
         files.extend(p for p in directory.rglob('*') if p.suffix in ('.py','.json','.yaml'))
     return {str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(set(files))}
@@ -408,7 +408,7 @@ def generate(out: pathlib.Path, long_cycles: Optional[int] = None) -> Dict[str, 
             "sha256": hashlib.sha256(long_data).hexdigest(), "gitignored": True,
             "records_per_cycle": count / long_cycles,
             "scenario": "model 1 at 0.2 every cycle; no anomaly or adaptation",
-            "command": f"python evaluation/experiments/latency-v2-basis-20261012/workloads.py RUN/fixtures --long-cycles {long_cycles}",
+            "command": f"python docs/evaluation/experiments/latency-v2-basis-20261012/workloads.py RUN/fixtures --long-cycles {long_cycles}",
             "facts": long_facts,
         }
     if source_hashes() != captured_sources:

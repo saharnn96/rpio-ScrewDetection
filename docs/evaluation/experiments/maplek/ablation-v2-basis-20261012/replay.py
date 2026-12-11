@@ -11,7 +11,7 @@ import sys
 from projection import HERE, REQUIREMENTS, write_input
 from reference import evaluate
 
-sys.path.insert(0, str(HERE.parents[3] / 'evaluation/common'))
+sys.path.insert(0, str(HERE.parents[4] / 'docs/evaluation/common'))
 import checker_output as checkerlib
 
 

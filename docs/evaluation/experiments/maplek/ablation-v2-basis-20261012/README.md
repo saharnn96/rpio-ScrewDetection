@@ -60,13 +60,13 @@ export RPIO_SOURCE=/path/to/RoboSAPIENS-Adaptive-Platform
 export PYTHONPATH="$RPIO_SOURCE:$PWD"
 export PYTHONDONTWRITEBYTECODE=1
 export TC_CHECKER=/path/to/frozen/bench-fast-jemalloc/trustworthiness_checker
-python evaluation/experiments/maplek/ablation-v2-basis-20261012/run_full.py capture \
+python docs/evaluation/experiments/maplek/ablation-v2-basis-20261012/run_full.py capture \
   --out RUN --checker "$TC_CHECKER" --rpio "$RPIO_SOURCE" --port 16381
-python evaluation/experiments/maplek/ablation-v2-basis-20261012/run_full.py generate \
+python docs/evaluation/experiments/maplek/ablation-v2-basis-20261012/run_full.py generate \
   --out RUN --checker "$TC_CHECKER" --rpio "$RPIO_SOURCE" --port 16381
-python evaluation/experiments/maplek/ablation-v2-basis-20261012/run_full.py freeze \
+python docs/evaluation/experiments/maplek/ablation-v2-basis-20261012/run_full.py freeze \
   --out RUN --checker "$TC_CHECKER" --rpio "$RPIO_SOURCE"
-python evaluation/experiments/maplek/ablation-v2-basis-20261012/run_full.py score \
+python docs/evaluation/experiments/maplek/ablation-v2-basis-20261012/run_full.py score \
   --out RUN --checker "$TC_CHECKER" --rpio "$RPIO_SOURCE"
 ```
 
@@ -85,9 +85,9 @@ all full-view C1–C10 findings; a policy-allowed access can still have other
 observable side effects and receives an explicit control-finding disposition.
 
 ```sh
-python evaluation/experiments/maplek/ablation-v2-basis-20261012/run_full.py capture \
+python docs/evaluation/experiments/maplek/ablation-v2-basis-20261012/run_full.py capture \
   --out PREFLIGHT/captures --checker "$TC_CHECKER" --rpio "$RPIO_SOURCE" --port 16381
-python evaluation/experiments/maplek/ablation-v2-basis-20261012/preflight.py \
+python docs/evaluation/experiments/maplek/ablation-v2-basis-20261012/preflight.py \
   --captures PREFLIGHT/captures --out PREFLIGHT/checks \
   --checker "$TC_CHECKER" --rpio "$RPIO_SOURCE" --port 16381
 ```
@@ -96,7 +96,7 @@ python evaluation/experiments/maplek/ablation-v2-basis-20261012/preflight.py \
 checker hashes and remaining scope. The Python join's idempotent-repeat and
 conflicting value/writer checks pass on the retained clean functional capture.
 
-`python3 -m unittest discover -s evaluation/experiments/maplek/ablation-v2-basis-20261012 -p test_native_projection.py` passes five independent reference-join integrity tests.
+`python3 -m unittest discover -s docs/evaluation/experiments/maplek/ablation-v2-basis-20261012 -p test_native_projection.py` passes five independent reference-join integrity tests.
 Unknown-cause cases are source rejections; known-publication reuse stays within
 the same typed trigger boundary and retains C8/C9 domain evaluation. Explicit
 stale handoff cases retain their independent C4 field certificates.

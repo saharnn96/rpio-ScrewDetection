@@ -32,9 +32,9 @@ export PYTHONPATH="$RPIO_SOURCE:$PWD"
 export PYTHONDONTWRITEBYTECODE=1
 export TC_CHECKER=/path/to/frozen/bench-fast-jemalloc/trustworthiness_checker
 export TC_MEASUREMENTS_PER_CELL=30
-python evaluation/experiments/latency-v2-basis-20261012/workloads.py RUN/fixtures --long-cycles 6100
-python evaluation/experiments/latency-v2-basis-20261012/verify.py RUN/fixtures --checker "$TC_CHECKER"
-python evaluation/experiments/latency-v2-basis-20261012/driver/run.py check \
+python docs/evaluation/experiments/latency-v2-basis-20261012/workloads.py RUN/fixtures --long-cycles 6100
+python docs/evaluation/experiments/latency-v2-basis-20261012/verify.py RUN/fixtures --checker "$TC_CHECKER"
+python docs/evaluation/experiments/latency-v2-basis-20261012/driver/run.py check \
   --variant v2-basis --checker "$TC_CHECKER" --manifest RUN/fixtures/manifest.json RUN/check
 ```
 
@@ -45,14 +45,14 @@ measurements per six-fault/rate cell yield 1,800 measured trials, plus 60 warm-u
 and 60 paired quiet controls.
 
 ```sh
-python evaluation/experiments/latency-v2-basis-20261012/driver/run.py latency \
+python docs/evaluation/experiments/latency-v2-basis-20261012/driver/run.py latency \
   --variant v2-basis --checker "$TC_CHECKER" --manifest RUN/fixtures/manifest.json \
   --rates 128,256,512,768,1024,1152,1280,1408,1536,2048 \
   --redis 127.0.0.1:16660 RUN/latency
-python evaluation/experiments/latency-v2-basis-20261012/driver/run.py steady \
+python docs/evaluation/experiments/latency-v2-basis-20261012/driver/run.py steady \
   --variant v2-basis --checker "$TC_CHECKER" --manifest RUN/fixtures/manifest.json \
   --rates 128,256,512,768,1024,1152,1280,1408,1536,2048 --redis-port 16661 RUN/steady
-python evaluation/experiments/latency-v2-basis-20261012/driver/run.py replay \
+python docs/evaluation/experiments/latency-v2-basis-20261012/driver/run.py replay \
   --variant v2-basis --checker "$TC_CHECKER" --manifest RUN/fixtures/manifest.json \
   --repeats 3 --warmups 1 RUN/replay
 ```

@@ -4,27 +4,27 @@
   "package": "Adaptation_Legitimate",
   "elements": {
     "Adaptation_Legitimate.impl.t0": {
-      "source": "src/managing_system/nodes.py",
+      "source": "src/managing_system/legitimate.py",
       "callback": "Legitimate.legitimizer",
       "from": "Idle",
       "to": "RescoreWindow"
     },
     "Adaptation_Legitimate.impl.t1": {
-      "source": "src/managing_system/nodes.py",
+      "source": "src/managing_system/legitimate.py",
       "callback": "Legitimate.legitimizer",
       "from": "RescoreWindow",
       "to": "Idle",
       "python_condition": "candidate mean below current mean or below threshold"
     },
     "Adaptation_Legitimate.impl.t2": {
-      "source": "src/managing_system/nodes.py",
+      "source": "src/managing_system/legitimate.py",
       "callback": "Legitimate.legitimizer",
       "from": "RescoreWindow",
       "to": "Idle",
       "python_condition": "failed gate and incremented count <= budget"
     },
     "Adaptation_Legitimate.impl.t3": {
-      "source": "src/managing_system/nodes.py",
+      "source": "src/managing_system/legitimate.py",
       "callback": "Legitimate.legitimizer",
       "from": "RescoreWindow",
       "to": "Idle",

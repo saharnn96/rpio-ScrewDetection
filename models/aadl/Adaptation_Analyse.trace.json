@@ -4,26 +4,26 @@
   "package": "Adaptation_Analyse",
   "elements": {
     "Adaptation_Analyse.impl.t0": {
-      "source": "src/managing_system/nodes.py",
+      "source": "src/managing_system/analysis.py",
       "callback": "Analysis.analysis",
       "from": "Idle",
       "to": "DetectFrame"
     },
     "Adaptation_Analyse.impl.t1": {
-      "source": "src/managing_system/nodes.py",
+      "source": "src/managing_system/analysis.py",
       "callback": "Analysis.analysis",
       "from": "DetectFrame",
       "to": "EvaluateWindow"
     },
     "Adaptation_Analyse.impl.t2": {
-      "source": "src/managing_system/nodes.py",
+      "source": "src/managing_system/analysis.py",
       "callback": "Analysis.analysis",
       "from": "EvaluateWindow",
       "to": "Idle",
       "python_condition": "fixed task, missing entropy, incomplete window, mean <= threshold or already planning"
     },
     "Adaptation_Analyse.impl.t3": {
-      "source": "src/managing_system/nodes.py",
+      "source": "src/managing_system/analysis.py",
       "callback": "Analysis.analysis",
       "from": "EvaluateWindow",
       "to": "Idle",

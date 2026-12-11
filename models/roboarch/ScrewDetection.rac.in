@@ -1,0 +1,96 @@
+system ScrewDetection
+
+$Knowledge
+
+interface Service_capture {
+    capture()
+}
+
+interface Service_get_tcp_pose {
+    get_tcp_pose()
+}
+
+interface Service_resolve_model_id {
+    resolve_model_id()
+}
+
+interface Service_detect {
+    detect()
+}
+
+interface Service_is_adaptive {
+    is_adaptive()
+}
+
+interface Service_append_rolling_image {
+    append_rolling_image()
+}
+
+interface Service_adaptive_model_ids {
+    adaptive_model_ids()
+}
+
+interface Service_list_rolling_images {
+    list_rolling_images()
+}
+
+interface Service_swap_model {
+    swap_model()
+}
+
+interface Service_log_knowledge {
+    log_knowledge()
+}
+
+interface Camera {
+    get_color_image()
+    get_depth_snapshot()
+}
+
+interface Detector {
+    detect()
+    model_selection()
+}
+
+interface RobotTelemetry {
+    get_tcp_pose()
+}
+
+layer Adaptation : PlanningLayer {
+    inputs = sensor_data_received;
+    outputs = detection_completed, cycle_completed, adaptation_aborted, plan_executed;
+    pattern = MAPLE-K;
+$Monitor
+$Analyse
+$Plan
+$Legitimate
+$Execute
+};
+
+interface SupervisorEvents {
+    event detection_completed
+    event cycle_completed
+    event adaptation_aborted
+    event plan_executed
+    event sensor_data_received
+}
+
+robotic platform Managed_Platform {
+    provides Service_capture
+    provides Service_get_tcp_pose
+    provides Service_resolve_model_id
+    provides Service_detect
+    provides Service_is_adaptive
+    provides Service_append_rolling_image
+    provides Service_adaptive_model_ids
+    provides Service_list_rolling_images
+    provides Service_swap_model
+    provides Service_log_knowledge
+    uses SupervisorEvents
+}
+
+connections = Adaptation on detection_completed to Managed_Platform on detection_completed,
+    Adaptation on cycle_completed to Managed_Platform on cycle_completed,
+    Adaptation on adaptation_aborted to Managed_Platform on adaptation_aborted,
+    Adaptation on plan_executed to Managed_Platform on plan_executed,
+    Managed_Platform on sensor_data_received to Adaptation on sensor_data_received;

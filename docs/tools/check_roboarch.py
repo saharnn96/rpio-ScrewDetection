@@ -5,6 +5,7 @@ import difflib
 import os
 from pathlib import Path
 import re
+from string import Template
 import subprocess
 import tempfile
 import tomllib
@@ -209,8 +210,19 @@ def main():
     args = parser.parse_args()
     output = ROOT / "build/roboarch"
     native = output / "native"
-    native_export(args.robotool, ARCH / "ScrewDetection.rac", native)
-    packages = refine(native, tomllib.loads((ARCH / "callbacks.toml").read_text()))
+    output.mkdir(parents=True, exist_ok=True)
+    components = ARCH / "components"
+    roles = {}
+    blocks = {"Knowledge": (components / "Knowledge.rac.inc").read_text().rstrip()}
+    for name in ("Monitor", "Analyse", "Plan", "Legitimate", "Execute"):
+        role = tomllib.loads((components / f"{name}.toml").read_text())
+        blocks[name] = role.pop("roboarch").rstrip()
+        roles[name] = role
+    source = output / "ScrewDetection.rac"
+    template = Template((ARCH / "ScrewDetection.rac.in").read_text())
+    source.write_text(template.substitute(blocks), encoding="utf-8")
+    native_export(args.robotool, source, native)
+    packages = refine(native, roles)
     refined = output / "robochart"
     refined.mkdir(exist_ok=True)
     reference = ROOT / "models/robochart"

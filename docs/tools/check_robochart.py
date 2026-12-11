@@ -179,11 +179,13 @@ def main():
                                      fromfile="reference", tofile="generated", lineterm=""))
     if diff:
         raise SystemExit("\n".join(diff))
-    runtime = render_runtime(actual)
-    target = ROOT / "src/managing_system/bindings.py"
+    files = render_runtime(actual)
+    bindings = ROOT / "src/managing_system/bindings"
     if args.write_python:
-        target.write_text(runtime, encoding="utf-8", newline="\n")
-    elif not target.exists() or target.read_text(encoding="utf-8") != runtime:
+        bindings.mkdir(exist_ok=True)
+        for name, text in files.items():
+            (bindings / name).write_text(text, encoding="utf-8", newline="\n")
+    if files != {p.name: p.read_text(encoding="utf-8") for p in bindings.glob("*.py")}:
         raise SystemExit("Packaged Python differs from the model. Regenerate with --write-python.")
     print("Verified packaged Python callback bindings.")
     print(f"Equivalent native declarations and behaviour across {len(actual)} AADL packages.")

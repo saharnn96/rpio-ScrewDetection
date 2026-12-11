@@ -1,0 +1,73 @@
+"""Execute callback for the screw-detection MAPLE-K loop."""
+import time
+from rpclpy.utils import timeit_callback
+from managed_system import core as ss
+from managing_system.messages import FrameRef, Detections, EntropyHistory, RunningAvgEntropy, ActiveModel, CandidateModel, InPlanning, LegitResult, ActionCommand
+from managing_system import correlation as corr
+from rpio_observation.outcomes import Aborted, Applied, NotApplied
+from managing_system.runtime import safe_callback
+from .bindings.execute import Execute as ExecuteBindings
+
+
+class Execute(ExecuteBindings):
+    """EXECUTE: commit the validated model swap and log the cycle."""
+
+    def __init__(self, config=None, verbose=True, **options):
+        super().__init__(config=config, verbose=verbose, **options)
+        self._name = "Execute"
+        self.logger.info("Execute instantiated")
+
+    @timeit_callback
+    @safe_callback
+    def executer(self, msg):
+        result = self.read_knowledge(LegitResult)
+        if not result or not result.is_legit:
+            return Aborted("invalid authorization")
+        candidate = self.read_knowledge(CandidateModel)
+        if candidate is None:
+            return Aborted("missing candidate")
+        previous = self.read_knowledge(ActionCommand)
+        if (previous and result.attempt_id
+                and previous.attempt_id == result.attempt_id
+                and previous.effect_acknowledged):
+            return NotApplied(candidate, "duplicate acknowledged attempt")
+
+        # Apply the swap through the managed system's effector.
+        self.service_started("SV-09")
+        effect_model_id = ss.CORE.swap_model(result.candidate_model_id)
+        active = corr.stamp(ActiveModel(), result)
+        active.model_id = result.candidate_model_id
+        self.write_knowledge(active)
+
+        cmd = corr.stamp(ActionCommand(), corr.caused_by(msg, result))
+        cmd.command = "swap_model"
+        cmd.model_id = result.candidate_model_id
+        cmd.timestamp = time.strftime("%Y%m%d_%H%M%S")
+        cmd.effect_model_id = effect_model_id
+        cmd.effect_acknowledged = cmd.effect_model_id == cmd.model_id
+        self.write_knowledge(cmd)
+        self.service_completed("SV-09")
+
+        # Commit deployed state and close the episode (terminal provider).
+        self.service_started("SV-10")
+        # Reset the entropy window so the new model gets a clean judgment.
+        self.write_knowledge(corr.stamp(EntropyHistory(), result))
+        self.write_knowledge(corr.stamp(RunningAvgEntropy(), result))
+
+        in_planning = corr.stamp(InPlanning(), result)
+        in_planning.in_planning = False
+        self.write_knowledge(in_planning)
+
+        # KNOWLEDGE write-back.
+        frame_ref = self.read_knowledge(FrameRef)
+        dets = self.read_knowledge(Detections)
+        ss.CORE.log_knowledge(cmd.timestamp,
+                              {"brightness": getattr(frame_ref, "brightness", 0)},
+                              dets.items if dets else [])
+
+        self.logger.info("EXECUTE: swapped to model %s and reset entropy window",
+                         result.candidate_model_id)
+        self.plan_executed(cmd,
+                  evidence={"plan": candidate, "command": cmd, "active": active})
+        self.service_completed("SV-10")
+        return Applied(candidate, cmd)

@@ -48,10 +48,12 @@ From the repository root, run::
 
 This command transforms both RoboChart models, reloads the refined AADL,
 checks it against the reference, and writes
-``src/managing_system/bindings.py``. Omit ``--write-python``
+``src/managing_system/bindings/``. Omit ``--write-python``
 to regenerate in memory and check the packaged bindings for drift.
 
-The generated classes register dispatch callbacks, publish modelled events,
+Each callback has its own generated binding module and its own implementation
+module under ``src/managing_system/``. Shared Knowledge records live in
+``messages.py``. The generated classes register dispatch callbacks, publish modelled events,
 and define the node construction order used by all three deployments.
 The Python callbacks supply event payloads, evidence and branch decisions.
 They implement the numerical, journal and device operations abstracted by

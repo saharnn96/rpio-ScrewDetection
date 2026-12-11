@@ -18,7 +18,7 @@ reference and is not modified.
 ```
    ┌──────────────────────────────────────────────────────┐
    │  MANAGING SYSTEM              src/managing_system/       │
-   │  The five rpclpy Nodes: Monitor, Analysis, Plan,     │  nodes.py
+   │  The five rpclpy Nodes: Monitor, Analysis, Plan,     │  one module per node
    │  Legitimate, Execute. Knowledge classes (the K).     │  messages.py
    │  Adaptation policy (thresholds, window, candidate).  │  config.yaml
    │  Events/knowledge ride on rpclpy + redis (127.0.0.1).│
@@ -47,7 +47,7 @@ reference and is not modified.
    outbound) nor a node of the loop (it exists only for the pendant).
 ```
 
-**Debug rule of thumb:** adaptation logic bug → `src/managing_system/nodes.py`.
+**Debug rule of thumb:** adaptation logic bug → the corresponding node module in `src/managing_system/`.
 Wrong detection or coordinate math → `src/managed_system/core.py` or an adapter.
 Camera / robot / model not talking → `src/managed_system/adapters/` only.
 Pendant call failing → `bridge.py` (grep `xmlrpc_errors.log` for the
@@ -221,4 +221,4 @@ comment.
 | 1 | Point ids 1/2 at the real closeup weights (in-code defaults are fixture stand-ins) | `src/managed_system/config.yaml` |
 | 2 | Segmentation model (screen/screen_frame obj_types) not ported — those pendant calls raise a Fault | `src/managed_system/adapters/real.py`, `core.py` |
 | 3 | Brightness-variant closeup models + auto-exposure from the original are not ported | `src/managed_system/adapters/real.py` |
-| 4 | (Optional) smarter Plan policy with more than one candidate model | `src/managing_system/nodes.py` |
+| 4 | (Optional) smarter Plan policy with more than one candidate model | `src/managing_system/plan.py` |

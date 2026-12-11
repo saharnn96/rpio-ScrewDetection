@@ -1,0 +1,15 @@
+roboarch = '''
+    monitor {
+        inputs = sensor_data_received;
+        processed_data_type = FrameRef;
+        recorded_data = frame : FrameRef, active : ActiveModel;
+    }
+'''
+
+events = ["sensor_data_received", "observation_recorded"]
+writes = ["@RecordedData", "EntropyHistory", "RunningAvgEntropy", "InPlanning", "ReplanningCounter"]
+services = ["capture", "get_tcp_pose"]
+transitions = [
+    ["Idle", "CaptureFrame", "sensor_data_received", []],
+    ["CaptureFrame", "Idle", "", ["observation_recorded"]],
+]

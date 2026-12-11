@@ -1,6 +1,6 @@
 """How the MAPLE-K nodes run their callbacks: the callback failure policy.
 
-The business nodes (`managing_system/nodes.py`) decorate each callback with
+The business nodes in `managing_system` decorate each callback with
 :func:`safe_callback` and derive from :class:`MapleNode`; neither the policy
 nor its failure flag is business behaviour.
 

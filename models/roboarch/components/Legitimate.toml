@@ -1,0 +1,16 @@
+roboarch = '''
+    legitimate {
+        verification_info = verdict : LegitResult;
+    }
+'''
+
+events = ["plan_generated", "plan_validated", "plan_rejected", "adaptation_aborted"]
+reads = ["CandidateModel", "RunningAvgEntropy", "ReplanningCounter", "EntropyHistory", "InPlanning"]
+writes = ["@VerificationInfo", "ReplanningCounter", "InPlanning"]
+services = ["list_rolling_images", "detect"]
+transitions = [
+    ["Idle", "RescoreWindow", "plan_generated", []],
+    ["RescoreWindow", "Idle", "", ["plan_validated"], "candidate mean below current mean or below threshold"],
+    ["RescoreWindow", "Idle", "", ["plan_rejected"], "failed gate and incremented count <= budget"],
+    ["RescoreWindow", "Idle", "", ["adaptation_aborted"], "failed gate and incremented count > budget"],
+]

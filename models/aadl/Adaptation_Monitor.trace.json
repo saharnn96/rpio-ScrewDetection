@@ -4,13 +4,13 @@
   "package": "Adaptation_Monitor",
   "elements": {
     "Adaptation_Monitor.impl.t0": {
-      "source": "src/managing_system/nodes.py",
+      "source": "src/managing_system/monitor.py",
       "callback": "Monitor.monitor",
       "from": "Idle",
       "to": "CaptureFrame"
     },
     "Adaptation_Monitor.impl.t1": {
-      "source": "src/managing_system/nodes.py",
+      "source": "src/managing_system/monitor.py",
       "callback": "Monitor.monitor",
       "from": "CaptureFrame",
       "to": "Idle"

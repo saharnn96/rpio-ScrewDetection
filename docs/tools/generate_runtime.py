@@ -42,13 +42,14 @@ def callbacks(machine, features, machine_name):
 def render_runtime(packages):
     by_name = {package.name: package for package in packages}
     process = by_name["Adaptation"].public_implementations["Adaptation.impl"]
-    lines = [
+    header = [
         '"""Generated from the screw-detection AADL bundle by docs/tools/check_robochart.py."""',
         "from functools import partialmethod",
         "",
-        "from .correlation import emit",
-        "from .runtime import MapleNode",
+        "from ..correlation import emit",
+        "from ..runtime import MapleNode",
     ]
+    files = {}
     roles = []
     for instance, part in process.subcomponents.items():
         package_name, classifier = part.component_type.split("::")
@@ -63,6 +64,7 @@ def render_runtime(packages):
         features = package.public_types[classifier].features
         role, dispatch, sends = callbacks(machine, features, classifier)
         roles.append(role)
+        lines = header.copy()
         lines.extend(["", "", f"class {role}(MapleNode):",
                       "    def register_callbacks(self):"])
         for event, (_, method) in dispatch.items():
@@ -74,7 +76,9 @@ def render_runtime(packages):
         lines.append("")
         for event in sorted(sends):
             lines.append(f'    {event} = partialmethod(emit, "{event}")')
-    lines.extend(["", "", "def node_types():",
-                  "    from .nodes import " + ", ".join(roles), "",
-                  "    return " + ", ".join(roles)])
-    return "\n".join(lines) + "\n"
+        files[f"{role.lower()}.py"] = "\n".join(lines) + "\n"
+    imports = [f"    from ..{role.lower()} import {role}" for role in roles]
+    files["__init__.py"] = "\n".join([
+        header[0], "", "", "def node_types():", *imports, "", "    return " + ", ".join(roles), "",
+    ])
+    return files

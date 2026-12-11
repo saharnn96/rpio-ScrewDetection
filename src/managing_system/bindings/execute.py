@@ -1,8 +1,8 @@
 """Generated from the screw-detection AADL bundle by docs/tools/check_robochart.py."""
 from functools import partialmethod
 
-from ..correlation import emit
-from ..runtime import MapleNode
+from managing_system.correlation import emit
+from managing_system.runtime import MapleNode
 
 
 class Execute(MapleNode):

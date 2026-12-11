@@ -5,8 +5,8 @@ from managing_system.messages import ActiveModel, CandidateModel, InPlanning, Re
 from managing_system import correlation as corr
 from rpio_observation.outcomes import Generated, NoPlan
 from managing_system.runtime import safe_callback
-from .bindings.plan import Plan as PlanBindings
-from .policy import DEFAULT_ADAPTATION
+from managing_system.bindings.plan import Plan as PlanBindings
+from managing_system.policy import DEFAULT_ADAPTATION
 
 
 class Plan(PlanBindings):

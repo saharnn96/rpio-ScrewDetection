@@ -78,8 +78,8 @@ def render_runtime(packages):
         '"""Generated from the screw-detection AADL bundle by docs/tools/check_robochart.py."""',
         "from functools import partialmethod",
         "",
-        "from ..correlation import emit",
-        "from ..runtime import MapleNode",
+        "from managing_system.correlation import emit",
+        "from managing_system.runtime import MapleNode",
     ]
     files = {}
     roles = []
@@ -110,7 +110,7 @@ def render_runtime(packages):
             lines.append(f'    {event} = partialmethod(emit, "{event}")')
         lines.extend(decisions(machine))
         files[f"{role.lower()}.py"] = "\n".join(lines) + "\n"
-    imports = [f"    from ..{role.lower()} import {role}" for role in roles]
+    imports = [f"    from managing_system.{role.lower()} import {role}" for role in roles]
     files["__init__.py"] = "\n".join([
         header[0], "", "", "def node_types():", *imports, "", "    return " + ", ".join(roles), "",
     ])

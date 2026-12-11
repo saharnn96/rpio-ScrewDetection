@@ -6,8 +6,8 @@ from managing_system.messages import EntropyHistory, RunningAvgEntropy, Candidat
 from managing_system import correlation as corr
 from rpio_observation.outcomes import Aborted, Accepted, BudgetExhausted, Rejected
 from managing_system.runtime import safe_callback
-from .bindings.legitimate import Legitimate as LegitimateBindings
-from .policy import DEFAULT_ADAPTATION
+from managing_system.bindings.legitimate import Legitimate as LegitimateBindings
+from managing_system.policy import DEFAULT_ADAPTATION
 
 
 class Legitimate(LegitimateBindings):

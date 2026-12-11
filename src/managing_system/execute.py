@@ -6,7 +6,7 @@ from managing_system.messages import FrameRef, Detections, EntropyHistory, Runni
 from managing_system import correlation as corr
 from rpio_observation.outcomes import Aborted, Applied, NotApplied
 from managing_system.runtime import safe_callback
-from .bindings.execute import Execute as ExecuteBindings
+from managing_system.bindings.execute import Execute as ExecuteBindings
 
 
 class Execute(ExecuteBindings):

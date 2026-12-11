@@ -42,14 +42,14 @@ from rpclpy.node import Node
 from rpclpy.utils import timeit_callback
 from rpclpy.DashboardApp import run_dashboard
 
-from .monitor import Monitor
-from .analysis import Analysis
-from .plan import Plan
-from .legitimate import Legitimate
-from .execute import Execute
-from .policy import DEFAULT_ADAPTATION
-from . import bindings
-from . import correlation as corr
+from managing_system.monitor import Monitor
+from managing_system.analysis import Analysis
+from managing_system.plan import Plan
+from managing_system.legitimate import Legitimate
+from managing_system.execute import Execute
+from managing_system.policy import DEFAULT_ADAPTATION
+from managing_system import bindings
+from managing_system import correlation as corr
 
 
 def start_dashboard(**kwargs):

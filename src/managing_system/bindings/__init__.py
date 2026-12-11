@@ -2,10 +2,10 @@
 
 
 def node_types():
-    from ..monitor import Monitor
-    from ..analysis import Analysis
-    from ..plan import Plan
-    from ..legitimate import Legitimate
-    from ..execute import Execute
+    from managing_system.monitor import Monitor
+    from managing_system.analysis import Analysis
+    from managing_system.plan import Plan
+    from managing_system.legitimate import Legitimate
+    from managing_system.execute import Execute
 
     return Monitor, Analysis, Plan, Legitimate, Execute

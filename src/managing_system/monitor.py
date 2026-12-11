@@ -6,7 +6,7 @@ from managing_system.messages import FrameRef, EntropyHistory, RunningAvgEntropy
 from managing_system import correlation as corr
 from rpio_observation.outcomes import Monitored
 from managing_system.runtime import safe_callback
-from .bindings.monitor import Monitor as MonitorBindings
+from managing_system.bindings.monitor import Monitor as MonitorBindings
 
 
 class Monitor(MonitorBindings):

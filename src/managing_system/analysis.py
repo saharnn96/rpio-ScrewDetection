@@ -5,8 +5,8 @@ from managing_system.messages import FrameRef, Detections, EntropyHistory, Runni
 from managing_system import correlation as corr
 from rpio_observation.outcomes import Anomaly, Nominal
 from managing_system.runtime import safe_callback
-from .bindings.analysis import Analysis as AnalysisBindings
-from .policy import DEFAULT_ADAPTATION
+from managing_system.bindings.analysis import Analysis as AnalysisBindings
+from managing_system.policy import DEFAULT_ADAPTATION
 
 
 class Analysis(AnalysisBindings):

@@ -31,6 +31,7 @@ import contextlib
 import logging
 import os
 import threading
+from types import MethodType
 
 # The dashboard reads REDIS_HOST at import time, defaulting to "localhost" -
 # which Windows resolves to ::1 first and stalls ~21s per connection when
@@ -48,7 +49,7 @@ from maplek.plan import Plan
 from maplek.legitimate import Legitimate
 from maplek.execute import Execute
 from maplek.policy import DEFAULT_ADAPTATION
-from maplek.runtime import register_callbacks
+from maplek.runtime import subscribe
 from maplek.bindings.roles import NODE_BINDINGS
 from maplek import correlation as corr
 
@@ -112,7 +113,8 @@ def build_nodes(config, **node_options):
             for param in DEFAULT_ADAPTATION:
                 if hasattr(type(node), param):
                     setattr(node, param, adaptation[param])
-            register_callbacks(node, callbacks)
+            for event, callback in callbacks.items():
+                subscribe(node, event, MethodType(callback, node))
         for node in nodes:
             node.start()
     except BaseException:

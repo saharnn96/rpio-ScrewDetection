@@ -3,10 +3,11 @@ import os
 from pathlib import Path
 import tempfile
 import unittest
+from types import MethodType
 
 from detection.services import CoreServer
 from maplek.bindings.roles import NODE_BINDINGS
-from maplek.runtime import register_callbacks
+from maplek.runtime import subscribe
 from maplek.observation_trial import ObservedTrial, driver_config, fresh_namespace, trial_config
 from screw_app.simulation import SensorPublisher, _load_managing_config, _simulated_core
 
@@ -29,7 +30,8 @@ def serve_role(role, callbacks, config, policy, ready, stop):
         for name, value in policy.items():
             if hasattr(type(node), name):
                 setattr(node, name, value)
-        register_callbacks(node, callbacks)
+        for event, callback in callbacks.items():
+            subscribe(node, event, MethodType(callback, node))
         node.start()
         ready.set()
         if not stop.wait(90):

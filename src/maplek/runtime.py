@@ -4,7 +4,6 @@ Observed callbacks re-raise so rpclpy records the failure in the journal.
 import functools
 import json
 from concurrent.futures import Future
-from types import MethodType
 from uuid import uuid4
 
 from rpclpy.node import Node
@@ -25,11 +24,6 @@ def safe_callback(fn):
             if self._observation is not None:
                 raise
     return wrapper
-
-
-def register_callbacks(node: Node, callbacks):
-    for event, callback in callbacks.items():
-        subscribe(node, event, MethodType(callback, node))
 
 
 def subscribe(node: Node, event_key, callback):

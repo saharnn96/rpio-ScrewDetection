@@ -5,7 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 
-from managed_system.core import (
+from detection.core import (
     DetectionResult,
     ScrewDetectionCore,
     filter_detections_within_holders,

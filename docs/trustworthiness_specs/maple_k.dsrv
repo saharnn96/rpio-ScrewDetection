@@ -32,7 +32,7 @@
 //   replanning_counter, active_model, candidate_model, legit_result,
 //   action_command
 //                        - one dedicated stream per knowledge class in
-//                          managing_system/messages.py, refreshed with the
+//                          maplek/messages.py, refreshed with the
 //                          latest pickled value on every tick. Every one of
 //                          them carries MORE fields than declared below:
 //                          rpclpy's write_knowledge_as_object() stamps `uid`
@@ -81,7 +81,7 @@ in action_command: Struct<model_id: Int, ...>
 // ---------------------------------------------------------------------
 
 // ---- parameters - keep in sync with Adaptation_Config in
-// managing_system/config.yaml; these ARE the deployed adaptation policy ----
+// maplek/config.yaml; these ARE the deployed adaptation policy ----
 out entropy_window_size: Int
 out entropy_threshold: Float
 out max_replans: Int

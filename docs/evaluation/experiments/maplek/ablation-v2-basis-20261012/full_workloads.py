@@ -18,12 +18,12 @@ import types
 
 from pathlib import Path
 STUDY = Path(__file__).resolve().parents[5]
-from managing_system import messages as m
-from managed_system import core as managed
-from managing_system import correlation as corr
-from managing_system.nodes import build_nodes
-from managing_system.observation_trial import ObservedTrial, driver_config, fresh_namespace, trial_config
-from rpio_screw_detection.simulation import SensorPublisher, _load_managing_config
+from maplek import messages as m
+from detection import core as managed
+from maplek import correlation as corr
+from maplek.nodes import build_nodes
+from maplek.observation_trial import ObservedTrial, driver_config, fresh_namespace, trial_config
+from screw_app.simulation import SensorPublisher, _load_managing_config
 from rpclpy.CommunicationManager import CommunicationManager
 
 NAMES = ('clean', 'identity', 'retry', 'retry_interleaved', 'starvation',

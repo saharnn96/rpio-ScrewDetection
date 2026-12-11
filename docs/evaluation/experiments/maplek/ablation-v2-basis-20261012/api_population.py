@@ -13,8 +13,8 @@ import random
 from rpio_observation.journal import MemoryJournal
 from rpio_observation.observation import NodeObservation
 from rpio_observation.outcomes import Aborted, Monitored
-from managing_system import messages as m
-from managing_system.observation_codec import CODEC
+from maplek import messages as m
+from maplek.observation_codec import CODEC
 from native_projection import plain
 from execution_population import CLASSES
 from witnesses import POLICY

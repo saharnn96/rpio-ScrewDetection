@@ -9,7 +9,7 @@
 -- The runtime monitor is provided by the RV team; this file is the contract.
 -- See trustworthiness_specs/README.md for:
 --   * how each input stream is derived from the system's redis events and
---     knowledge objects (managing_system/messages.py),
+--     knowledge objects (maplek/messages.py),
 --   * the tick model and sentinel conventions,
 --   * the property catalogue in prose.
 --
@@ -64,7 +64,7 @@ in action_model             -- ActionCommand.model_id           (-1 = None)
 -- ---------------------------------------------------------------------------
 -- PARAMETERS
 -- Keep the first four in sync with Adaptation_Config in
--- managing_system/config.yaml - they ARE the deployed adaptation policy.
+-- maplek/config.yaml - they ARE the deployed adaptation policy.
 -- ---------------------------------------------------------------------------
 out entropy_window_size
 entropy_window_size = 10

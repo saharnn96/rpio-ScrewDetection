@@ -29,10 +29,10 @@ from testutil import (
     EventCounter, flush_redis, shutdown_nodes, track_nodes, wait_until,
 )
 
-from managed_system import core as ss
-from managed_system.core import ScrewDetectionCore, DetectionResult, DetectionClasses
-from managed_system.adapters.lightbox import LightboxRTDE, build_lightbox_detector
-from managing_system.messages import (
+from detection import core as ss
+from detection.core import ScrewDetectionCore, DetectionResult, DetectionClasses
+from detection.adapters.lightbox import LightboxRTDE, build_lightbox_detector
+from maplek.messages import (
     FrameRef, Detections, EntropyHistory, ActiveModel, ActionCommand,
     InPlanning, ReplanningCounter, LegitResult,
 )
@@ -73,7 +73,7 @@ def _loop_camera(require_real):
             raise
         print("    NOTE: no RealSense found - using SimulatedCamera for this "
               "plumbing check; re-run on the box for the real thing")
-        from managed_system.adapters.sim import SimulatedCamera
+        from detection.adapters.sim import SimulatedCamera
         return SimulatedCamera(), False
 
 
@@ -88,8 +88,8 @@ def _wire(camera, detector, window, max_replans=3):
     )
     ss.set_core(core)
 
-    from managing_system.nodes import build_nodes
-    from rpio_screw_detection.simulation import SensorPublisher, _load_managing_config
+    from maplek.nodes import build_nodes
+    from screw_app.simulation import SensorPublisher, _load_managing_config
     # Real rpclpy nodes need the full per-node wiring config; only the
     # adaptation policy is overridden per test.
     config = _load_managing_config()

@@ -3,7 +3,7 @@
 One real simulation trial (the sensor, the five nodes and the simulated
 managed system) feeds many checks of the journal it dumps: record shapes,
 external version references, the journal vocabulary, the application values against
-``managing_system/observation_schema.json``, and agreement between the memory
+``maplek/observation_schema.json``, and agreement between the memory
 and the Redis deployment. A real Redis server is used when
 ``SD_TEST_REDIS=host:port`` names one; those tests are skipped, saying so,
 otherwise.
@@ -25,15 +25,15 @@ sys.path.insert(0, str(ROOT))
 
 import yaml  # noqa: E402
 
-from managed_system import core as ss  # noqa: E402
-from managing_system import messages as m  # noqa: E402
-from managing_system.nodes import build_nodes  # noqa: E402
-from managing_system.observation_trial import (  # noqa: E402
+from detection import core as ss  # noqa: E402
+from maplek import messages as m  # noqa: E402
+from maplek.nodes import build_nodes  # noqa: E402
+from maplek.observation_trial import (  # noqa: E402
     ObservedTrial, TrialFailed, TrialRecord, driver_config, fresh_namespace, trial_config)
 from rpio_observation import dump  # noqa: E402
-from rpio_screw_detection import simulation  # noqa: E402
+from screw_app import simulation  # noqa: E402
 
-SCHEMA = json.loads((ROOT / "src" / "managing_system" / "observation_schema.json").read_text())
+SCHEMA = json.loads((ROOT / "src" / "maplek" / "observation_schema.json").read_text())
 ROLES = ("Monitor", "Analysis", "Plan", "Legitimate", "Execute")
 KNOWLEDGE = {cls.name: cls for cls in vars(m).values()
              if isinstance(cls, type) and hasattr(cls, "name")}
@@ -207,13 +207,13 @@ class SchemaTests(unittest.TestCase):
         self.assertIsNone(m.ActionCommand().effect_model_id)
 
     def test_observation_config_is_a_template_without_bounds(self):
-        config = yaml.safe_load((ROOT / "src" / "managing_system/config.yaml").read_text())
+        config = yaml.safe_load((ROOT / "src" / "maplek/config.yaml").read_text())
         self.assertEqual(config["Observation_Config"], {"loop": ["screw_detection"]})
         trial = trial_config(config, namespace="ns")
         observation = trial["Plan_Config"]["Observation_Config"]
         self.assertEqual({k:v for k,v in observation.items() if k != "codec"},
                          {"loop": ["screw_detection"], "namespace": "ns"})
-        from managing_system.observation_codec import ClassicCodec
+        from maplek.observation_codec import ClassicCodec
         self.assertIsInstance(observation["codec"], ClassicCodec)
         with self.assertRaises(ValueError):
             trial_config({"Observation_Config": {"limits": {}}}, namespace="ns")
@@ -339,7 +339,7 @@ class Failing:
 
 class FailureTests(unittest.TestCase):
     def test_a_failing_callback_fails_the_trial_and_is_journalled(self):
-        template = yaml.safe_load((ROOT / "src" / "managing_system/config.yaml").read_text())
+        template = yaml.safe_load((ROOT / "src" / "maplek/config.yaml").read_text())
         config = trial_config(template, namespace=fresh_namespace("failure"))
         ss.set_core(Failing())
         with tempfile.TemporaryDirectory() as directory:

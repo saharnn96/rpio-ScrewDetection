@@ -38,7 +38,7 @@ observer**: it must not publish MAPLE-K events or write MAPLE-K knowledge.
 
 rpclpy publishes each event to the **bare event-key pub/sub channel**
 (`anomaly_detected`, *not* `/anomaly_detected` — the `topic:` entries in
-`managing_system/config.yaml` are not what is on the wire) with a JSON
+`maplek/config.yaml` are not what is on the wire) with a JSON
 `{uid, timestamp}` payload:
 
 | LOLA stream | redis pub/sub channel | emitted by |
@@ -54,7 +54,7 @@ rpclpy publishes each event to the **bare event-key pub/sub channel**
 ### Knowledge → sampled value streams
 
 Knowledge objects are **pickled Python instances** stored under their class
-name as the redis key (classes in `managing_system/messages.py`; rpclpy
+name as the redis key (classes in `maplek/messages.py`; rpclpy
 stamps `uid`/`timestamp` on write). At every tick, each stream carries the
 latest stored value:
 
@@ -129,7 +129,7 @@ sees the values that event refers to.
 ## 3. Parameters
 
 The first block of `out` constants in `maple_k.lola` **must mirror
-`Adaptation_Config` in `managing_system/config.yaml`** (they are the
+`Adaptation_Config` in `maplek/config.yaml`** (they are the
 deployed adaptation policy):
 
 | LOLA constant | config.yaml key | current value |
@@ -137,7 +137,7 @@ deployed adaptation policy):
 | `entropy_window_size` | `entropy_window_size` | 10 |
 | `entropy_threshold` | `entropy_threshold` | 0.35 |
 | `max_replans` | `max_replans` | 3 |
-| `min_model_id`/`max_model_id` | model ids in `managed_system` | 1–4 |
+| `min_model_id`/`max_model_id` | model ids in `detection` | 1–4 |
 
 The remaining constants (deadlines, grace periods, stability window,
 brightness bounds) are RV-specific tuning and can be adjusted freely; the

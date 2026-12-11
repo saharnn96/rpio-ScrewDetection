@@ -55,9 +55,9 @@ def record_v2(entropy, ticks):
         directory = pathlib.Path(directory)
         trial = module.record(directory, 'trial', ticks, entropy, 'latency-v2-basis')
         text = (directory / trial.journal_file).read_text()
-        return text, {'core_swaps':list(module.sys.modules['managed_system.core'].CORE.swaps),
+        return text, {'core_swaps':list(module.sys.modules['detection.core'].CORE.swaps),
                       'cycles':ticks, 'trial':trial.__dict__,
-                      'capture_path':'current managing_system callbacks + generic RPIO reference journal'}
+                      'capture_path':'current maplek callbacks + generic RPIO reference journal'}
 
 
 def _encode(record: Mapping[str, Any]) -> bytes:
@@ -300,8 +300,8 @@ def source_hashes():
         loaded = pathlib.Path(package.__file__).resolve().parent
         if loaded != RPIO / name:
             raise RuntimeError(f'{name} imported from {loaded}, not selected RPIO checkout; set PYTHONPATH')
-    files=[pathlib.Path(__file__).resolve(), CASE_STUDY/'docs/evaluation/common/actual_workload.py', CASE_STUDY/'src/rpio_screw_detection/simulation.py']
-    for directory in (CASE_STUDY/'src/managing_system', CASE_STUDY/'src/managed_system', RPIO/'rpio_observation', RPIO/'rpclpy'):
+    files=[pathlib.Path(__file__).resolve(), CASE_STUDY/'docs/evaluation/common/actual_workload.py', CASE_STUDY/'src/screw_app/simulation.py']
+    for directory in (CASE_STUDY/'src/maplek', CASE_STUDY/'src/detection', RPIO/'rpio_observation', RPIO/'rpclpy'):
         files.extend(p for p in directory.rglob('*') if p.suffix in ('.py','.json','.yaml'))
     return {str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(set(files))}
 
@@ -393,7 +393,7 @@ def generate(out: pathlib.Path, long_cycles: Optional[int] = None) -> Dict[str, 
         "cases": cases,
         "producer": {
             "case_study": str(CASE_STUDY), "case_study_revision": case_study_rev,
-            "path": "latest managing_system callbacks + generic RPIO classic reference journal over LocalBus",
+            "path": "latest maplek callbacks + generic RPIO classic reference journal over LocalBus",
             "generator": "workloads.py", "facts": facts, "rpio_revision": _git(RPIO), "source_files_sha256": captured_sources,
         },
     }

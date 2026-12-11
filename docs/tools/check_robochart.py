@@ -180,7 +180,7 @@ def main():
     if diff:
         raise SystemExit("\n".join(diff))
     files = render_runtime(actual)
-    bindings = ROOT / "src/managing_system/bindings"
+    bindings = ROOT / "src/maplek/bindings"
     if args.write_python:
         bindings.mkdir(exist_ok=True)
         for name, text in files.items():

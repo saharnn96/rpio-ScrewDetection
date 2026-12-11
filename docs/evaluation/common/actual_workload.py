@@ -83,15 +83,15 @@ class ScriptedCore:
 def record(directory: pathlib.Path, name: str, ticks: int, entropy, namespace_prefix: str):
     """Run one local-transport observed trial; return its TrialRecord."""
     import yaml
-    from managed_system import core as ss
-    from managing_system.messages import InPlanning
-    from managing_system.nodes import build_nodes
-    from managing_system.observation_trial import (
+    from detection import core as ss
+    from maplek.messages import InPlanning
+    from maplek.nodes import build_nodes
+    from maplek.observation_trial import (
         ObservedTrial, driver_config, fresh_namespace, trial_config)
-    from rpio_screw_detection.simulation import SensorPublisher
+    from screw_app.simulation import SensorPublisher
 
     ss.set_core(ScriptedCore(entropy))
-    config = trial_config(yaml.safe_load((REPO / "src" / "managing_system/config.yaml").read_text()),
+    config = trial_config(yaml.safe_load((REPO / "src" / "maplek/config.yaml").read_text()),
                           namespace=fresh_namespace(namespace_prefix), transport="local")
     trial = ObservedTrial.open(config, directory, name)
     driver = None

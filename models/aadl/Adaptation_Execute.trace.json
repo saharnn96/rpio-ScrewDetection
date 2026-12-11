@@ -4,27 +4,27 @@
   "package": "Adaptation_Execute",
   "elements": {
     "Adaptation_Execute.impl.t0": {
-      "source": "src/managing_system/execute.py",
+      "source": "src/maplek/execute.py",
       "callback": "Execute.executer",
       "from": "Idle",
       "to": "CheckAuthorization"
     },
     "Adaptation_Execute.impl.t1": {
-      "source": "src/managing_system/execute.py",
+      "source": "src/maplek/execute.py",
       "callback": "Execute.executer",
       "from": "CheckAuthorization",
       "to": "Idle",
       "guard": "else"
     },
     "Adaptation_Execute.impl.t2": {
-      "source": "src/managing_system/execute.py",
+      "source": "src/maplek/execute.py",
       "callback": "Execute.executer",
       "from": "CheckAuthorization",
       "to": "SwapModel",
       "guard": "authorized /\\ has_candidate /\\ not acknowledged"
     },
     "Adaptation_Execute.impl.t3": {
-      "source": "src/managing_system/execute.py",
+      "source": "src/maplek/execute.py",
       "callback": "Execute.executer",
       "from": "SwapModel",
       "to": "Idle"

@@ -17,7 +17,7 @@ reference and is not modified.
 
 ```
    ┌──────────────────────────────────────────────────────┐
-   │  MANAGING SYSTEM              src/managing_system/       │
+   │  MANAGING SYSTEM              src/maplek/       │
    │  The five rpclpy Nodes: Monitor, Analysis, Plan,     │  one module per node
    │  Legitimate, Execute. Knowledge classes (the K).     │  messages.py
    │  Adaptation policy (thresholds, window, candidate).  │  config.yaml
@@ -27,7 +27,7 @@ reference and is not modified.
                    │         append_rolling_image(), log_knowledge()
                    │ effectors: swap_model()
    ┌───────────────▼───────────────────┴──────────────────┐
-   │  MANAGED SYSTEM               src/managed_system/        │
+   │  MANAGED SYSTEM               src/detection/        │
    │  ScrewDetectionCore (application primitives +        │  core.py
    │  coordinate transforms + the probe/effector surface).│
    │  Hardware adapters:                                  │  adapters/sim.py
@@ -47,9 +47,9 @@ reference and is not modified.
    outbound) nor a node of the loop (it exists only for the pendant).
 ```
 
-**Debug rule of thumb:** adaptation logic bug → the corresponding node module in `src/managing_system/`.
-Wrong detection or coordinate math → `src/managed_system/core.py` or an adapter.
-Camera / robot / model not talking → `src/managed_system/adapters/` only.
+**Debug rule of thumb:** adaptation logic bug → the corresponding node module in `src/maplek/`.
+Wrong detection or coordinate math → `src/detection/core.py` or an adapter.
+Camera / robot / model not talking → `src/detection/adapters/` only.
 Pendant call failing → `bridge.py` (grep `xmlrpc_errors.log` for the
 `[rpc:xxxxxxxx]` id shown on the pendant).
 
@@ -102,7 +102,7 @@ Change the box lighting by hand mid-run to trigger the adaptation.
    * the hand-eye calibration
      (`screw_detection/python/camera_robot_calibration/screwdriver_tcp/CalibData/`),
    * the model weights.
-3. **Configure** `src/managed_system/config.yaml`: set `robot_ip`, check
+3. **Configure** `src/detection/config.yaml`: set `robot_ip`, check
    `xmlrpc_port`, and point `detector.model_paths` ids 1 and 2 at your two
    lighting-calibrated closeup `.pt` files (the in-code defaults are
    fixture-weight stand-ins).
@@ -169,7 +169,7 @@ only when its nodes carry an `Observation_Config`; the default simulation is not
 
 ## Simulation notes
 
-The sim adapters (`src/managed_system/adapters/sim.py`) satisfy the same
+The sim adapters (`src/detection/adapters/sim.py`) satisfy the same
 interfaces as the real ones. `SimulatedCamera` renders a synthetic scene
 whose background dims after tick 12 — that brightness swing is the "lighting
 change" driving the adaptation. `SimulatedDetector` computes screw entropy
@@ -205,11 +205,11 @@ runs the whole chain inline.
 | **K** Knowledge | (shared) | — | `knowledge_log.csv` appended per swap | — |
 
 The adaptation parameters each node uses (window, threshold, candidate id,
-budget) come from `Adaptation_Config` in `src/managing_system/config.yaml`,
+budget) come from `Adaptation_Config` in `src/maplek/config.yaml`,
 applied by `build_nodes()`.
 
 The full event wiring (who publishes/consumes which event, topics, QoS)
-lives in `src/managing_system/config.yaml` and is summarized in its header
+lives in `src/maplek/config.yaml` and is summarized in its header
 comment.
 
 ---
@@ -218,7 +218,7 @@ comment.
 
 | # | Task | Files to touch |
 |---|---|---|
-| 1 | Point ids 1/2 at the real closeup weights (in-code defaults are fixture stand-ins) | `src/managed_system/config.yaml` |
-| 2 | Segmentation model (screen/screen_frame obj_types) not ported — those pendant calls raise a Fault | `src/managed_system/adapters/real.py`, `core.py` |
-| 3 | Brightness-variant closeup models + auto-exposure from the original are not ported | `src/managed_system/adapters/real.py` |
-| 4 | (Optional) smarter Plan policy with more than one candidate model | `src/managing_system/plan.py` |
+| 1 | Point ids 1/2 at the real closeup weights (in-code defaults are fixture stand-ins) | `src/detection/config.yaml` |
+| 2 | Segmentation model (screen/screen_frame obj_types) not ported — those pendant calls raise a Fault | `src/detection/adapters/real.py`, `core.py` |
+| 3 | Brightness-variant closeup models + auto-exposure from the original are not ported | `src/detection/adapters/real.py` |
+| 4 | (Optional) smarter Plan policy with more than one candidate model | `src/maplek/plan.py` |

@@ -1,7 +1,7 @@
-from managing_system.bindings.analysis import Analysis
-from managing_system.bindings.execute import Execute
-from managing_system.bindings.legitimate import Legitimate
-from managing_system.bindings.plan import Plan
+from maplek.bindings.analysis import Analysis
+from maplek.bindings.execute import Execute
+from maplek.bindings.legitimate import Legitimate
+from maplek.bindings.plan import Plan
 
 
 def test_anomaly_requires_a_full_window_above_threshold():

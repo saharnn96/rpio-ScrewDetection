@@ -48,11 +48,11 @@ From the repository root, run::
 
 This command transforms both RoboChart models, reloads the refined AADL,
 checks it against the reference, and writes
-``src/managing_system/bindings/``. Omit ``--write-python``
+``src/maplek/bindings/``. Omit ``--write-python``
 to regenerate in memory and check the packaged bindings for drift.
 
 Each callback has its own generated binding module and its own implementation
-module under ``src/managing_system/``. Shared Knowledge records live in
+module under ``src/maplek/``. Shared Knowledge records live in
 ``messages.py``. The generated classes register dispatch callbacks, publish modelled events,
 and define the node construction order used by all three deployments.
 The generated classes evaluate the branch guards. The callbacks supply their

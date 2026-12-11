@@ -89,9 +89,9 @@ def freeze_subject(args):
     # Future capture rounds import a private producer/application snapshot.
     application = subject / 'application'
     application.mkdir()
-    for name in ('managed_system', 'managing_system'):
+    for name in ('detection', 'maplek'):
         shutil.copytree(STUDY / 'src' / name, application / name, ignore=shutil.ignore_patterns('__pycache__'))
-    shutil.copytree(STUDY / 'src/rpio_screw_detection', application / 'rpio_screw_detection',
+    shutil.copytree(STUDY / 'src/screw_app', application / 'screw_app',
                     ignore=shutil.ignore_patterns('__pycache__'))
     rpio = subject / 'rpio'
     rpio.mkdir()

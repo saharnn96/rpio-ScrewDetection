@@ -35,9 +35,9 @@ import numpy as np
 
 from testutil import SkipCheck, run_checks, flush_redis, track_nodes, shutdown_nodes
 
-from managed_system import core as ss
-from managed_system.core import ScrewDetectionCore, DetectionResult, DetectionClasses
-from managed_system.adapters.sim import SimulatedRTDE
+from detection import core as ss
+from detection.core import ScrewDetectionCore, DetectionResult, DetectionClasses
+from detection.adapters.sim import SimulatedRTDE
 
 # The synchronous UR pendant surface (original screwSegmentation.py, port 50000).
 EXPECTED_RPC_SURFACE = {
@@ -143,9 +143,9 @@ def _get_ctx():
         return _ctx
     flush_redis()  # raises SkipCheck when no redis server is reachable
 
-    from managing_system.nodes import build_nodes
-    from rpio_screw_detection.simulation import _load_managing_config
-    from rpio_screw_detection.bridge import RobotBridge, build_server
+    from maplek.nodes import build_nodes
+    from screw_app.simulation import _load_managing_config
+    from screw_app.bridge import RobotBridge, build_server
 
     detector = ScriptedBridgeDetector()
     core = ScrewDetectionCore(
@@ -201,7 +201,7 @@ def rpc_surface_matches_original():
 
 def rpc_take_and_detect():
     """take_new_image_and_detect completes a MAPLE-K cycle and returns None."""
-    from managing_system.messages import FrameRef, Detections
+    from maplek.messages import FrameRef, Detections
     ctx = _get_ctx()
     ctx["detector"].mode = "objects"
 
@@ -274,7 +274,7 @@ def rpc_aux_surface():
 def rpc_fault_correlation():
     """Errors become Faults with a correlation id that is in the log file,
     and the server keeps serving afterwards."""
-    from rpio_screw_detection.bridge import _RPC_LOG_FILENAME
+    from screw_app.bridge import _RPC_LOG_FILENAME
     ctx = _get_ctx()
     client = ctx["client"]
 

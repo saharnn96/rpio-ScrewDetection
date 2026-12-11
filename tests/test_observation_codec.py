@@ -2,7 +2,7 @@
 
 import unittest
 
-from managing_system.observation_codec import CODEC
+from maplek.observation_codec import CODEC
 
 
 class ObservationCodecTests(unittest.TestCase):

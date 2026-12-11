@@ -43,4 +43,4 @@ activation, evidence that disagrees with the outcome) are TC's
 each event cites and which publications each outcome requires) are DSRV in
 [`docs/trustworthiness_specs/screw-detection/evidence.dsrv`](https://github.com/saharnn96/rpio-ScrewDetection/blob/arch/docs/trustworthiness_specs/screw-detection/evidence.dsrv), over the
 types generated from
-[`observation_schema.json`](https://github.com/saharnn96/rpio-ScrewDetection/blob/arch/src/managing_system/observation_schema.json).
+[`observation_schema.json`](https://github.com/saharnn96/rpio-ScrewDetection/blob/arch/src/maplek/observation_schema.json).

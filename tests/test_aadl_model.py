@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_callback_event_ports_match_deployment_configuration():
-    config = yaml.safe_load((ROOT / "src/managing_system/config.yaml").read_text())
+    config = yaml.safe_load((ROOT / "src/maplek/config.yaml").read_text())
     model = json.loads((ROOT / "models/aadl/model.aadl.json").read_text())
     packages = {package["name"]: package for package in model["packages"]}
     for role in ("Monitor", "Analysis", "Plan", "Legitimate", "Execute"):
@@ -30,7 +30,7 @@ def test_managing_nodes_use_their_modelled_core_services():
         name = "Adaptation_" + ("Analyse" if role == "Analysis" else role)
         features = packages[name]["public_types"][name]["features"].values()
         services = {f["name"] for f in features if f["$type"] == "SubprogramAccess"}
-        module = ROOT / "src/managing_system" / (role.lower() + ".py")
+        module = ROOT / "src/maplek" / (role.lower() + ".py")
         used = {node.attr for node in ast.walk(ast.parse(module.read_text()))
                 if isinstance(node, ast.Attribute) and ast.unparse(node.value) == "ss.CORE"}
         assert used == services, role

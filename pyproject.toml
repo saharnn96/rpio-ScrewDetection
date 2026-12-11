@@ -18,9 +18,9 @@ dependencies = [
 ]
 
 [project.scripts]
-screw-detection-sim = "rpio_screw_detection.simulation:cli"
-screw-detection-lightbox = "rpio_screw_detection.lightbox_main:main"
-screw-detection-real = "rpio_screw_detection.real_main:main"
+screw-detection-sim = "screw_app.simulation:cli"
+screw-detection-lightbox = "screw_app.lightbox_main:main"
+screw-detection-real = "screw_app.real_main:main"
 
 [dependency-groups]
 dev = ["pytest", {include-group = "doc"}]
@@ -31,9 +31,9 @@ where = ["src"]
 namespaces = false
 
 [tool.setuptools.package-data]
-managed_system = ["config.yaml", "record_configuration.xml"]
-"managed_system.adapters" = ["lightbox_models/*.pt"]
-managing_system = ["config.yaml", "observation_schema.json"]
+detection = ["config.yaml", "record_configuration.xml"]
+"detection.adapters" = ["lightbox_models/*.pt"]
+maplek = ["config.yaml", "observation_schema.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

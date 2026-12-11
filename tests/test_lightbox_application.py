@@ -20,8 +20,8 @@ import numpy as np
 
 from testutil import SkipCheck, run_checks, get_camera, close_camera
 
-from managed_system.core import ScrewDetectionCore, DetectionClasses
-from managed_system.adapters.lightbox import LightboxRTDE, build_lightbox_detector
+from detection.core import ScrewDetectionCore, DetectionClasses
+from detection.adapters.lightbox import LightboxRTDE, build_lightbox_detector
 
 OUT_DIR = tempfile.mkdtemp(prefix="lightbox_app_test_")
 WINDOW = 4

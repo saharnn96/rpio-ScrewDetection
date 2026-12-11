@@ -23,7 +23,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from managed_system.adapters.lightbox import LightboxDetector
+from detection.adapters.lightbox import LightboxDetector
 
 DEFAULT_ROLLING = os.path.join(".", "_lightbox_out",
                                "entropy_rolling_average_images")

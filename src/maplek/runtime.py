@@ -39,8 +39,9 @@ class MapleNode(Node):
         self.message_manager.subscribe(self._reply_topic, self._receive_reply)
 
     def register_event_callback(self, event_key, callback):
+        wire_topic = self.config.get("input_topics", {}).get(event_key, event_key)
         if self._observation is None:
-            return super().register_event_callback(event_key, callback)
+            return super().register_event_callback(wire_topic, callback)
         observed = self._observation.wrap("event", event_key, callback)
 
         def supervise(message):
@@ -56,7 +57,7 @@ class MapleNode(Node):
                     self.message_manager.publish(
                         f"{service_topic(self.config)}/failure", json.dumps(failure))
 
-        self.event_manager.subscribe(event_key, supervise)
+        self.event_manager.subscribe(wire_topic, supervise)
 
     def _receive_reply(self, message):
         reply = json.loads(message)

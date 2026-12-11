@@ -54,7 +54,7 @@ class SensorPublisher(Node):
         self._name = "Sensor"
         self.run_id = (config or {}).get("run_id") or corr.uuid.uuid4().hex
         self._cycles = {}
-        self._terminals = set()
+        self._terminals = {}
         self._lock = threading.Lock()
         self.active_model = 1
         self.register_event_callback(event_key="cycle_completed", callback=self._finish)
@@ -71,9 +71,7 @@ class SensorPublisher(Node):
         data = json.loads(msg) if isinstance(msg, str) else msg
         with self._lock:
             if data.get("run_id") == self.run_id and data.get("cycle_id") in self._cycles:
-                self._terminals.add((data["cycle_id"], data["episode_id"]))
-                if "model_id" in data:
-                    self.active_model = data["model_id"]
+                self._terminals[(data["cycle_id"], data["episode_id"])] = data.get("model_id")
 
     def emit(self, detection_type, tcp_pose):
         payload = corr.identity(run_id=self.run_id, cycle_id=corr.uuid.uuid4().hex)
@@ -93,8 +91,11 @@ class SensorPublisher(Node):
             with self._lock:
                 for cycle, episode in tuple(self._cycles.items()):
                     if episode == "" or (cycle, episode) in self._terminals:
+                        model = self._terminals.get((cycle, episode))
+                        if model is not None:
+                            self.active_model = model
                         del self._cycles[cycle]
-                        self._terminals = {key for key in self._terminals if key[0] != cycle}
+                        self._terminals = {key: value for key, value in self._terminals.items() if key[0] != cycle}
                 if not self._cycles:
                     return
                 if all(value is not None for value in self._cycles.values()) and retry_held and retry_held():
@@ -171,7 +172,7 @@ def observed_main(out, num_ticks=24, redis=None, on_open=None):
         if sensor is not None:
             sensor.shutdown()
     record = trial.finish({"name": "simulation", "ticks": num_ticks,
-                           "final_model": trial.current(ActiveModel).model_id})
+                           "final_model": sensor.active_model})
     print(f"Journal {record.journal_file}: {record.record_count} records, "
           f"sha256 {record.sha256}")
     return record

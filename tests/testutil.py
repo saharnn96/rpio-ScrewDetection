@@ -138,16 +138,15 @@ def wait_until(predicate, timeout=15.0, interval=0.05):
 
 
 class EventCounter:
-    """Counts bus events per key via a redis pub/sub listener thread."""
+    """Count events received through the same rpclpy transport as the roles."""
 
     def __init__(self, *event_keys):
+        from rpclpy.CommunicationManager import CommunicationManager
         self.events = {key: [] for key in event_keys}
-        self._pubsub = get_redis().pubsub(ignore_subscribe_messages=True)
-        self._pubsub.subscribe(**{
-            key: (lambda msg, key=key: self.events[key].append(msg["data"]))
-            for key in event_keys
-        })
-        self._thread = self._pubsub.run_in_thread(sleep_time=0.01, daemon=True)
+        self.bus = CommunicationManager({"protocol": "redis", "host": REDIS_HOST, "port": REDIS_PORT})
+        for key in event_keys:
+            self.bus.subscribe(key, self.events[key].append)
+        self.bus.start()
 
     def count(self, event_key):
         return len(self.events[event_key])
@@ -158,11 +157,7 @@ class EventCounter:
                                timeout=timeout))
 
     def close(self):
-        # Stop and JOIN the worker before closing the pubsub socket -
-        # closing first makes the poll loop die with socket errors.
-        self._thread.stop()
-        self._thread.join(timeout=2)
-        self._pubsub.close()
+        self.bus.stop()
 
 
 _live_nodes = []

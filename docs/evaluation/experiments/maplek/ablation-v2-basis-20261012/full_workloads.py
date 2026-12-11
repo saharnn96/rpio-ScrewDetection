@@ -74,27 +74,32 @@ class ScriptedCore:
 
 class DeliverySchedule:
     """Hold already admitted retry emissions until an intervening sensor cycle."""
-    def __init__(self, interleaved):
+    def __init__(self, interleaved, config):
         self.interleaved = interleaved
         self.pending = []
         self.deliveries = []
         self.lock = threading.Lock()
+        plan = config["Plan_Config"]
+        namespace = plan["Observation_Config"]["namespace"]
+        self.release_topic = f"{namespace}/scheduled/plan_rejected"
+        self.bus = CommunicationManager(plan["Event_Manager_Config"])
+        if interleaved:
+            plan["input_topics"] = {"plan_rejected": self.release_topic}
+            self.bus.subscribe("plan_rejected", self.receive)
+
+    def receive(self, message):
+        with self.lock:
+            self.pending.append(message)
 
     @contextlib.contextmanager
     def installed(self):
-        original = CommunicationManager.publish
-        def publish(manager, topic, message=''):
-            if self.interleaved and topic == 'plan_rejected':
-                with self.lock:
-                    self.pending.append((manager, topic, message))
-                return
-            return original(manager, topic, message)
-        CommunicationManager.publish = publish
-        self.original = original
+        if self.interleaved:
+            self.bus.start()
         try:
             yield self
         finally:
-            CommunicationManager.publish = original
+            if self.interleaved:
+                self.bus.stop()
 
     def has_pending(self):
         with self.lock:
@@ -102,9 +107,9 @@ class DeliverySchedule:
 
     def deliver(self):
         with self.lock:
-            manager, topic, message = self.pending.pop(0)
-        self.deliveries.append({'topic': topic, 'wire': json.loads(message)})
-        self.original(manager, topic, message)
+            message = self.pending.pop(0)
+        self.deliveries.append({'topic': 'plan_rejected', 'wire': json.loads(message)})
+        self.bus.publish(self.release_topic, message)
 
 
 class Driver:
@@ -205,7 +210,7 @@ def run(name, transport, directory, redis=None, injection=None):
     trial = ObservedTrial.open(config, directory)
     sensor = None
     server = CoreServer(config["Monitor_Config"], core).start()
-    schedule = DeliverySchedule(name.endswith('_interleaved'))
+    schedule = DeliverySchedule(name.endswith('_interleaved'), config)
     try:
         with schedule.installed():
             trial.build(build_nodes)

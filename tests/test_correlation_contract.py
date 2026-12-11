@@ -2,8 +2,8 @@
 
 The five nodes run without ``Observation_Config`` on a private in-process
 LocalBus and Knowledge store; a plain recorder node collects every published
-payload. Callbacks are driven one at a time (the nodes are started but do not
-register their callbacks), so each assertion names exactly one decision.
+payload. Each step starts one role's event listener and publishes its trigger through
+rpclpy, so each assertion names exactly one decision.
 No Redis or camera is simulated as 'validated'.
 
 The observed journal of the same callbacks is tested by
@@ -107,7 +107,7 @@ class Recorder(Node):
 
 
 class UnobservedLoop(unittest.TestCase):
-    """Five unregistered, started nodes plus a recorder on a private bus."""
+    """Five roles with independently stepped event listeners on a private bus."""
 
     def setUp(self):
         logging.disable(logging.CRITICAL)
@@ -126,6 +126,10 @@ class UnobservedLoop(unittest.TestCase):
         self.plan, self.legit, self.execute = (self.node(Plan), self.node(Legitimate),
                                                self.node(Execute))
 
+        for role in (self.monitor, self.analysis, self.plan, self.legit, self.execute):
+            role.register_callbacks()
+            role.event_manager.stop()
+
     def node(self, cls):
         node = cls(copy.deepcopy(self.section))
         node.start()
@@ -139,20 +143,20 @@ class UnobservedLoop(unittest.TestCase):
     def event(self, name):
         return next(msg for key, msg in reversed(self.events) if key == name)
 
-    def call(self, node, callback, message):
-        """Run one callback and fail if it raised (the unobserved policy only logs)."""
-        result = getattr(node, callback)(message)
-        self.assertIsNotNone(result,
-                      f"{type(node).__name__}.{callback} raised (logged and swallowed)")
-        return result
+    def deliver(self, role, topic, message):
+        role.event_manager.start()
+        try:
+            self.recorder.publish_event(topic, dict(message))
+        finally:
+            role.event_manager.stop()
 
     def knowledge(self, cls):
         return self.monitor.read_knowledge(cls)
 
     def begin(self, cycle="cycle-1"):
         context = corr.identity(cycle_id=cycle)
-        self.call(self.monitor, "monitor", dict(context, detection_type="pc_screen", tcp_pose={}))
-        self.call(self.analysis, "analysis", self.event("observation_recorded"))
+        self.deliver(self.monitor, "sensor_data_received", dict(context, detection_type="pc_screen", tcp_pose={}))
+        self.deliver(self.analysis, "observation_recorded", self.event("observation_recorded"))
         return self.event("anomaly_detected")
 
 
@@ -168,11 +172,11 @@ class ContractTests(UnobservedLoop):
         # "previous command" Execute looks up (an observed read returns None).
         self.monitor.write_knowledge(m.ActionCommand())
         anomaly = self.begin()
-        self.call(self.plan, "planner", anomaly)
+        self.deliver(self.plan, "anomaly_detected", anomaly)
         proposal = self.event("plan_generated")
-        self.call(self.legit, "legitimizer", proposal)
+        self.deliver(self.legit, "plan_generated", proposal)
         accepted = self.event("plan_validated")
-        self.call(self.execute, "executer", accepted)
+        self.deliver(self.execute, "plan_validated", accepted)
         executed = self.event("plan_executed")
         for payload in (anomaly, proposal, accepted, executed):
             self.assertEqual(payload["run_id"], self.section["run_id"])
@@ -189,7 +193,7 @@ class ContractTests(UnobservedLoop):
         self.assertIs(self.knowledge(m.InPlanning).in_planning, False)
         self.assertEqual(self.knowledge(m.EntropyHistory).values, [])
         # A duplicate delivery of the acknowledged attempt is not applied again.
-        self.call(self.execute, "executer", accepted)
+        self.deliver(self.execute, "plan_validated", accepted)
         self.assertEqual(self.core.swaps, [2])
         self.assertEqual([k for k, _ in self.events].count("plan_executed"), 1)
 
@@ -199,19 +203,19 @@ class ContractTests(UnobservedLoop):
         self.monitor.write_knowledge(active)
         self.core.entropies[2] = 0.9
         self.begin()
-        self.call(self.plan, "planner", self.event("anomaly_detected"))
+        self.deliver(self.plan, "anomaly_detected", self.event("anomaly_detected"))
         self.assertEqual(self.knowledge(m.CandidateModel).model_id, 1)
 
     def test_fresh_episode_resets_terminal_counter(self):
         self.core.entropies[2] = 0.95
         self.legit.max_replans = 1
         first = self.begin()
-        self.call(self.plan, "planner", first)
+        self.deliver(self.plan, "anomaly_detected", first)
         first_attempt = self.event("plan_generated")["attempt_id"]
-        self.call(self.legit, "legitimizer", self.event("plan_generated"))
-        self.call(self.plan, "planner", self.event("plan_rejected"))
+        self.deliver(self.legit, "plan_generated", self.event("plan_generated"))
+        self.deliver(self.plan, "plan_rejected", self.event("plan_rejected"))
         self.assertNotEqual(first_attempt, self.event("plan_generated")["attempt_id"])
-        self.call(self.legit, "legitimizer", self.event("plan_generated"))
+        self.deliver(self.legit, "plan_generated", self.event("plan_generated"))
         self.assertEqual(self.knowledge(m.ReplanningCounter).count, 2)
         self.assertEqual(self.event("adaptation_aborted")["reason"], "replan_budget_exhausted")
         self.assertIs(self.knowledge(m.InPlanning).in_planning, False)
@@ -222,22 +226,22 @@ class ContractTests(UnobservedLoop):
 
     def test_relaxed_or_gate_preserved(self):
         self.begin()
-        self.call(self.plan, "planner", self.event("anomaly_detected"))
+        self.deliver(self.plan, "anomaly_detected", self.event("anomaly_detected"))
         # Improving but still degraded remains allowed by PRODUCTION policy.
         self.core.entropies[2] = 0.8
-        self.call(self.legit, "legitimizer", self.event("plan_generated"))
+        self.deliver(self.legit, "plan_generated", self.event("plan_generated"))
         self.assertTrue(self.knowledge(m.LegitResult).is_legit)
         current = self.knowledge(m.RunningAvgEntropy)
         current.value = 0.05
         self.monitor.write_knowledge(current)
         self.core.entropies[2] = 0.1
-        self.call(self.legit, "legitimizer", self.event("plan_generated"))
+        self.deliver(self.legit, "plan_generated", self.event("plan_generated"))
         self.assertTrue(self.knowledge(m.LegitResult).is_legit)
 
     def test_no_distinct_candidate_aborts_without_self_swap(self):
         self.core.adaptive_model_ids = lambda: (1,)
         self.begin()
-        self.call(self.plan, "planner", self.event("anomaly_detected"))
+        self.deliver(self.plan, "anomaly_detected", self.event("anomaly_detected"))
         self.assertEqual(self.event("adaptation_aborted")["reason"], "no_distinct_candidate")
         self.assertFalse(self.knowledge(m.InPlanning).in_planning)
         self.assertFalse(any(k == "plan_generated" for k, _ in self.events))
@@ -255,9 +259,9 @@ class ContractTests(UnobservedLoop):
 
     def test_missing_entropy_is_not_zero(self):
         self.core.entropies[1] = None
-        self.call(self.monitor, "monitor",
+        self.deliver(self.monitor, "sensor_data_received",
                   dict(corr.identity(cycle_id="empty"), detection_type="pc_screen"))
-        self.call(self.analysis, "analysis", self.event("observation_recorded"))
+        self.deliver(self.analysis, "observation_recorded", self.event("observation_recorded"))
         self.assertIsNone(self.knowledge(m.Detections).screw_entropy)
         self.assertEqual(self.knowledge(m.EntropyHistory).values, [])
         self.assertIsNone(self.knowledge(m.RunningAvgEntropy).value)
@@ -292,11 +296,12 @@ class ContractTests(UnobservedLoop):
             self.recorder.publish_event("cycle_completed", message)
             if not terminal_first:
                 self.recorder.publish_event("adaptation_aborted", dict(message, cycle_id="old"))
-                self.recorder.publish_event("plan_executed", dict(message, episode_id="old"))
+                self.recorder.publish_event("plan_executed", dict(message, episode_id="old", model_id=99))
                 with self.assertRaises(TimeoutError):
                     sensor.wait_idle(timeout=0.02)
                 self.recorder.publish_event("adaptation_aborted", message)
             sensor.wait_idle(timeout=0.1)
+            self.assertEqual(sensor.active_model, 1)
 
     def test_pendant_ignores_foreign_completions_and_preserves_analysis_output(self):
         bridge = self.node(RobotBridge)
@@ -330,9 +335,9 @@ class ContractTests(UnobservedLoop):
 
     def test_stale_trigger_identity_is_not_laundered(self):
         self.begin()
-        self.call(self.plan, "planner", self.event("anomaly_detected"))
+        self.deliver(self.plan, "anomaly_detected", self.event("anomaly_detected"))
         stale = dict(self.event("plan_generated"), attempt_id="stale-attempt")
-        self.call(self.legit, "legitimizer", stale)
+        self.deliver(self.legit, "plan_generated", stale)
         result = self.knowledge(m.LegitResult)
         self.assertEqual(result.attempt_id, "stale-attempt")
         self.assertNotEqual(result.attempt_id, self.knowledge(m.CandidateModel).attempt_id)
@@ -340,14 +345,14 @@ class ContractTests(UnobservedLoop):
 
     def test_validation_manifest_and_missing_inference(self):
         self.begin()
-        self.call(self.plan, "planner", self.event("anomaly_detected"))
-        self.call(self.legit, "legitimizer", self.event("plan_generated"))
+        self.deliver(self.plan, "anomaly_detected", self.event("anomaly_detected"))
+        self.deliver(self.legit, "plan_generated", self.event("plan_generated"))
         result = self.knowledge(m.LegitResult)
         self.assertTrue(result.evidence_complete)
         self.assertTrue(result.evidence_matches_window)
         self.assertEqual(result.evidence_count, 1)
         self.core.entropies[2] = None
-        self.call(self.legit, "legitimizer", self.event("plan_generated"))
+        self.deliver(self.legit, "plan_generated", self.event("plan_generated"))
         result = self.knowledge(m.LegitResult)
         self.assertFalse(result.evidence_complete)
         self.assertFalse(result.is_legit)

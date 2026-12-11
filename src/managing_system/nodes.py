@@ -79,7 +79,7 @@ from rpio_observation.outcomes import (
     Aborted, Accepted, Anomaly, Applied, BudgetExhausted, Generated, Monitored, NoPlan,
     Nominal, NotApplied, Rejected)
 from managing_system.runtime import safe_callback
-from managing_system import generated_bindings as bindings
+from managing_system import bindings
 
 
 # Adaptation policy defaults; overridden per deployment by the
@@ -95,7 +95,7 @@ DEFAULT_ADAPTATION = {
 # ===========================================================================
 # MONITOR
 # ===========================================================================
-class Monitor(bindings.MonitorBindings):
+class Monitor(bindings.Monitor):
     """MONITOR: capture a frame from the injected camera and announce new data."""
 
     def __init__(self, config=None, verbose=True, **options):
@@ -130,7 +130,7 @@ class Monitor(bindings.MonitorBindings):
 
         self.logger.info("MONITOR: captured %s (brightness=%.1f)",
                          os.path.basename(ref["frame_path"]), ref["brightness"])
-        self.publish_observation_recorded(frame_ref, evidence={"frame": frame_ref})
+        self.observation_recorded(frame_ref, evidence={"frame": frame_ref})
         self.service_completed("SV-01")
         return Monitored(frame_ref)
 
@@ -138,7 +138,7 @@ class Monitor(bindings.MonitorBindings):
 # ===========================================================================
 # ANALYZE
 # ===========================================================================
-class Analysis(bindings.AnalysisBindings):
+class Analysis(bindings.Analysis):
     """ANALYZE: run UQ, update the entropy window, flag anomalies."""
 
     entropy_window_size = DEFAULT_ADAPTATION["entropy_window_size"]
@@ -185,7 +185,7 @@ class Analysis(bindings.AnalysisBindings):
         # (e.g. the XMLRPC bridge serving the UR pendant) can proceed now.
         # The entropy/adaptation logic below is MAPLE-K-internal and must not
         # gate the pendant's synchronous call.
-        self.publish_detection_completed(det_msg,
+        self.detection_completed(det_msg,
                   evidence={"frame": frame_ref, "result": det_msg, "active": active})
         self.service_completed("SV-03")
 
@@ -194,12 +194,12 @@ class Analysis(bindings.AnalysisBindings):
         if not det_msg.adaptive_cycle:
             self.logger.info("ANALYZE: detection_type=%s is non-adaptive (model %s); "
                              "skipping entropy/anomaly logic", detection_type, model_id)
-            self.publish_cycle_completed(det_msg, evidence={"result": det_msg})
+            self.cycle_completed(det_msg, evidence={"result": det_msg})
             return Nominal()
 
         if screw_entropy is None:
             self.logger.info("ANALYZE: no single screw/noscrew detection; skipping entropy update")
-            self.publish_cycle_completed(det_msg, evidence={"result": det_msg})
+            self.cycle_completed(det_msg, evidence={"result": det_msg})
             return Nominal()
 
         hist = self.read_knowledge(EntropyHistory)
@@ -236,17 +236,17 @@ class Analysis(bindings.AnalysisBindings):
             self.write_knowledge(in_planning)
             self.logger.warning("ANALYZE: anomaly! avg %.3f > threshold %.3f -> trigger Plan",
                                 avg, self.entropy_threshold)
-            self.publish_anomaly_detected(in_planning,
+            self.anomaly_detected(in_planning,
                       evidence={"history": hist, "average": run_avg, "counter": counter})
             self.service_completed("SV-04")
-        self.publish_cycle_completed(det_msg, evidence={"result": det_msg})
+        self.cycle_completed(det_msg, evidence={"result": det_msg})
         return Anomaly(run_avg) if anomaly else Nominal()
 
 
 # ===========================================================================
 # PLAN
 # ===========================================================================
-class Plan(bindings.PlanBindings):
+class Plan(bindings.Plan):
     """PLAN: propose a different model / light configuration."""
 
     entropy_threshold = DEFAULT_ADAPTATION["entropy_threshold"]
@@ -272,7 +272,7 @@ class Plan(bindings.PlanBindings):
             self.service_started("SV-10")
             planning.in_planning = False
             self.write_knowledge(planning)
-            self.publish_adaptation_aborted(planning, evidence={"counter": replans},
+            self.adaptation_aborted(planning, evidence={"counter": replans},
                       reason="no_distinct_candidate")
             self.service_completed("SV-10")
             return NoPlan()
@@ -288,7 +288,7 @@ class Plan(bindings.PlanBindings):
 
         self.logger.info("PLAN: proposing candidate model %s (%s)",
                          candidate.model_id, candidate.reason)
-        self.publish_plan_generated(candidate,
+        self.plan_generated(candidate,
                   evidence={"plan": candidate, "active": active})
         self.service_completed("SV-05")
         return Generated(candidate)
@@ -297,7 +297,7 @@ class Plan(bindings.PlanBindings):
 # ===========================================================================
 # LEGITIMATE (the trustworthiness gate)
 # ===========================================================================
-class Legitimate(bindings.LegitimateBindings):
+class Legitimate(bindings.Legitimate):
     """LEGITIMATE: re-test the candidate on the last N frames before committing."""
 
     max_replans = DEFAULT_ADAPTATION["max_replans"]
@@ -364,7 +364,7 @@ class Legitimate(bindings.LegitimateBindings):
             self.logger.info("LEGITIMATE: candidate avg %.3f (current %s, "
                              "threshold %.3f) -> ACCEPT (%s)",
                              candidate_avg, cur, self.entropy_threshold, reason)
-            self.publish_plan_validated(result, evidence=verdict)
+            self.plan_validated(result, evidence=verdict)
             self.service_completed("SV-07")
             return Accepted(candidate, result)
         else:
@@ -378,7 +378,7 @@ class Legitimate(bindings.LegitimateBindings):
                 self.logger.warning("LEGITIMATE: reject (cand %s >= cur %s and >= "
                                     "threshold %.3f) -> re-plan #%d",
                                     ca, cur, self.entropy_threshold, replans.count)
-                self.publish_plan_rejected(result, evidence=verdict)
+                self.plan_rejected(result, evidence=verdict)
                 self.service_completed("SV-08")
                 return Rejected(candidate, result)
             self.service_started("SV-10")
@@ -387,7 +387,7 @@ class Legitimate(bindings.LegitimateBindings):
             self.write_knowledge(in_planning)
             self.logger.error("LEGITIMATE: reject and max replans (%d) reached -> abort",
                               self.max_replans)
-            self.publish_adaptation_aborted(result, evidence=verdict,
+            self.adaptation_aborted(result, evidence=verdict,
                       reason="replan_budget_exhausted")
             self.service_completed("SV-10")
             return Aborted(BudgetExhausted())
@@ -396,7 +396,7 @@ class Legitimate(bindings.LegitimateBindings):
 # ===========================================================================
 # EXECUTE (+ Knowledge write-back)
 # ===========================================================================
-class Execute(bindings.ExecuteBindings):
+class Execute(bindings.Execute):
     """EXECUTE: commit the validated model swap and log the cycle."""
 
     def __init__(self, config=None, verbose=True, **options):
@@ -454,7 +454,7 @@ class Execute(bindings.ExecuteBindings):
 
         self.logger.info("EXECUTE: swapped to model %s and reset entropy window",
                          result.candidate_model_id)
-        self.publish_plan_executed(cmd,
+        self.plan_executed(cmd,
                   evidence={"plan": candidate, "command": cmd, "active": active})
         self.service_completed("SV-10")
         return Applied(candidate, cmd)
@@ -486,8 +486,8 @@ def build_nodes(config, **node_options):
     corr.fresh_run()
     nodes = []
     try:
-        for cls, key in bindings.deployment_nodes():
-            node = cls(config.get(key), **node_options)
+        for cls in bindings.node_types():
+            node = cls(config.get(f"{cls.__name__}_Config"), **node_options)
             nodes.append(node)
             for param in DEFAULT_ADAPTATION:
                 if hasattr(type(node), param):

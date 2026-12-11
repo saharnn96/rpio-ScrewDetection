@@ -48,7 +48,7 @@ From the repository root, run::
 
 This command transforms both RoboChart models, reloads the refined AADL,
 checks it against the reference, and writes
-``src/managing_system/generated_bindings.py``. Omit ``--write-python``
+``src/managing_system/bindings.py``. Omit ``--write-python``
 to regenerate in memory and check the packaged bindings for drift.
 
 The generated classes register dispatch callbacks, publish modelled events,

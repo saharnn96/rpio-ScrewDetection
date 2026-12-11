@@ -178,7 +178,7 @@ def main():
     if diff:
         raise SystemExit("\n".join(diff))
     runtime = render_runtime(actual)
-    target = ROOT / "src/managing_system/generated_bindings.py"
+    target = ROOT / "src/managing_system/bindings.py"
     if args.write_python:
         target.write_text(runtime, encoding="utf-8", newline="\n")
     elif not target.exists() or target.read_text(encoding="utf-8") != runtime:

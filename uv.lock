@@ -1068,16 +1068,44 @@ wheels = [
 
 [[package]]
 name = "rpclpy"
-version = "1.0.4"
-source = { registry = "https://pypi.org/simple" }
+version = "1.0.1"
+source = { url = "https://github.com/twright/RoboSAPIENS-Adaptive-Platform/archive/0fb0c4a9cccfc5071c0ec276465064f4ff7cb682.tar.gz" }
 dependencies = [
     { name = "pyyaml" },
     { name = "redis" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/ba/31/d734f594d5538c58824f830ca85b54f38c3b2510c26040cb97da533483ee/rpclpy-1.0.4.tar.gz", hash = "sha256:27a1ed21432941f28310cd5f299fbdd3fc7ff9618a5b7a18a5aa8aa0eedafbb1", size = 150597, upload-time = "2026-11-10T16:38:22.72Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/1c/04/48531c47924f5e3f27213653febc3fbc006b9598412f9bb529e3b4da00df/rpclpy-1.0.4-py3-none-any.whl", hash = "sha256:7183002aa48f76881bdfc25caa6dea4d4b9e810a933f024b3ff946ed5a835cc9", size = 143062, upload-time = "2026-11-10T16:38:20.975Z" },
+sdist = { hash = "sha256:428e8e40c3ead7b0af03a01aa152f639dd24eb0b158be823be295ed88476a957" }
+
+[package.metadata]
+requires-dist = [
+    { name = "aerospike", marker = "extra == 'aerospike'", specifier = ">=8.0" },
+    { name = "aerospike", marker = "extra == 'all'", specifier = ">=8.0" },
+    { name = "dash", marker = "extra == 'all'", specifier = ">=2.0" },
+    { name = "dash", marker = "extra == 'dashboard'", specifier = ">=2.0" },
+    { name = "eclipse-zenoh", marker = "extra == 'all'", specifier = ">=0.10" },
+    { name = "eclipse-zenoh", marker = "extra == 'zenoh'", specifier = ">=0.10" },
+    { name = "hazelcast-python-client", marker = "extra == 'all'", specifier = ">=5.0" },
+    { name = "hazelcast-python-client", marker = "extra == 'hazelcast'", specifier = ">=5.0" },
+    { name = "kafka-python", marker = "extra == 'all'", specifier = ">=2.0" },
+    { name = "kafka-python", marker = "extra == 'kafka'", specifier = ">=2.0" },
+    { name = "paho-mqtt", marker = "extra == 'all'", specifier = ">=1.6" },
+    { name = "paho-mqtt", marker = "extra == 'mqtt'", specifier = ">=1.6" },
+    { name = "pika", marker = "extra == 'all'", specifier = ">=1.3" },
+    { name = "pika", marker = "extra == 'rabbitmq'", specifier = ">=1.3" },
+    { name = "plotly", marker = "extra == 'all'", specifier = ">=5.0" },
+    { name = "plotly", marker = "extra == 'dashboard'", specifier = ">=5.0" },
+    { name = "pyignite", marker = "extra == 'all'", specifier = ">=0.6" },
+    { name = "pyignite", marker = "extra == 'ignite'", specifier = ">=0.6" },
+    { name = "python-memcached", marker = "extra == 'all'", specifier = ">=1.59" },
+    { name = "python-memcached", marker = "extra == 'memcached'", specifier = ">=1.59" },
+    { name = "pyyaml", specifier = ">=6.0" },
+    { name = "redis", specifier = ">=4.0" },
+    { name = "tarantool", marker = "extra == 'all'", specifier = ">=0.11" },
+    { name = "tarantool", marker = "extra == 'tarantool'", specifier = ">=0.11" },
+    { name = "websocket-client", marker = "extra == 'all'", specifier = ">=1.6" },
+    { name = "websocket-client", marker = "extra == 'websocket'", specifier = ">=1.6" },
 ]
+provides-extras = ["mqtt", "rabbitmq", "kafka", "websocket", "zenoh", "memcached", "ignite", "hazelcast", "tarantool", "aerospike", "dashboard", "all"]
 
 [[package]]
 name = "rpio-screw-detection"
@@ -1119,7 +1147,7 @@ requires-dist = [
     { name = "opencv-python", specifier = ">=4.5" },
     { name = "pyyaml", specifier = ">=5.4" },
     { name = "redis", specifier = ">=4.0" },
-    { name = "rpclpy", specifier = ">=1.0.1" },
+    { name = "rpclpy", url = "https://github.com/twright/RoboSAPIENS-Adaptive-Platform/archive/0fb0c4a9cccfc5071c0ec276465064f4ff7cb682.tar.gz" },
 ]
 
 [package.metadata.requires-dev]

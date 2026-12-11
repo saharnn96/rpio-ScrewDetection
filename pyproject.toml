@@ -12,7 +12,7 @@ dependencies = [
     "numpy>=1.20",
     "opencv-python>=4.5",
     "PyYAML>=5.4",
-    "rpclpy>=1.0.1",
+    "rpclpy @ https://github.com/twright/RoboSAPIENS-Adaptive-Platform/archive/0fb0c4a9cccfc5071c0ec276465064f4ff7cb682.tar.gz",
     "redis>=4.0",
     "dash>=2.0",
 ]

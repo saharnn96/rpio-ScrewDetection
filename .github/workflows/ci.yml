@@ -12,17 +12,21 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: --health-cmd "redis-cli ping" --health-interval 2s --health-timeout 2s --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: "3.13"
       - run: uv sync --locked
-      # These two suites require the observation-enabled Adaptive Platform.
-      - run: >-
-          uv run --locked pytest tests
-          --ignore=tests/test_correlation_contract.py
-          --ignore=tests/test_observation_trials.py
+      - run: uv run --locked pytest tests
+        env:
+          SD_TEST_REDIS: "127.0.0.1:6379"
       - name: Build Sphinx documentation
         env:
           CI_PAGES_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/

@@ -55,7 +55,7 @@ def record_v2(entropy, ticks):
         directory = pathlib.Path(directory)
         trial = module.record(directory, 'trial', ticks, entropy, 'latency-v2-basis')
         text = (directory / trial.journal_file).read_text()
-        return text, {'core_swaps':list(module.sys.modules['detection.core'].CORE.swaps),
+        return text, {'core_swaps':trial.scenario['core_swaps'],
                       'cycles':ticks, 'trial':trial.__dict__,
                       'capture_path':'current maplek callbacks + generic RPIO reference journal'}
 

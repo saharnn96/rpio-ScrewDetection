@@ -21,7 +21,6 @@ import os
 from importlib.resources import files
 
 from detection.services import CoreServer
-from detection import core as dc
 from detection.core import ScrewDetectionCore
 from maplek.nodes import build_nodes, start_dashboard
 from screw_app.bridge import RobotBridge, build_server
@@ -77,7 +76,6 @@ def main():
         out_dir=managed_cfg.get("out_dir", "./_prod_out"),
         calib_folder=calib_folder,
     )
-    dc.set_core(core)
 
     # --- MANAGING system: MAPLE-K nodes + bridge ----------------------------
     with ExitStack() as resources:

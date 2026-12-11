@@ -222,6 +222,8 @@ class RealDetector:
         self.last_oriented_bbox_screen_frame = []
 
     def detect(self, image, model_id):
+        self.last_oriented_bbox_screen = []
+        self.last_oriented_bbox_screen_frame = []
         if model_id in self.SEG_MODEL_PATHS:
             # Seg model (screen/screen_frame): masks -> oriented bboxes, no UQ.
             return self._detect_segmentation(image, model_id)

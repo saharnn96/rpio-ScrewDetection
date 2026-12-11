@@ -26,7 +26,6 @@ sys.path.insert(0, str(ROOT))
 import yaml  # noqa: E402
 
 from detection.services import CoreServer
-from detection import core as ss  # noqa: E402
 from maplek import messages as m  # noqa: E402
 from maplek.nodes import build_nodes  # noqa: E402
 from maplek.observation_trial import (  # noqa: E402
@@ -342,10 +341,9 @@ class FailureTests(unittest.TestCase):
     def test_a_failing_callback_fails_the_trial_and_is_journalled(self):
         template = yaml.safe_load((ROOT / "src" / "maplek/config.yaml").read_text())
         config = trial_config(template, namespace=fresh_namespace("failure"))
-        ss.set_core(Failing())
         with tempfile.TemporaryDirectory() as directory:
             trial = ObservedTrial.open(config, directory, "failing")
-            server = CoreServer(config["Monitor_Config"], ss.CORE).start()
+            server = CoreServer(config["Monitor_Config"], Failing()).start()
             self.addCleanup(server.shutdown)
             trial.build(build_nodes)
             sensor = simulation.SensorPublisher(driver_config(config), verbose=False)

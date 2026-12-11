@@ -7,7 +7,5 @@
                   (entropy threshold, window, candidate model, replan budget)
 
 This package adapts the managed system (`detection/`) exclusively through
-the probe/effector methods of ScrewDetectionCore, injected via
-`detection.core.set_core()` at the composition root. It knows nothing
-about cameras, robots or YOLO.
+the rpclpy services provided by ScrewDetectionCore.
 """

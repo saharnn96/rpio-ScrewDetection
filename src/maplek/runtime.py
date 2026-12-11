@@ -9,6 +9,7 @@ from uuid import uuid4
 from rpclpy.node import Node
 
 from maplek.transport import service_topic
+from maplek.correlation import identity
 
 
 def safe_callback(fn):
@@ -36,6 +37,26 @@ class MapleNode(Node):
         # The message listener can receive replies while the event listener
         # is executing a callback that waits for the managed-system service.
         self.message_manager.subscribe(self._reply_topic, self._receive_reply)
+
+    def register_event_callback(self, event_key, callback):
+        if self._observation is None:
+            return super().register_event_callback(event_key, callback)
+        observed = self._observation.wrap("event", event_key, callback)
+
+        def supervise(message):
+            try:
+                return observed(message)
+            finally:
+                if self.observation_failed:
+                    try:
+                        failure = identity(message)
+                    except (ValueError, TypeError):
+                        failure = identity()
+                    failure.update(role=type(self).__name__, run_id=self.config["run_id"])
+                    self.message_manager.publish(
+                        f"{service_topic(self.config)}/failure", json.dumps(failure))
+
+        self.event_manager.subscribe(event_key, supervise)
 
     def _receive_reply(self, message):
         reply = json.loads(message)

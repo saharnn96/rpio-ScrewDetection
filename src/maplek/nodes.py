@@ -99,7 +99,10 @@ def build_nodes(config, **node_options):
         raise ValueError(f"Unknown Adaptation_Config keys: {sorted(unknown)}; "
                          f"valid: {sorted(DEFAULT_ADAPTATION)}")
 
-    corr.fresh_run()
+    run_id = corr.uuid.uuid4().hex
+    for name in [*(role.__name__ for role in bindings.node_types()), "RobotBridge"]:
+        key = f"{name}_Config"
+        config[key] = {**(config.get(key) or {}), "run_id": run_id}
     nodes = []
     try:
         for cls in bindings.node_types():

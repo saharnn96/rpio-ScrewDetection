@@ -12,22 +12,12 @@ import json
 import uuid
 
 FIELDS = ("run_id", "cycle_id", "episode_id", "attempt_id")
-RUN_ID = uuid.uuid4().hex
-
-
-def fresh_run():
-    global RUN_ID
-    RUN_ID = uuid.uuid4().hex
-    return RUN_ID
-
-
 def identity(source=None, **changes):
     if isinstance(source, str):
         source = json.loads(source)
     source = source or {}
     values = {key: (source.get(key, "") if isinstance(source, dict)
                     else getattr(source, key, "")) for key in FIELDS}
-    values["run_id"] = values["run_id"] or RUN_ID
     values.update(changes)
     return values
 

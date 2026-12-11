@@ -428,14 +428,6 @@ RobotBridge_Config:
           class: FrameRef
           topic: /frame_ref
           QoS: 10
-  knowledgeOut:
-    properties:
-      - property:
-          type: data
-          name: Detections
-          class: Detections
-          topic: /detections
-          QoS: 10
   eventIn:
     properties:
       - property:

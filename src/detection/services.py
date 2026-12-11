@@ -1,18 +1,20 @@
 """Serve the managed core's modelled operations over rpclpy messages."""
 import json
 import re
+from threading import RLock
 
 from rpclpy.CommunicationManager import CommunicationManager
 
+from maplek.bindings.services import OPERATIONS
 from maplek.transport import service_topic
 
 
 class CoreServer:
-    operations = {"capture", "get_tcp_pose", "resolve_model_id", "detect", "is_adaptive",
-                  "score_window", "adaptive_model_ids", "swap_model", "log_knowledge"}
+    operations = OPERATIONS
 
     def __init__(self, config, core):
         self.core = core
+        self._lock = RLock()
         self.topic = service_topic(config)
         self.bus = CommunicationManager(config["Message_Manager_Config"])
         self.bus.subscribe(self.topic, self._request)
@@ -39,7 +41,8 @@ class CoreServer:
         try:
             if operation not in self.operations:
                 raise ValueError(f"Unknown core service {operation}")
-            value = getattr(self.core, operation)(*request["args"])
+            with self._lock:
+                value = getattr(self.core, operation)(*request["args"])
             if operation == "detect":
                 detections, entropy = value
                 value = [[{"label": item.label,

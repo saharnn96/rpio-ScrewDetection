@@ -16,12 +16,8 @@ import threading
 import time
 import types
 
-from pathlib import Path
 STUDY = Path(__file__).resolve().parents[5]
-from maplek import messages as m
 from detection.services import CoreServer
-from detection import core as managed
-from maplek import correlation as corr
 from maplek.nodes import build_nodes
 from maplek.observation_trial import ObservedTrial, driver_config, fresh_namespace, trial_config
 from screw_app.simulation import SensorPublisher, _load_managing_config
@@ -116,18 +112,8 @@ class Driver:
         self.trial, self.core, self.sensor, self.schedule = trial, core, sensor, schedule
         self.extra_cycles = 0
 
-    def wait(self, *, cycle=True, allow_pending=True):
-        deadline = time.monotonic() + 30
-        while time.monotonic() < deadline:
-            failures = self.trial.failures()
-            if failures:
-                raise RuntimeError(f'callback/observation failure: {failures}')
-            done = self.sensor._completed.is_set() or not cycle
-            planning = self.trial.current(m.InPlanning)
-            if done and (not planning.in_planning or (allow_pending and self.schedule.has_pending())):
-                return
-            time.sleep(0.002)
-        raise TimeoutError('scripted cycle or adaptation did not terminate')
+    def wait(self):
+        self.sensor.wait_idle(timeout=30, failed=self.trial.failures, retry_held=self.schedule.has_pending)
 
     def tick(self):
         self.sensor.emit('pc_screen', {'x': 0.0})
@@ -142,7 +128,7 @@ class Driver:
                 self.extra_cycles += 1; intervening += 1
                 self.wait()
             self.schedule.deliver()
-            self.wait(cycle=False)
+            self.wait()
 
     def cycles(self, n, entropies=None, validations=None):
         if entropies is not None:
@@ -155,7 +141,7 @@ class Driver:
 
     def episode(self, validations=(0.1,), active_entropy=0.9):
         self.cycles(10, {1: 0.2, 2: 0.2})
-        active = self.core.detector.model_id
+        active = self.sensor.active_model
         self.cycles(10, {active: active_entropy, 3 - active: 0.2}, validations)
 
 
@@ -184,7 +170,7 @@ def workload(name, driver):
         driver.cycles(10, {1: 0.9, 2: 0.2}, (0.95,))
         driver.cycles(1, validations=(0.1,))
         driver.cycles(10, {1: 0.2, 2: 0.2})
-        active = driver.core.detector.model_id
+        active = driver.sensor.active_model
         driver.core.adaptive = (active,)
         driver.cycles(10, {active: 0.9, 3 - active: 0.2})
         driver.cycles(10, {1: 0.2, 2: 0.2})
@@ -212,7 +198,6 @@ def run(name, transport, directory, redis=None, injection=None):
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=False)
     core = ScriptedCore()
-    managed.set_core(core)
     config = trial_config(_load_managing_config(), namespace=fresh_namespace('full-ablation'),
                           transport=transport, redis=redis)
     for role in ('Monitor', 'Analysis', 'Plan', 'Legitimate', 'Execute'):

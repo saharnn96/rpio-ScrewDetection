@@ -14,13 +14,14 @@ class Monitor(MonitorBindings):
     def __init__(self, config=None, verbose=True, **options):
         super().__init__(config=config, verbose=verbose, **options)
         self._name = "Monitor"
+        self.run_id = (config or {}).get("run_id") or corr.uuid.uuid4().hex
         self.logger.info("Monitor instantiated")
         # Seed shared knowledge with default instances.
-        self.write_knowledge(corr.stamp(ActiveModel()))
-        self.write_knowledge(corr.stamp(EntropyHistory()))
-        self.write_knowledge(corr.stamp(RunningAvgEntropy()))
-        self.write_knowledge(corr.stamp(InPlanning()))
-        self.write_knowledge(corr.stamp(ReplanningCounter()))
+        self.write_knowledge(corr.stamp(ActiveModel(), run_id=self.run_id))
+        self.write_knowledge(corr.stamp(EntropyHistory(), run_id=self.run_id))
+        self.write_knowledge(corr.stamp(RunningAvgEntropy(), run_id=self.run_id))
+        self.write_knowledge(corr.stamp(InPlanning(), run_id=self.run_id))
+        self.write_knowledge(corr.stamp(ReplanningCounter(), run_id=self.run_id))
 
     @timeit_callback
     @safe_callback
@@ -28,7 +29,8 @@ class Monitor(MonitorBindings):
         import json
         self.service_started("SV-01")
         data = json.loads(msg) if isinstance(msg, str) else (msg or {})
-        context = corr.identity(data, cycle_id=data.get("cycle_id") or corr.uuid.uuid4().hex)
+        context = corr.identity(data, run_id=data.get("run_id") or self.run_id,
+                                cycle_id=data.get("cycle_id") or corr.uuid.uuid4().hex)
         detection_type = data.get("detection_type", "pc_screen")
         tcp_pose = data.get("tcp_pose") or self.request_get_tcp_pose()
 

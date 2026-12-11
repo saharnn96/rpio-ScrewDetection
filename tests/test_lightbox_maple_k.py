@@ -26,11 +26,10 @@ import numpy as np
 
 from testutil import (
     SkipCheck, run_checks, get_camera, close_camera,
-    EventCounter, flush_redis, shutdown_nodes, track_nodes, wait_until,
+    EventCounter, flush_redis, shutdown_nodes, track_nodes,
 )
 
 from detection.services import CoreServer
-from detection import core as ss
 from detection.core import ScrewDetectionCore, DetectionResult, DetectionClasses
 from detection.adapters.lightbox import LightboxRTDE, build_lightbox_detector
 from maplek.messages import (
@@ -87,7 +86,6 @@ def _wire(camera, detector, window, max_replans=3):
         camera=camera, rtde=LightboxRTDE(), detector=detector,
         out_dir=tempfile.mkdtemp(prefix="lightbox_maplek_test_"),
     )
-    ss.set_core(core)
 
     from maplek.nodes import build_nodes
     from screw_app.simulation import SensorPublisher, _load_managing_config
@@ -109,7 +107,7 @@ def _wire(camera, detector, window, max_replans=3):
 def _tick(sensor, counter, tick_no, detection_type="pc_screen"):
     """Emit one sensor event and wait for its Monitor->Analysis cycle."""
     sensor.emit(detection_type=detection_type,
-                tcp_pose=ss.CORE.rtde.get_tcp_pose())
+                tcp_pose=LightboxRTDE().get_tcp_pose())
     assert counter.wait_for("detection_completed", count=tick_no + 1), \
         f"tick {tick_no}: detection_completed did not arrive"
 
@@ -136,7 +134,7 @@ def loop_smoke_real_stack():
     assert frame_ref is not None and os.path.exists(frame_ref.frame_path), \
         "Monitor did not write a valid FrameRef"
     assert frame_ref.detection_type == "pc_screen"
-    assert frame_ref.tcp_pose == ss.CORE.rtde.get_tcp_pose(), \
+    assert frame_ref.tcp_pose == LightboxRTDE().get_tcp_pose(), \
         "FrameRef must carry the (mocked) TCP pose"
 
     dets = sensor.read_knowledge(Detections)
@@ -172,8 +170,8 @@ def loop_forced_model_swap():
     counter.close()
 
     assert executed, "plan_executed never fired - adaptation chain did not run"
-    assert ss.CORE.detector.model_id == 2, \
-        f"detector still on model {ss.CORE.detector.model_id}, expected swap to 2"
+    assert detector.model_id == 2, \
+        f"detector still on model {detector.model_id}, expected swap to 2"
     assert sensor.read_knowledge(ActiveModel).model_id == 2
 
     legit = sensor.read_knowledge(LegitResult)
@@ -201,17 +199,15 @@ def loop_rejected_plan():
     sensor = _wire(camera, detector, window=window, max_replans=max_replans)
 
     counter = EventCounter("detection_completed", "plan_executed",
-                           "plan_rejected")
+                           "plan_rejected", "adaptation_aborted")
 
     for i in range(window):
         _tick(sensor, counter, i)
 
-    # The reject/re-plan ping-pong runs asynchronously; the abort (budget
-    # exhausted) is knowledge-only, so wait on the InPlanning flag clearing.
+    # Wait for the terminal event after the retry budget is exhausted.
     assert counter.wait_for("plan_rejected", count=max_replans), \
         "plan_rejected never reached the replan budget"
-    assert wait_until(
-        lambda: not sensor.read_knowledge(InPlanning).in_planning), \
+    assert counter.wait_for("adaptation_aborted"), \
         "adaptation was never aborted (InPlanning still set)"
     rejected = counter.count("plan_rejected")
     executed = counter.count("plan_executed")
@@ -220,7 +216,7 @@ def loop_rejected_plan():
     assert not executed, "a worse candidate must never reach Execute"
     assert rejected == max_replans, \
         f"expected {max_replans} plan_rejected events, got {rejected}"
-    assert ss.CORE.detector.model_id == 1, "model must NOT be swapped"
+    assert detector.model_id == 1, "model must NOT be swapped"
     assert not sensor.read_knowledge(LegitResult).is_legit
     assert sensor.read_knowledge(ReplanningCounter).count == max_replans + 1, \
         "replan budget not exhausted as expected"

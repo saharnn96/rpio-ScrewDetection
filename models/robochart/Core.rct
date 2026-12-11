@@ -12,6 +12,7 @@ controller ScrewDetectionCore {
     provides Service_score_window
     provides Service_swap_model
     provides Service_log_knowledge
+    provides PendantServices
     requires Camera
     requires RobotTelemetry
     requires Detector

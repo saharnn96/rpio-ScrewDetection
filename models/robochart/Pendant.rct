@@ -1,0 +1,7 @@
+package Pendant
+
+import Types::*
+
+controller RobotBridge {
+    requires PendantServices
+}

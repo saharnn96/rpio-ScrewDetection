@@ -69,7 +69,7 @@ class Execute(ExecuteBindings):
 
         self.logger.info("EXECUTE: swapped to model %s and reset entropy window",
                          result.candidate_model_id)
-        self.plan_executed(cmd,
+        self.plan_executed(cmd, model_id=cmd.effect_model_id,
                   evidence={"plan": candidate, "command": cmd, "active": active})
         self.service_completed("SV-10")
         return Applied(candidate, cmd)

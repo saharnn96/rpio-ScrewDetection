@@ -114,6 +114,18 @@ def render_runtime(packages):
                 lines.append(f'    request_{name} = partialmethod(MapleNode.call_service, "{name}")')
         lines.extend(decisions(machine))
         files[f"{role.lower()}.py"] = "\n".join(lines) + "\n"
+    platform = by_name["Managed_Platform"]
+    bridge = platform.public_types["RobotBridge"]
+    lines = [header[0], header[1], "", header[-1], "", "", "class Pendant(MapleNode):"]
+    for name, feature in bridge.features.items():
+        if isinstance(feature, SubprogramAccess) and feature.direction == "requires":
+            lines.append(f'    request_{name} = partialmethod(MapleNode.call_service, "{name}")')
+    files["pendant.py"] = "\n".join(lines) + "\n"
+    core = platform.public_types["ScrewDetectionCore"]
+    operations = sorted(name for name, feature in core.features.items()
+                        if isinstance(feature, SubprogramAccess) and feature.direction == "provides")
+    files["services.py"] = "\n".join([header[0], "", "OPERATIONS = frozenset({",
+                                      *(f'    "{name}",' for name in operations), "})", ""])
     imports = [f"    from maplek.{role.lower()} import {role}" for role in roles]
     files["__init__.py"] = "\n".join([
         header[0], "", "", "def node_types():", *imports, "", "    return " + ", ".join(roles), "",

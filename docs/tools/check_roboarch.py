@@ -86,7 +86,7 @@ def refine(native, components):
     adapters = ["Camera", "RobotTelemetry", "Detector"]
     for interface in types.findall("interfaces"):
         name = interface.attrib["name"]
-        if name in services or name in adapters:
+        if name in services or name in adapters or name == "PendantServices":
             definitions.extend(["interface " + name + " {",
                                 *(f'    {op.attrib["name"]}()' for op in interface.findall("operations")), "}"])
     packages["Types"] = "package Types\n\n" + "\n".join(definitions) + "\n"
@@ -175,11 +175,12 @@ def refine(native, components):
                               [*("requires " + s for s in services), *events, "sref knowledge = " + store,
                                *instances, *wiring])
     packages["Core"] = package("Core", ["Types"], "controller ScrewDetectionCore",
-                               [*provided, *("requires " + a for a in adapters)])
+                               [*provided, "provides PendantServices", *("requires " + a for a in adapters)])
     for a in adapters:
         packages[a + "Adapter"] = package(a + "Adapter", ["Types"], "controller " + a, ["provides " + a])
-    packages["Hardware"] = package("Hardware", ["Core", *(a + "Adapter" for a in adapters)], "module Hardware",
-                                   ["robotic platform " + robot + " {}", "cref core = ScrewDetectionCore",
+    packages["Pendant"] = package("Pendant", ["Types"], "controller RobotBridge", ["requires PendantServices"])
+    packages["Hardware"] = package("Hardware", ["Core", "Pendant", *(a + "Adapter" for a in adapters)], "module Hardware",
+                                   ["robotic platform " + robot + " {}", "cref core = ScrewDetectionCore", "cref bridge = RobotBridge",
                                     *(f"cref {a.lower()}_adapter = {a}" for a in adapters)])
     return packages
 

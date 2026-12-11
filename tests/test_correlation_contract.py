@@ -29,8 +29,8 @@ from maplek import messages as m  # noqa: E402
 from maplek.nodes import (  # noqa: E402
     Analysis, Execute, Legitimate, Monitor, Plan, build_nodes)
 from detection.services import CoreServer
-from detection import core as ss  # noqa: E402
 from detection.core import ScrewDetectionCore  # noqa: E402
+from screw_app.bridge import RobotBridge
 from screw_app.simulation import SensorPublisher, validate_simulation_profile  # noqa: E402
 
 TOPICS = ("sensor_data_received", "observation_recorded", "detection_completed",
@@ -114,9 +114,9 @@ class UnobservedLoop(unittest.TestCase):
         self.addCleanup(logging.disable, logging.NOTSET)
         self.section = unobserved_section(f"contract-{uuid.uuid4().hex}",
                                           f"contract-{uuid.uuid4().hex}")
-        corr.fresh_run()
-        ss.set_core(Core())
-        server = CoreServer(self.section, ss.CORE).start()
+        self.section["run_id"] = uuid.uuid4().hex
+        self.core = Core()
+        server = CoreServer(self.section, self.core).start()
         self.addCleanup(server.shutdown)
         self.recorder = self.node(Recorder)
         self.monitor = self.node(Monitor)
@@ -175,7 +175,7 @@ class ContractTests(UnobservedLoop):
         self.call(self.execute, "executer", accepted)
         executed = self.event("plan_executed")
         for payload in (anomaly, proposal, accepted, executed):
-            self.assertEqual(payload["run_id"], corr.RUN_ID)
+            self.assertEqual(payload["run_id"], self.section["run_id"])
             self.assertEqual(payload["cycle_id"], "cycle-1")
             self.assertEqual(payload["episode_id"], anomaly["episode_id"])
         self.assertTrue(anomaly["episode_id"])
@@ -190,20 +190,20 @@ class ContractTests(UnobservedLoop):
         self.assertEqual(self.knowledge(m.EntropyHistory).values, [])
         # A duplicate delivery of the acknowledged attempt is not applied again.
         self.call(self.execute, "executer", accepted)
-        self.assertEqual(ss.CORE.swaps, [2])
+        self.assertEqual(self.core.swaps, [2])
         self.assertEqual([k for k, _ in self.events].count("plan_executed"), 1)
 
     def test_distinct_candidate_after_model_two(self):
         active = m.ActiveModel()
         active.model_id = 2
         self.monitor.write_knowledge(active)
-        ss.CORE.entropies[2] = 0.9
+        self.core.entropies[2] = 0.9
         self.begin()
         self.call(self.plan, "planner", self.event("anomaly_detected"))
         self.assertEqual(self.knowledge(m.CandidateModel).model_id, 1)
 
     def test_fresh_episode_resets_terminal_counter(self):
-        ss.CORE.entropies[2] = 0.95
+        self.core.entropies[2] = 0.95
         self.legit.max_replans = 1
         first = self.begin()
         self.call(self.plan, "planner", first)
@@ -224,18 +224,18 @@ class ContractTests(UnobservedLoop):
         self.begin()
         self.call(self.plan, "planner", self.event("anomaly_detected"))
         # Improving but still degraded remains allowed by PRODUCTION policy.
-        ss.CORE.entropies[2] = 0.8
+        self.core.entropies[2] = 0.8
         self.call(self.legit, "legitimizer", self.event("plan_generated"))
         self.assertTrue(self.knowledge(m.LegitResult).is_legit)
         current = self.knowledge(m.RunningAvgEntropy)
         current.value = 0.05
         self.monitor.write_knowledge(current)
-        ss.CORE.entropies[2] = 0.1
+        self.core.entropies[2] = 0.1
         self.call(self.legit, "legitimizer", self.event("plan_generated"))
         self.assertTrue(self.knowledge(m.LegitResult).is_legit)
 
     def test_no_distinct_candidate_aborts_without_self_swap(self):
-        ss.CORE.adaptive_model_ids = lambda: (1,)
+        self.core.adaptive_model_ids = lambda: (1,)
         self.begin()
         self.call(self.plan, "planner", self.event("anomaly_detected"))
         self.assertEqual(self.event("adaptation_aborted")["reason"], "no_distinct_candidate")
@@ -254,7 +254,7 @@ class ContractTests(UnobservedLoop):
         self.assertEqual(history.cycle_id, self.knowledge(m.RunningAvgEntropy).cycle_id)
 
     def test_missing_entropy_is_not_zero(self):
-        ss.CORE.entropies[1] = None
+        self.core.entropies[1] = None
         self.call(self.monitor, "monitor",
                   dict(corr.identity(cycle_id="empty"), detection_type="pc_screen"))
         self.call(self.analysis, "analysis", self.event("observation_recorded"))
@@ -267,26 +267,26 @@ class ContractTests(UnobservedLoop):
         self.assertNotIn("anomaly_detected", topics)
 
     def test_run_and_request_identity(self):
-        old_run = corr.RUN_ID
+        old_run = self.section["run_id"]
         config = {"Adaptation_Config": {}}
         for role in ("Monitor", "Analysis", "Plan", "Legitimate", "Execute"):
             config[f"{role}_Config"] = copy.deepcopy(self.section)
         built = build_nodes(config)
         self.addCleanup(lambda: [node.shutdown() for node in built])
-        self.assertNotEqual(old_run, corr.RUN_ID)
-        sensor = self.node(lambda section: SensorPublisher(section, verbose=False))
+        self.assertNotEqual(old_run, config["Monitor_Config"]["run_id"])
+        sensor = self.node(lambda _: SensorPublisher(config["Monitor_Config"], verbose=False))
         one = sensor.emit("pc_screen", {})
         two = sensor.emit("pc_screen", {})
         self.assertNotEqual(one, two)
         sensed = [p for k, p in self.events if k == "sensor_data_received"]
         self.assertEqual([p["cycle_id"] for p in sensed], [one, two])
-        self.assertEqual({p["run_id"] for p in sensed}, {corr.RUN_ID})
+        self.assertEqual({p["run_id"] for p in sensed}, {config["Monitor_Config"]["run_id"]})
 
     def test_sensor_waits_for_the_matching_terminal_in_either_order(self):
         sensor = self.node(SensorPublisher)
         for terminal_first in (True, False):
             cycle = sensor.emit("pc_screen", {})
-            message = dict(cycle_id=cycle, episode_id="expected")
+            message = dict(run_id=sensor.run_id, cycle_id=cycle, episode_id="expected")
             if terminal_first:
                 self.recorder.publish_event("plan_executed", message)
             self.recorder.publish_event("cycle_completed", message)
@@ -297,6 +297,31 @@ class ContractTests(UnobservedLoop):
                     sensor.wait_idle(timeout=0.02)
                 self.recorder.publish_event("adaptation_aborted", message)
             sensor.wait_idle(timeout=0.1)
+
+    def test_pendant_ignores_foreign_completions_and_preserves_analysis_output(self):
+        bridge = self.node(RobotBridge)
+        bridge.register_callbacks()
+        bridge.CYCLE_TIMEOUT_S = 0.02
+        previous = corr.stamp(m.Detections(), cycle_id="previous")
+        self.analysis.write_knowledge(previous)
+
+        def reply(message):
+            request = json.loads(message)
+            for change in ({"cycle_id": "old"}, {"run_id": "other"}):
+                self.recorder.publish_event("detection_completed", {**request, **change})
+
+        self.recorder.register_event_callback("sensor_data_received", reply)
+        with self.assertRaises(TimeoutError):
+            bridge.take_new_image_and_detect({}, "pc_screen")
+        self.assertEqual(self.knowledge(m.Detections).cycle_id, "previous")
+        self.assertEqual(bridge.get_detected_object_coords("screw"), [])
+
+    def test_geometry_rejects_replaced_depth_and_screen_frames(self):
+        core = object.__new__(ScrewDetectionCore)
+        core.depth_frame = "current"
+        core.screen_boxes = None
+        self.assertEqual(core.coordinates("previous", [[0, 0]], [], "close"), [])
+        self.assertEqual(core.screen_coords("current", "screen", [], "close"), [])
 
     def test_adapter_manifest_excludes_fixed_models(self):
         core = object.__new__(ScrewDetectionCore)
@@ -321,7 +346,7 @@ class ContractTests(UnobservedLoop):
         self.assertTrue(result.evidence_complete)
         self.assertTrue(result.evidence_matches_window)
         self.assertEqual(result.evidence_count, 1)
-        ss.CORE.entropies[2] = None
+        self.core.entropies[2] = None
         self.call(self.legit, "legitimizer", self.event("plan_generated"))
         result = self.knowledge(m.LegitResult)
         self.assertFalse(result.evidence_complete)
@@ -331,16 +356,16 @@ class ContractTests(UnobservedLoop):
         expected = {"entropy_window_size": 10, "entropy_threshold": 0.35,
                     "candidate_model_id": 2, "max_replans": 3}
         self.assertEqual(validate_simulation_profile(
-            {"Adaptation_Config": expected}, ss.CORE), expected)
+            {"Adaptation_Config": expected}, self.core), expected)
         with self.assertRaises(ValueError):
-            validate_simulation_profile({}, ss.CORE)
+            validate_simulation_profile({}, self.core)
 
 
 class CorrelationIdentityTests(unittest.TestCase):
     """The correlation helpers on their own (application data, not provenance)."""
 
     def test_identity_defaults_and_sources(self):
-        run = corr.fresh_run()
+        run = ""
         self.assertEqual(corr.identity(), {"run_id": run, "cycle_id": "", "episode_id": "",
                                            "attempt_id": ""})
         text = json.dumps({"cycle_id": "c", "episode_id": "e", "uid": "x"})
@@ -349,7 +374,6 @@ class CorrelationIdentityTests(unittest.TestCase):
         frame = m.FrameRef()
         frame.run_id, frame.cycle_id = "old-run", "c2"
         self.assertEqual(corr.identity(frame)["run_id"], "old-run")
-        self.assertNotEqual(corr.fresh_run(), run)
 
     def test_stamp_sets_only_the_identity_fields(self):
         source = {"cycle_id": "c", "episode_id": "e", "attempt_id": "a", "uid": "u"}

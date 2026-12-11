@@ -18,10 +18,12 @@ budget) deliberately does NOT live here - it belongs to the managing system
 (`maplek/config.yaml`, Adaptation_Config).
 """
 
+import copy
 import enum
 import os
 import shutil
 import time
+from uuid import uuid4
 from collections import namedtuple
 
 
@@ -135,6 +137,8 @@ class ScrewDetectionCore:
         # Depth snapshot taken alongside the last captured color frame
         # (populated by `capture()` when the camera adapter supports it).
         self.last_depth = None
+        self.depth_frame = None
+        self.screen_boxes = None
 
     # --- cv2 lazy import so the module works without OpenCV ----------------
     @staticmethod
@@ -153,6 +157,7 @@ class ScrewDetectionCore:
         the FrameRef knowledge object.
         """
         cv2 = self._cv2()
+        self.depth_frame = self.screen_boxes = None
         frame = self.camera.get_color_image()
         # Snapshot the aligned depth frame taken with this color frame so the
         # coord-transform helpers work on data from the same instant.
@@ -160,9 +165,11 @@ class ScrewDetectionCore:
         self.last_depth = get_depth() if get_depth is not None else None
         timestamp = time.strftime("%Y%m%d_%H%M%S") + f"_{int(time.time()*1000) % 1000:03d}"
         frame_path = os.path.join(
-            self.capture_dir, f"new_image_{detection_type}_{timestamp}.jpg"
+            self.capture_dir, f"new_image_{detection_type}_{timestamp}_{uuid4().hex}.jpg"
         )
-        cv2.imwrite(frame_path, frame)
+        if not cv2.imwrite(frame_path, frame):
+            raise OSError(f"Could not save frame {frame_path}")
+        self.depth_frame = frame_path
 
         gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
         brightness = float(gray.mean())
@@ -220,7 +227,25 @@ class ScrewDetectionCore:
         """
         cv2 = self._cv2()
         image = cv2.imread(frame_path)
-        return self.detector.detect(image, model_id)
+        result = self.detector.detect(image, model_id)
+        if frame_path == self.depth_frame and self.screen_boxes is None:
+            self.screen_boxes = tuple(copy.deepcopy(getattr(self.detector, name, [])) for name in
+                                      ("last_oriented_bbox_screen", "last_oriented_bbox_screen_frame"))
+        return result
+
+    def coordinates(self, frame, centers, pose, view):
+        return self.get_coordinates_list(centers, pose, view) if frame == self.depth_frame else []
+
+    def screen_coords(self, frame, kind, pose, view):
+        if frame != self.depth_frame or self.screen_boxes is None:
+            return []
+        return self.get_screen_coords(kind, pose, view, boxes=self.screen_boxes)
+
+    def get_exposure(self):
+        return self.camera.get_exposure()
+
+    def set_exposure(self, exposure):
+        self.camera.set_exposure(exposure)
 
     def score_window(self, paths, model_id):
         """Rescore exactly the ordered frame references supplied by Knowledge."""
@@ -343,7 +368,7 @@ class ScrewDetectionCore:
         center = np.mean(bbox, axis=0)
         return [int(center[0]), int(center[1])]
 
-    def get_screen_coords(self, obj_type, tcp_pose, camera_view="close"):
+    def get_screen_coords(self, obj_type, tcp_pose, camera_view="close", *, boxes=None):
         """Base-frame coords for the segmentation model's screen/screen_frame
         detections. `obj_type` is one of 'screen', 'screen_frame',
         'screen_center', 'screen_frame_center'.
@@ -354,8 +379,9 @@ class ScrewDetectionCore:
         point. Reads `last_oriented_bbox_screen(_frame)` off the detector,
         populated by RealDetector._detect_segmentation() on the last cycle.
         """
-        screen = getattr(self.detector, "last_oriented_bbox_screen", [])
-        screen_frame = getattr(self.detector, "last_oriented_bbox_screen_frame", [])
+        screen, screen_frame = boxes if boxes is not None else (
+            getattr(self.detector, "last_oriented_bbox_screen", []),
+            getattr(self.detector, "last_oriented_bbox_screen_frame", []))
 
         if obj_type == "screen":
             bbox_list = screen
@@ -418,22 +444,3 @@ class ScrewDetectionCore:
                 len(detections),
                 f"{screw_entropy:.4f}" if screw_entropy is not None else "",
             ])
-
-
-# ---------------------------------------------------------------------------
-# Shared-instance singleton.
-#
-# The composition root (simulation.py / real_main.py / lightbox_main.py)
-# builds the core with the adapters it wants and calls set_core(core) once.
-# Every MAPLE-K node then reads it via `detection.core.CORE`. Nodes must
-# NOT `from detection.core import CORE` (that binds the name at import
-# time when CORE is still None) - they must reference the module attribute
-# (`from detection import core as ss; ss.CORE`) so it sees the value set
-# later.
-# ---------------------------------------------------------------------------
-CORE: "ScrewDetectionCore | None" = None
-
-
-def set_core(core):
-    global CORE
-    CORE = core

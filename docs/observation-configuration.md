@@ -37,12 +37,11 @@ size limits, retention modes or enable flags: a run is retained in full.
 ```python
 trial = ObservedTrial.open(trial_config(config, namespace=fresh_namespace()), out, "name")
 trial.build(build_nodes)      # create_run happened in open(), before any node exists
-...                           # workload; trial.current(InPlanning) paces it
-record = trial.finish()       # shutdown, observation_failed check, dump -> out/name.jsonl
+...                           # emit a cycle and wait for its correlated events
+record = trial.finish()       # shutdown, drain failure notices, dump -> out/name.jsonl
 ```
 
-`finish()` raises `TrialFailed` (and writes no journal) when any node's
-`observation_failed` is set or a callback raised. `name.trial.json` records
+`finish()` raises `TrialFailed` (and writes no journal) when a node reports an observation or callback failure over rpclpy. `name.trial.json` records
 the namespace, epoch, backend clock, record count and SHA-256 of the dump.
 
 ## Records

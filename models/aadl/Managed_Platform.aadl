@@ -23,16 +23,33 @@ public
       score_window: provides subprogram access;
       swap_model: provides subprogram access;
       log_knowledge: provides subprogram access;
+      coordinates: provides subprogram access;
+      screen_coords: provides subprogram access;
+      get_translation_T_cam2gripper: provides subprogram access;
+      get_exposure: provides subprogram access;
+      set_exposure: provides subprogram access;
       camera_adapter_get_color_image: requires subprogram access;
       camera_adapter_get_depth_snapshot: requires subprogram access;
+      camera_adapter_get_exposure: requires subprogram access;
+      camera_adapter_set_exposure: requires subprogram access;
       robottelemetry_adapter_get_tcp_pose: requires subprogram access;
       detector_adapter_detect: requires subprogram access;
       detector_adapter_model_selection: requires subprogram access;
   end ScrewDetectionCore;
+  system RobotBridge
+    features
+      coordinates: requires subprogram access;
+      screen_coords: requires subprogram access;
+      get_translation_T_cam2gripper: requires subprogram access;
+      get_exposure: requires subprogram access;
+      set_exposure: requires subprogram access;
+  end RobotBridge;
   system Camera
     features
       get_color_image: provides subprogram access;
       get_depth_snapshot: provides subprogram access;
+      get_exposure: provides subprogram access;
+      set_exposure: provides subprogram access;
   end Camera;
   system RobotTelemetry
     features
@@ -46,10 +63,23 @@ public
   system implementation Managed_Platform.impl
     subcomponents
       core: system ScrewDetectionCore;
+      bridge: system RobotBridge;
       camera_adapter: system Camera;
       robottelemetry_adapter: system RobotTelemetry;
       detector_adapter: system Detector;
     connections
+      core_coordinates_to_bridge_coordinates: access core.coordinates -> bridge.coordinates;
+      core_screen_coords_to_bridge_screen_coords: access core.screen_coords -> bridge.screen_coords;
+      core_get_translation_T_cam2gripper_to_bridge_get_translation_T_cam2gripper: access core.get_translation_T_cam2gripper -> bridge.get_translation_T_cam2gripper;
+      core_get_exposure_to_bridge_get_exposure: access core.get_exposure -> bridge.get_exposure;
+      core_set_exposure_to_bridge_set_exposure: access core.set_exposure -> bridge.set_exposure;
+      camera_adapter_get_color_image_to_core_camera_adapter_get_color_image: access camera_adapter.get_color_image -> core.camera_adapter_get_color_image;
+      camera_adapter_get_depth_snapshot_to_core_camera_adapter_get_depth_snapshot: access camera_adapter.get_depth_snapshot -> core.camera_adapter_get_depth_snapshot;
+      camera_adapter_get_exposure_to_core_camera_adapter_get_exposure: access camera_adapter.get_exposure -> core.camera_adapter_get_exposure;
+      camera_adapter_set_exposure_to_core_camera_adapter_set_exposure: access camera_adapter.set_exposure -> core.camera_adapter_set_exposure;
+      robottelemetry_adapter_get_tcp_pose_to_core_robottelemetry_adapter_get_tcp_pose: access robottelemetry_adapter.get_tcp_pose -> core.robottelemetry_adapter_get_tcp_pose;
+      detector_adapter_detect_to_core_detector_adapter_detect: access detector_adapter.detect -> core.detector_adapter_detect;
+      detector_adapter_model_selection_to_core_detector_adapter_model_selection: access detector_adapter.model_selection -> core.detector_adapter_model_selection;
       core_capture_to_capture: access core.capture -> capture;
       core_get_tcp_pose_to_get_tcp_pose: access core.get_tcp_pose -> get_tcp_pose;
       core_resolve_model_id_to_resolve_model_id: access core.resolve_model_id -> resolve_model_id;
@@ -59,10 +89,5 @@ public
       core_score_window_to_score_window: access core.score_window -> score_window;
       core_swap_model_to_swap_model: access core.swap_model -> swap_model;
       core_log_knowledge_to_log_knowledge: access core.log_knowledge -> log_knowledge;
-      camera_adapter_get_color_image_to_core_camera_adapter_get_color_image: access camera_adapter.get_color_image -> core.camera_adapter_get_color_image;
-      camera_adapter_get_depth_snapshot_to_core_camera_adapter_get_depth_snapshot: access camera_adapter.get_depth_snapshot -> core.camera_adapter_get_depth_snapshot;
-      robottelemetry_adapter_get_tcp_pose_to_core_robottelemetry_adapter_get_tcp_pose: access robottelemetry_adapter.get_tcp_pose -> core.robottelemetry_adapter_get_tcp_pose;
-      detector_adapter_detect_to_core_detector_adapter_detect: access detector_adapter.detect -> core.detector_adapter_detect;
-      detector_adapter_model_selection_to_core_detector_adapter_model_selection: access detector_adapter.model_selection -> core.detector_adapter_model_selection;
   end Managed_Platform.impl;
 end Managed_Platform;

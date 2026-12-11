@@ -7,11 +7,9 @@ The order is the whole protocol:
 2. :meth:`ObservedTrial.open` creates the run (``create_run``) before any
    node exists, so the Monitor constructor's setup writes are journalled.
 3. :meth:`ObservedTrial.build` constructs and starts the nodes.
-4. The workload runs. :meth:`ObservedTrial.current` reads the current
-   committed Knowledge value to pace it; this is a supervision read, not
-   evidence, and is not journalled.
-5. :meth:`ObservedTrial.finish` shuts every node down, requires that no node
-   has ``observation_failed`` (or a failed callback), dumps the whole journal
+4. The workload waits for correlated cycle and adaptation events.
+5. :meth:`ObservedTrial.finish` shuts every node down, drains the rpclpy
+   failure channel, dumps the whole journal
    and writes the trial record. A failed trial yields no record.
 
 Memory and Redis trials use the same path.
@@ -21,9 +19,13 @@ from __future__ import annotations
 import copy
 import json
 import pathlib
+import threading
 import uuid
 from dataclasses import asdict, dataclass, field
 from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
+
+from rpclpy.CommunicationManager import CommunicationManager
+from maplek.transport import service_topic
 
 from rpio_observation import MemoryJournal, create_run, dump
 from rpio_observation.journal import RedisJournal
@@ -131,6 +133,21 @@ class ObservedTrial:
         self.nodes: List[Any] = []
         self._reader = memory if memory is not None else RedisJournal(redis, namespace)
 
+        monitor = config["Monitor_Config"]
+        self._failures = set()
+        self._drained = threading.Event()
+        self._failure_topic = f"{service_topic(monitor)}/failure"
+        self._status = CommunicationManager(monitor["Message_Manager_Config"])
+        self._status.subscribe(self._failure_topic, self._failure)
+        self._status.start()
+
+    def _failure(self, message):
+        notice = json.loads(message)
+        if notice.get("drain") == self.epoch:
+            self._drained.set()
+        elif notice.get("run_id") == self.config["Monitor_Config"].get("run_id"):
+            self._failures.add((notice["role"], "observation failed"))
+
     @classmethod
     def open(cls, config: Dict[str, Any], directory: pathlib.Path, name: str = "trial"
              ) -> "ObservedTrial":
@@ -165,18 +182,12 @@ class ObservedTrial:
         return self.nodes
 
     def failures(self) -> List[Tuple[str, str]]:
-        """Nodes whose observation or a callback failed (listener threads can
-        swallow exceptions, so the harness checks the flags)."""
-        found = []
-        for node in self.nodes:
-            name = type(node).__name__
-            if node.observation_failed:
-                found.append((name, "observation failed"))
-        return found
+        """Failures reported by observed producers on this trial's rpclpy transport."""
+        return sorted(self._failures.copy())
 
     # -- supervision reads --------------------------------------------------
     def current(self, cls: type) -> Any:
-        """The current committed value of a Knowledge class (pacing only)."""
+        """The current committed value for reporting the trial result."""
         text = self._reader.current(cls.name)
         if text is None or text == "null":
             return None
@@ -198,6 +209,12 @@ class ObservedTrial:
                 node.shutdown()
             except Exception as exc:
                 problems.append((type(node).__name__, f"shutdown: {type(exc).__name__}"))
+        try:
+            self._status.publish(self._failure_topic, json.dumps({"drain": self.epoch}))
+            if not self._drained.wait(5):
+                problems.append(("Supervisor", "failure channel did not drain"))
+        finally:
+            self._status.stop()
         return problems
 
     def abandon(self) -> None:

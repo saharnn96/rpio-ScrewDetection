@@ -2199,6 +2199,46 @@
               "parameters": [],
               "return_type": null
             },
+            "coordinates": {
+              "$type": "SubprogramAccess",
+              "name": "coordinates",
+              "direction": "provides",
+              "subprogram_type": null,
+              "parameters": [],
+              "return_type": null
+            },
+            "screen_coords": {
+              "$type": "SubprogramAccess",
+              "name": "screen_coords",
+              "direction": "provides",
+              "subprogram_type": null,
+              "parameters": [],
+              "return_type": null
+            },
+            "get_translation_T_cam2gripper": {
+              "$type": "SubprogramAccess",
+              "name": "get_translation_T_cam2gripper",
+              "direction": "provides",
+              "subprogram_type": null,
+              "parameters": [],
+              "return_type": null
+            },
+            "get_exposure": {
+              "$type": "SubprogramAccess",
+              "name": "get_exposure",
+              "direction": "provides",
+              "subprogram_type": null,
+              "parameters": [],
+              "return_type": null
+            },
+            "set_exposure": {
+              "$type": "SubprogramAccess",
+              "name": "set_exposure",
+              "direction": "provides",
+              "subprogram_type": null,
+              "parameters": [],
+              "return_type": null
+            },
             "camera_adapter_get_color_image": {
               "$type": "SubprogramAccess",
               "name": "camera_adapter_get_color_image",
@@ -2210,6 +2250,22 @@
             "camera_adapter_get_depth_snapshot": {
               "$type": "SubprogramAccess",
               "name": "camera_adapter_get_depth_snapshot",
+              "direction": "requires",
+              "subprogram_type": null,
+              "parameters": [],
+              "return_type": null
+            },
+            "camera_adapter_get_exposure": {
+              "$type": "SubprogramAccess",
+              "name": "camera_adapter_get_exposure",
+              "direction": "requires",
+              "subprogram_type": null,
+              "parameters": [],
+              "return_type": null
+            },
+            "camera_adapter_set_exposure": {
+              "$type": "SubprogramAccess",
+              "name": "camera_adapter_set_exposure",
               "direction": "requires",
               "subprogram_type": null,
               "parameters": [],
@@ -2244,6 +2300,56 @@
           "modes": [],
           "extends": null
         },
+        "RobotBridge": {
+          "$type": "ComponentType",
+          "name": "RobotBridge",
+          "category": "system",
+          "features": {
+            "coordinates": {
+              "$type": "SubprogramAccess",
+              "name": "coordinates",
+              "direction": "requires",
+              "subprogram_type": null,
+              "parameters": [],
+              "return_type": null
+            },
+            "screen_coords": {
+              "$type": "SubprogramAccess",
+              "name": "screen_coords",
+              "direction": "requires",
+              "subprogram_type": null,
+              "parameters": [],
+              "return_type": null
+            },
+            "get_translation_T_cam2gripper": {
+              "$type": "SubprogramAccess",
+              "name": "get_translation_T_cam2gripper",
+              "direction": "requires",
+              "subprogram_type": null,
+              "parameters": [],
+              "return_type": null
+            },
+            "get_exposure": {
+              "$type": "SubprogramAccess",
+              "name": "get_exposure",
+              "direction": "requires",
+              "subprogram_type": null,
+              "parameters": [],
+              "return_type": null
+            },
+            "set_exposure": {
+              "$type": "SubprogramAccess",
+              "name": "set_exposure",
+              "direction": "requires",
+              "subprogram_type": null,
+              "parameters": [],
+              "return_type": null
+            }
+          },
+          "data_fields": [],
+          "modes": [],
+          "extends": null
+        },
         "Camera": {
           "$type": "ComponentType",
           "name": "Camera",
@@ -2260,6 +2366,22 @@
             "get_depth_snapshot": {
               "$type": "SubprogramAccess",
               "name": "get_depth_snapshot",
+              "direction": "provides",
+              "subprogram_type": null,
+              "parameters": [],
+              "return_type": null
+            },
+            "get_exposure": {
+              "$type": "SubprogramAccess",
+              "name": "get_exposure",
+              "direction": "provides",
+              "subprogram_type": null,
+              "parameters": [],
+              "return_type": null
+            },
+            "set_exposure": {
+              "$type": "SubprogramAccess",
+              "name": "set_exposure",
               "direction": "provides",
               "subprogram_type": null,
               "parameters": [],
@@ -2329,6 +2451,13 @@
               "component_type": "ScrewDetectionCore",
               "component_implementation": null
             },
+            "bridge": {
+              "$type": "Subcomponent",
+              "name": "bridge",
+              "category": "system",
+              "component_type": "RobotBridge",
+              "component_implementation": null
+            },
             "camera_adapter": {
               "$type": "Subcomponent",
               "name": "camera_adapter",
@@ -2352,6 +2481,198 @@
             }
           },
           "connections": [
+            {
+              "$type": "Connection",
+              "name": "core_coordinates_to_bridge_coordinates",
+              "source": {
+                "$type": "ConnectionEndpoint",
+                "feature": "coordinates",
+                "component": "core"
+              },
+              "destination": {
+                "$type": "ConnectionEndpoint",
+                "feature": "coordinates",
+                "component": "bridge"
+              },
+              "bidirectional": false,
+              "kind": "access"
+            },
+            {
+              "$type": "Connection",
+              "name": "core_screen_coords_to_bridge_screen_coords",
+              "source": {
+                "$type": "ConnectionEndpoint",
+                "feature": "screen_coords",
+                "component": "core"
+              },
+              "destination": {
+                "$type": "ConnectionEndpoint",
+                "feature": "screen_coords",
+                "component": "bridge"
+              },
+              "bidirectional": false,
+              "kind": "access"
+            },
+            {
+              "$type": "Connection",
+              "name": "core_get_translation_T_cam2gripper_to_bridge_get_translation_T_cam2gripper",
+              "source": {
+                "$type": "ConnectionEndpoint",
+                "feature": "get_translation_T_cam2gripper",
+                "component": "core"
+              },
+              "destination": {
+                "$type": "ConnectionEndpoint",
+                "feature": "get_translation_T_cam2gripper",
+                "component": "bridge"
+              },
+              "bidirectional": false,
+              "kind": "access"
+            },
+            {
+              "$type": "Connection",
+              "name": "core_get_exposure_to_bridge_get_exposure",
+              "source": {
+                "$type": "ConnectionEndpoint",
+                "feature": "get_exposure",
+                "component": "core"
+              },
+              "destination": {
+                "$type": "ConnectionEndpoint",
+                "feature": "get_exposure",
+                "component": "bridge"
+              },
+              "bidirectional": false,
+              "kind": "access"
+            },
+            {
+              "$type": "Connection",
+              "name": "core_set_exposure_to_bridge_set_exposure",
+              "source": {
+                "$type": "ConnectionEndpoint",
+                "feature": "set_exposure",
+                "component": "core"
+              },
+              "destination": {
+                "$type": "ConnectionEndpoint",
+                "feature": "set_exposure",
+                "component": "bridge"
+              },
+              "bidirectional": false,
+              "kind": "access"
+            },
+            {
+              "$type": "Connection",
+              "name": "camera_adapter_get_color_image_to_core_camera_adapter_get_color_image",
+              "source": {
+                "$type": "ConnectionEndpoint",
+                "feature": "get_color_image",
+                "component": "camera_adapter"
+              },
+              "destination": {
+                "$type": "ConnectionEndpoint",
+                "feature": "camera_adapter_get_color_image",
+                "component": "core"
+              },
+              "bidirectional": false,
+              "kind": "access"
+            },
+            {
+              "$type": "Connection",
+              "name": "camera_adapter_get_depth_snapshot_to_core_camera_adapter_get_depth_snapshot",
+              "source": {
+                "$type": "ConnectionEndpoint",
+                "feature": "get_depth_snapshot",
+                "component": "camera_adapter"
+              },
+              "destination": {
+                "$type": "ConnectionEndpoint",
+                "feature": "camera_adapter_get_depth_snapshot",
+                "component": "core"
+              },
+              "bidirectional": false,
+              "kind": "access"
+            },
+            {
+              "$type": "Connection",
+              "name": "camera_adapter_get_exposure_to_core_camera_adapter_get_exposure",
+              "source": {
+                "$type": "ConnectionEndpoint",
+                "feature": "get_exposure",
+                "component": "camera_adapter"
+              },
+              "destination": {
+                "$type": "ConnectionEndpoint",
+                "feature": "camera_adapter_get_exposure",
+                "component": "core"
+              },
+              "bidirectional": false,
+              "kind": "access"
+            },
+            {
+              "$type": "Connection",
+              "name": "camera_adapter_set_exposure_to_core_camera_adapter_set_exposure",
+              "source": {
+                "$type": "ConnectionEndpoint",
+                "feature": "set_exposure",
+                "component": "camera_adapter"
+              },
+              "destination": {
+                "$type": "ConnectionEndpoint",
+                "feature": "camera_adapter_set_exposure",
+                "component": "core"
+              },
+              "bidirectional": false,
+              "kind": "access"
+            },
+            {
+              "$type": "Connection",
+              "name": "robottelemetry_adapter_get_tcp_pose_to_core_robottelemetry_adapter_get_tcp_pose",
+              "source": {
+                "$type": "ConnectionEndpoint",
+                "feature": "get_tcp_pose",
+                "component": "robottelemetry_adapter"
+              },
+              "destination": {
+                "$type": "ConnectionEndpoint",
+                "feature": "robottelemetry_adapter_get_tcp_pose",
+                "component": "core"
+              },
+              "bidirectional": false,
+              "kind": "access"
+            },
+            {
+              "$type": "Connection",
+              "name": "detector_adapter_detect_to_core_detector_adapter_detect",
+              "source": {
+                "$type": "ConnectionEndpoint",
+                "feature": "detect",
+                "component": "detector_adapter"
+              },
+              "destination": {
+                "$type": "ConnectionEndpoint",
+                "feature": "detector_adapter_detect",
+                "component": "core"
+              },
+              "bidirectional": false,
+              "kind": "access"
+            },
+            {
+              "$type": "Connection",
+              "name": "detector_adapter_model_selection_to_core_detector_adapter_model_selection",
+              "source": {
+                "$type": "ConnectionEndpoint",
+                "feature": "model_selection",
+                "component": "detector_adapter"
+              },
+              "destination": {
+                "$type": "ConnectionEndpoint",
+                "feature": "detector_adapter_model_selection",
+                "component": "core"
+              },
+              "bidirectional": false,
+              "kind": "access"
+            },
             {
               "$type": "Connection",
               "name": "core_capture_to_capture",
@@ -2492,86 +2813,6 @@
                 "$type": "ConnectionEndpoint",
                 "feature": "log_knowledge",
                 "component": null
-              },
-              "bidirectional": false,
-              "kind": "access"
-            },
-            {
-              "$type": "Connection",
-              "name": "camera_adapter_get_color_image_to_core_camera_adapter_get_color_image",
-              "source": {
-                "$type": "ConnectionEndpoint",
-                "feature": "get_color_image",
-                "component": "camera_adapter"
-              },
-              "destination": {
-                "$type": "ConnectionEndpoint",
-                "feature": "camera_adapter_get_color_image",
-                "component": "core"
-              },
-              "bidirectional": false,
-              "kind": "access"
-            },
-            {
-              "$type": "Connection",
-              "name": "camera_adapter_get_depth_snapshot_to_core_camera_adapter_get_depth_snapshot",
-              "source": {
-                "$type": "ConnectionEndpoint",
-                "feature": "get_depth_snapshot",
-                "component": "camera_adapter"
-              },
-              "destination": {
-                "$type": "ConnectionEndpoint",
-                "feature": "camera_adapter_get_depth_snapshot",
-                "component": "core"
-              },
-              "bidirectional": false,
-              "kind": "access"
-            },
-            {
-              "$type": "Connection",
-              "name": "robottelemetry_adapter_get_tcp_pose_to_core_robottelemetry_adapter_get_tcp_pose",
-              "source": {
-                "$type": "ConnectionEndpoint",
-                "feature": "get_tcp_pose",
-                "component": "robottelemetry_adapter"
-              },
-              "destination": {
-                "$type": "ConnectionEndpoint",
-                "feature": "robottelemetry_adapter_get_tcp_pose",
-                "component": "core"
-              },
-              "bidirectional": false,
-              "kind": "access"
-            },
-            {
-              "$type": "Connection",
-              "name": "detector_adapter_detect_to_core_detector_adapter_detect",
-              "source": {
-                "$type": "ConnectionEndpoint",
-                "feature": "detect",
-                "component": "detector_adapter"
-              },
-              "destination": {
-                "$type": "ConnectionEndpoint",
-                "feature": "detector_adapter_detect",
-                "component": "core"
-              },
-              "bidirectional": false,
-              "kind": "access"
-            },
-            {
-              "$type": "Connection",
-              "name": "detector_adapter_model_selection_to_core_detector_adapter_model_selection",
-              "source": {
-                "$type": "ConnectionEndpoint",
-                "feature": "model_selection",
-                "component": "detector_adapter"
-              },
-              "destination": {
-                "$type": "ConnectionEndpoint",
-                "feature": "detector_adapter_model_selection",
-                "component": "core"
               },
               "bidirectional": false,
               "kind": "access"

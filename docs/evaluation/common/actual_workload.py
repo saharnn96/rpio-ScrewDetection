@@ -102,4 +102,4 @@ def record(directory: pathlib.Path, name: str, ticks: int, entropy, namespace_pr
         if driver is not None:
             driver.shutdown()
         logging.disable(previous)
-    return trial.finish({"name": name, "ticks": ticks, "transport": "local"})
+    return trial.finish({"name": name, "ticks": ticks, "transport": "local", "core_swaps": core.swaps})

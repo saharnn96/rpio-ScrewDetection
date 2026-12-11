@@ -36,7 +36,6 @@ import numpy as np
 from testutil import SkipCheck, run_checks, flush_redis, track_nodes, shutdown_nodes
 
 from detection.services import CoreServer
-from detection import core as ss
 from detection.core import ScrewDetectionCore, DetectionResult, DetectionClasses
 from detection.adapters.sim import SimulatedRTDE
 
@@ -154,7 +153,6 @@ def _get_ctx():
         out_dir=tempfile.mkdtemp(prefix="real_bridge_test_"),
         calib_folder=_identity_calib_folder(),
     )
-    ss.set_core(core)
 
     # Real rpclpy nodes need the full per-node wiring config from config.yaml.
     config = _load_managing_config()

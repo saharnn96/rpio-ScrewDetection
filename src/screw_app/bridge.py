@@ -33,9 +33,8 @@ import uuid
 import xmlrpc.client
 from xmlrpc.server import SimpleXMLRPCServer
 
-from detection import core as dc
 from detection.core import DetectionClasses
-from maplek.nodes import Node
+from maplek.bindings.pendant import Pendant
 from maplek.messages import Detections, FrameRef
 
 
@@ -128,7 +127,7 @@ _SCREEN_OBJ_TYPES = frozenset(
 )
 
 
-class RobotBridge(Node):
+class RobotBridge(Pendant):
     """Bridges the synchronous UR XMLRPC contract to the async event bus."""
 
     CYCLE_TIMEOUT_S = 120.0  # UQ over T=10 forward passes can be slow on CPU
@@ -136,6 +135,9 @@ class RobotBridge(Node):
     def __init__(self, config=None, verbose=True):
         super().__init__(config=config, verbose=verbose)
         self._name = "RobotBridge"
+        self.run_id = (config or {}).get("run_id") or uuid.uuid4().hex
+        self._cycle = None
+        self._lock = threading.Lock()
         self._done = threading.Event()
 
     def register_callbacks(self):
@@ -143,8 +145,14 @@ class RobotBridge(Node):
         # knowledge is written (plan_executed only fires on a model swap).
         self.register_event_callback(
             event_key="detection_completed",
-            callback=lambda msg: self._done.set(),
+            callback=self._on_detection,
         )
+
+    def _on_detection(self, message):
+        data = json.loads(message) if isinstance(message, str) else message
+        with self._lock:
+            if self._cycle and (data.get("run_id"), data.get("cycle_id")) == (self.run_id, self._cycle):
+                self._done.set()
 
     # --- pendant contract (same names/signatures as the original) ----------
     def take_new_image_and_detect(self, tcp_pose, detection_type_string,
@@ -152,17 +160,18 @@ class RobotBridge(Node):
                                   region_of_interest_type_screw=True):
         """Called by the UR pendant. Blocks until Analysis has written this
         cycle's detections to the knowledge store."""
-        self._done.clear()
-        # Clear last cycle's detections so a failed cycle can't serve stale coords.
-        self.write_knowledge(Detections())
-        # rpclpy stamps uid/timestamp into the message, so it must be a dict;
-        # it does the JSON serialization itself.
+        with self._lock:
+            self._done.clear()
+            self._cycle = uuid.uuid4().hex
         payload = {
+            "run_id": self.run_id,
+            "cycle_id": self._cycle,
             "detection_type": detection_type_string,
             "tcp_pose": tcp_pose,
         }
         self.publish_event(event_key="sensor_data_received", message=payload)
         if not self._done.wait(timeout=self.CYCLE_TIMEOUT_S):
+            self._cycle = None
             raise TimeoutError(
                 f"MAPLE-K cycle did not complete in {self.CYCLE_TIMEOUT_S:.0f}s"
             )
@@ -182,15 +191,7 @@ class RobotBridge(Node):
         Returns a flat [x,y,z, x,y,z, ...] list in the robot base frame,
         sorted the same way the original get_detected_object_coords_list did.
         """
-        if obj_type in _SCREEN_OBJ_TYPES:
-            frame_ref = self.read_knowledge(FrameRef)
-            if frame_ref is None or frame_ref.tcp_pose is None:
-                print("No detection cycle has completed yet.")
-                return []
-            return dc.CORE.get_screen_coords(
-                obj_type, self._pose_list(frame_ref), camera_view=camera_view)
-
-        if obj_type not in _OBJ_TYPE_TO_LABEL:
+        if obj_type not in _OBJ_TYPE_TO_LABEL and obj_type not in _SCREEN_OBJ_TYPES:
             raise ValueError(
                 f"Invalid obj_type {obj_type!r}. Choose 'holder', 'screw', "
                 "'noscrew', 'screen', 'screen_frame', 'screen_center' or "
@@ -205,6 +206,13 @@ class RobotBridge(Node):
 
         pose = self._pose_list(frame_ref)
 
+        if not self._done.is_set() or any(
+            (value.run_id, value.cycle_id) != (self.run_id, self._cycle) for value in (dets, frame_ref)
+        ) or dets.frame_path != frame_ref.frame_path:
+            return []
+        if obj_type in _SCREEN_OBJ_TYPES:
+            return self.request_screen_coords(frame_ref.frame_path, obj_type, pose, camera_view)
+
         label = _OBJ_TYPE_TO_LABEL[obj_type]
         centers = [
             [(d["box"][0] + d["box"][2]) / 2, (d["box"][1] + d["box"][3]) / 2]
@@ -215,17 +223,17 @@ class RobotBridge(Node):
             print(f"No {obj_type} detected in the last cycle.")
             return []
 
-        return dc.CORE.get_coordinates_list(centers, pose, camera_view=camera_view)
+        return self.request_coordinates(frame_ref.frame_path, centers, pose, camera_view)
 
     # --- auxiliary pendant RPCs (same surface as the original server) ------
     def get_trans_T_cam2gripper(self):
-        return dc.CORE.get_translation_T_cam2gripper()
+        return self.request_get_translation_T_cam2gripper()
 
     def get_exposure_time(self):
-        return dc.CORE.camera.get_exposure()
+        return self.request_get_exposure()
 
     def set_exposure_time(self, exposure_time=400):
-        dc.CORE.camera.set_exposure(exposure_time)
+        self.request_set_exposure(exposure_time)
         return None
 
     # The original toggled a live OpenCV display / drove on-screen timers.

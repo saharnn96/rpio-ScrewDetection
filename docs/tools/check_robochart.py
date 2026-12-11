@@ -47,6 +47,7 @@ def bind_hardware(platform, hardware):
         implementation.subcomponents[name] = part
         package.public_types[component.name] = component
     core = package.public_types[parts["core"].component_type]
+    bridge = package.public_types[parts["bridge"].component_type]
     # RoboTransform flattens interface operations by name. Qualify required
     # adapter operations by provider so detect and get_tcp_pose keep both roles.
     for name, part in implementation.subcomponents.items():
@@ -55,9 +56,13 @@ def bind_hardware(platform, hardware):
         for service in package.public_types[part.component_type].features:
             if service not in core.features:
                 raise ValueError(f"Core does not declare adapter operation {service}")
+            if name == "bridge":
+                bridge.features[service].direction = "requires"
+                connect(implementation, endpoint("core", service), endpoint(name, service), "access")
+                continue
             required = name + "_" + service
             core.features[required] = aadl.SubprogramAccess(required, "requires")
-            if service not in platform.features:
+            if service not in platform.features and service not in bridge.features:
                 del core.features[service]
             connect(implementation, endpoint(name, service), endpoint("core", required), "access")
     for service in platform.features:

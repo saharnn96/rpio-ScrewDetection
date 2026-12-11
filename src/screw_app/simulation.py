@@ -52,44 +52,53 @@ class SensorPublisher(Node):
     def __init__(self, config=None, verbose=True):
         super().__init__(config=config, verbose=verbose)
         self._name = "Sensor"
-        self._completed = threading.Event()
-        self._terminal = set()
-        self._pending_cycle = ""
-        self._episode = None
+        self.run_id = (config or {}).get("run_id") or corr.uuid.uuid4().hex
+        self._cycles = {}
+        self._terminals = set()
+        self._lock = threading.Lock()
+        self.active_model = 1
         self.register_event_callback(event_key="cycle_completed", callback=self._finish)
         for topic in ("plan_executed", "adaptation_aborted"):
             self.register_event_callback(event_key=topic, callback=self._finish_episode)
 
     def _finish(self, msg):
         data = json.loads(msg) if isinstance(msg, str) else msg
-        if data.get("cycle_id") == self._pending_cycle:
-            self._episode = data.get("episode_id", "")
-            self._completed.set()
+        with self._lock:
+            if data.get("run_id") == self.run_id and data.get("cycle_id") in self._cycles:
+                self._cycles[data["cycle_id"]] = data.get("episode_id", "")
 
     def _finish_episode(self, msg):
         data = json.loads(msg) if isinstance(msg, str) else msg
-        if data.get("cycle_id") == self._pending_cycle:
-            self._terminal.add(data["episode_id"])
+        with self._lock:
+            if data.get("run_id") == self.run_id and data.get("cycle_id") in self._cycles:
+                self._terminals.add((data["cycle_id"], data["episode_id"]))
+                if "model_id" in data:
+                    self.active_model = data["model_id"]
 
     def emit(self, detection_type, tcp_pose):
-        payload = corr.identity(cycle_id=corr.uuid.uuid4().hex)
-        self._completed.clear()
-        self._episode = None
-        self._terminal.clear()
-        self._pending_cycle = payload["cycle_id"]
+        payload = corr.identity(run_id=self.run_id, cycle_id=corr.uuid.uuid4().hex)
+        with self._lock:
+            self._cycles[payload["cycle_id"]] = None
         corr.emit(self, "sensor_data_received", payload,
                   detection_type=detection_type, tcp_pose=tcp_pose)
         return payload["cycle_id"]
 
-    def wait_idle(self, timeout=125.0, failed=None):
+    def wait_idle(self, timeout=125.0, failed=None, retry_held=None):
         """Wait for cycle completion and, if requested, its matching terminal event."""
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
             failures = failed() if failed is not None else []
             if failures:
                 raise RuntimeError(f"the managing system failed: {failures}")
-            if self._completed.is_set() and (not self._episode or self._episode in self._terminal):
-                return
+            with self._lock:
+                for cycle, episode in tuple(self._cycles.items()):
+                    if episode == "" or (cycle, episode) in self._terminals:
+                        del self._cycles[cycle]
+                        self._terminals = {key for key in self._terminals if key[0] != cycle}
+                if not self._cycles:
+                    return
+                if all(value is not None for value in self._cycles.values()) and retry_held and retry_held():
+                    return
             time.sleep(0.01)
         raise TimeoutError("MAPLE-K cycle/episode did not terminate")
 

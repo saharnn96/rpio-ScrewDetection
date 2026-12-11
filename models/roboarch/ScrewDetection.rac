@@ -36,9 +36,19 @@ interface Service_log_knowledge {
     log_knowledge()
 }
 
+interface PendantServices {
+    coordinates()
+    screen_coords()
+    get_translation_T_cam2gripper()
+    get_exposure()
+    set_exposure()
+}
+
 interface Camera {
     get_color_image()
     get_depth_snapshot()
+    get_exposure()
+    set_exposure()
 }
 
 interface Detector {

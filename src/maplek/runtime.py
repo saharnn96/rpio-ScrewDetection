@@ -26,38 +26,40 @@ def safe_callback(fn):
     return wrapper
 
 
-class MapleNode(Node):
-    """An rpclpy node with correlated requests to the managed core."""
+def subscribe(node: Node, event_key, callback):
+    """Register the model event and report observed failures on the node's message bus."""
+    wire_topic = node.config.get("input_topics", {}).get(event_key, event_key)
+    if node._observation is None:
+        return node.register_event_callback(wire_topic, callback)
+    observed = node._observation.wrap("event", event_key, callback)
 
-    def __init__(self, config, **options):
-        super().__init__(config, **options)
+    def supervise(message):
+        try:
+            return observed(message)
+        finally:
+            if node.observation_failed:
+                try:
+                    failure = identity(message)
+                except (ValueError, TypeError):
+                    failure = identity()
+                failure.update(role=type(node).__name__, run_id=node.config["run_id"])
+                node.message_manager.publish(
+                    f"{service_topic(node.config)}/failure", json.dumps(failure))
+
+    node.event_manager.subscribe(wire_topic, supervise)
+
+
+class ServiceClient:
+    """Send requests to the managed core over a node's rpclpy message transport."""
+
+    def __init__(self, node: Node):
+        self._bus = node.message_manager
+        self._topic = service_topic(node.config)
         self._client_id = uuid4().hex
-        self._reply_topic = f"{service_topic(config)}/reply/{self._client_id}"
         self._pending = {}
         # The message listener can receive replies while the event listener
         # is executing a callback that waits for the managed-system service.
-        self.message_manager.subscribe(self._reply_topic, self._receive_reply)
-
-    def register_event_callback(self, event_key, callback):
-        wire_topic = self.config.get("input_topics", {}).get(event_key, event_key)
-        if self._observation is None:
-            return super().register_event_callback(wire_topic, callback)
-        observed = self._observation.wrap("event", event_key, callback)
-
-        def supervise(message):
-            try:
-                return observed(message)
-            finally:
-                if self.observation_failed:
-                    try:
-                        failure = identity(message)
-                    except (ValueError, TypeError):
-                        failure = identity()
-                    failure.update(role=type(self).__name__, run_id=self.config["run_id"])
-                    self.message_manager.publish(
-                        f"{service_topic(self.config)}/failure", json.dumps(failure))
-
-        self.event_manager.subscribe(wire_topic, supervise)
+        self._bus.subscribe(f"{self._topic}/reply/{self._client_id}", self._receive_reply)
 
     def _receive_reply(self, message):
         reply = json.loads(message)
@@ -68,11 +70,11 @@ class MapleNode(Node):
             else:
                 future.set_result(reply["value"])
 
-    def call_service(self, operation, *args):
+    def call(self, operation, *args):
         request_id = uuid4().hex
         future = self._pending[request_id] = Future()
         try:
-            self.message_manager.publish(service_topic(self.config), json.dumps({
+            self._bus.publish(self._topic, json.dumps({
                 "id": request_id, "client": self._client_id, "op": operation, "args": args,
             }))
             return future.result(timeout=120)

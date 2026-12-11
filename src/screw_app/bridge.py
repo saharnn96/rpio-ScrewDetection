@@ -35,7 +35,8 @@ from xmlrpc.server import SimpleXMLRPCServer
 
 from detection.core import DetectionClasses
 from maplek.bindings import pendant as ports
-from maplek.runtime import MapleNode
+from rpclpy.node import Node
+from maplek.runtime import ServiceClient, subscribe
 from maplek.messages import Detections, FrameRef
 
 
@@ -128,13 +129,14 @@ _SCREEN_OBJ_TYPES = frozenset(
 )
 
 
-class RobotBridge(MapleNode):
+class RobotBridge(Node):
     """Bridges the synchronous UR XMLRPC contract to the async event bus."""
 
     CYCLE_TIMEOUT_S = 120.0  # UQ over T=10 forward passes can be slow on CPU
 
     def __init__(self, config=None, verbose=True):
         super().__init__(config=config, verbose=verbose)
+        self.services = ServiceClient(self)
         self._name = "RobotBridge"
         self.run_id = (config or {}).get("run_id") or uuid.uuid4().hex
         self._cycle = None
@@ -144,7 +146,8 @@ class RobotBridge(MapleNode):
     def register_callbacks(self):
         # Analysis publishes this on EVERY cycle right after the Detections
         # knowledge is written (plan_executed only fires on a model swap).
-        self.register_event_callback(
+        subscribe(
+            self,
             event_key="detection_completed",
             callback=self._on_detection,
         )

@@ -1,9 +1,10 @@
 """Generated from the screw-detection AADL bundle by docs/tools/check_robochart.py."""
 from maplek.correlation import emit
+from maplek.runtime import subscribe
 
 
 def register_callbacks(node):
-    node.register_event_callback(event_key="observation_recorded", callback=node.analysis)
+    subscribe(node, event_key="observation_recorded", callback=node.analysis)
 
 
 def anomaly_detected(node, source=None, **fields):
@@ -19,15 +20,15 @@ def detection_completed(node, source=None, **fields):
 
 
 def request_resolve_model_id(node, *args):
-    return node.call_service("resolve_model_id", *args)
+    return node.services.call("resolve_model_id", *args)
 
 
 def request_detect(node, *args):
-    return node.call_service("detect", *args)
+    return node.services.call("detect", *args)
 
 
 def request_is_adaptive(node, *args):
-    return node.call_service("is_adaptive", *args)
+    return node.services.call("is_adaptive", *args)
 
 
 def evaluate_window(*, adaptive, has_entropy, samples, window_size, average, threshold, planning):

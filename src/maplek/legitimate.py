@@ -3,12 +3,13 @@ from rpclpy.utils import timeit_callback
 from maplek.messages import EntropyHistory, RunningAvgEntropy, CandidateModel, InPlanning, ReplanningCounter, LegitResult
 from maplek import correlation as corr
 from rpio_observation.outcomes import Aborted, Accepted, BudgetExhausted, Rejected
-from maplek.runtime import MapleNode, safe_callback
+from rpclpy.node import Node
+from maplek.runtime import ServiceClient, safe_callback
 from maplek.bindings import legitimate as ports
 from maplek.policy import DEFAULT_ADAPTATION
 
 
-class Legitimate(MapleNode):
+class Legitimate(Node):
     """LEGITIMATE: re-test the candidate on the last N frames before committing."""
 
     register_callbacks = ports.register_callbacks
@@ -18,6 +19,7 @@ class Legitimate(MapleNode):
 
     def __init__(self, config=None, verbose=True, **options):
         super().__init__(config=config, verbose=verbose, **options)
+        self.services = ServiceClient(self)
         self._name = "Legitimate"
         self.logger.info("Legitimate instantiated")
 

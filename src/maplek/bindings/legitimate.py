@@ -1,9 +1,10 @@
 """Generated from the screw-detection AADL bundle by docs/tools/check_robochart.py."""
 from maplek.correlation import emit
+from maplek.runtime import subscribe
 
 
 def register_callbacks(node):
-    node.register_event_callback(event_key="plan_generated", callback=node.legitimizer)
+    subscribe(node, event_key="plan_generated", callback=node.legitimizer)
 
 
 def adaptation_aborted(node, source=None, **fields):
@@ -19,7 +20,7 @@ def plan_validated(node, source=None, **fields):
 
 
 def request_score_window(node, *args):
-    return node.call_service("score_window", *args)
+    return node.services.call("score_window", *args)
 
 
 def rescore_window(*, has_score, has_current, score, current, threshold, retry_count, budget):

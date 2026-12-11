@@ -4,17 +4,19 @@ from rpclpy.utils import timeit_callback
 from maplek.messages import FrameRef, Detections, EntropyHistory, RunningAvgEntropy, ActiveModel, CandidateModel, InPlanning, LegitResult, ActionCommand
 from maplek import correlation as corr
 from rpio_observation.outcomes import Aborted, Applied, NotApplied
-from maplek.runtime import MapleNode, safe_callback
+from rpclpy.node import Node
+from maplek.runtime import ServiceClient, safe_callback
 from maplek.bindings import execute as ports
 
 
-class Execute(MapleNode):
+class Execute(Node):
     """EXECUTE: commit the validated model swap and log the cycle."""
 
     register_callbacks = ports.register_callbacks
 
     def __init__(self, config=None, verbose=True, **options):
         super().__init__(config=config, verbose=verbose, **options)
+        self.services = ServiceClient(self)
         self._name = "Execute"
         self.logger.info("Execute instantiated")
 

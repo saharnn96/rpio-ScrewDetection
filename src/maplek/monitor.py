@@ -4,17 +4,19 @@ from rpclpy.utils import timeit_callback
 from maplek.messages import FrameRef, EntropyHistory, RunningAvgEntropy, ActiveModel, InPlanning, ReplanningCounter
 from maplek import correlation as corr
 from rpio_observation.outcomes import Monitored
-from maplek.runtime import MapleNode, safe_callback
+from rpclpy.node import Node
+from maplek.runtime import ServiceClient, safe_callback
 from maplek.bindings import monitor as ports
 
 
-class Monitor(MapleNode):
+class Monitor(Node):
     """MONITOR: capture a frame from the injected camera and announce new data."""
 
     register_callbacks = ports.register_callbacks
 
     def __init__(self, config=None, verbose=True, **options):
         super().__init__(config=config, verbose=verbose, **options)
+        self.services = ServiceClient(self)
         self._name = "Monitor"
         self.run_id = (config or {}).get("run_id") or corr.uuid.uuid4().hex
         self.logger.info("Monitor instantiated")

@@ -1,0 +1,5 @@
+monitor {
+    inputs = sensor_data_received;
+    processed_data_type = FrameRef;
+    recorded_data = frame : FrameRef, active : ActiveModel;
+}

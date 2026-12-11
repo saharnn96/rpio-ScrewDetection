@@ -1,7 +1,7 @@
 RoboArch architecture
 =====================
 
-Start with ``models/roboarch/ScrewDetection.rac.in``. The planning layer applies
+Start with ``models/roboarch/ScrewDetection.rac``. The planning layer applies
 the MAPLE-K pattern to the screw-detection platform. It declares the sensor
 trigger, four public notifications, shared data types, and the operations
 that the managed platform provides. The layer assigns recorded data to
@@ -17,21 +17,19 @@ From the repository root, pass the directory containing its plugins folder::
 
    python docs/tools/check_roboarch.py --robotool /path/to/robotool
 
-The command assembles the pattern blocks and Knowledge declarations from
-``models/roboarch/components/`` into ``build/roboarch/ScrewDetection.rac``.
-Open that assembled file in RoboTool. The command validates the RAC with RoboTool's Xtext validator, runs its
-published Epsilon transformation rules, and writes the native RoboChart XMI
-packages under ``build/roboarch/native/``. The native Monitor, for example,
-waits in ReadInput and uses RecordData and SendData; the deployed Monitor
-captures on sensor_data_received and publishes observation_recorded.
+The five active roles under ``models/roboarch/components/`` use RoboArch's
+native component syntax. The exporter parses each file with its own Xtext
+grammar rule, attaches the components to the Adaptation planning layer, and
+links the types declared in ``Knowledge.rac``. RoboTool's editor expects a
+complete system. Open ``build/roboarch/ScrewDetection.rac`` after generation
+to inspect the composed model.
 
-Each active role has a TOML file containing its native RoboArch block and
-its deployment refinement. Together these files supply the deployed
-dispatches, states, ordered publications, additional Knowledge accesses and
-service use for each callback. Entries beginning with @ take the record
-types directly from a native Knowledge interface. The exporter maps the
-platform's service and adapter interfaces into the separate logical and
-hardware views used by this project.
+The exporter validates the composed model and runs RoboTool's published
+Epsilon rules to produce native RoboChart XMI in ``build/roboarch/native/``.
+The pattern describes the architecture. The project-specific callback states,
+ordered publications, additional Knowledge accesses and service calls are
+defined in ``docs/tools/deployment.py``. The refinement uses the native
+Knowledge interfaces to expand record groups such as ``@RecordedData``.
 
 The refined RCT files are written to ``build/roboarch/robochart/``. The check
 compares their complete file set and ordered tokens with the checked-in

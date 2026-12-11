@@ -5,10 +5,9 @@ import difflib
 import os
 from pathlib import Path
 import re
-from string import Template
 import subprocess
 import tempfile
-import tomllib
+from deployment import ROLES
 import xml.etree.ElementTree as ET
 from zipfile import ZipFile
 
@@ -211,18 +210,8 @@ def main():
     output = ROOT / "build/roboarch"
     native = output / "native"
     output.mkdir(parents=True, exist_ok=True)
-    components = ARCH / "components"
-    roles = {}
-    blocks = {"Knowledge": (components / "Knowledge.rac.inc").read_text().rstrip()}
-    for name in ("Monitor", "Analyse", "Plan", "Legitimate", "Execute"):
-        role = tomllib.loads((components / f"{name}.toml").read_text())
-        blocks[name] = role.pop("roboarch").rstrip()
-        roles[name] = role
-    source = output / "ScrewDetection.rac"
-    template = Template((ARCH / "ScrewDetection.rac.in").read_text())
-    source.write_text(template.substitute(blocks), encoding="utf-8")
-    native_export(args.robotool, source, native)
-    packages = refine(native, roles)
+    native_export(args.robotool, ARCH / "ScrewDetection.rac", native)
+    packages = refine(native, ROLES)
     refined = output / "robochart"
     refined.mkdir(exist_ok=True)
     reference = ROOT / "models/robochart"

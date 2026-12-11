@@ -1,7 +1,5 @@
 system ScrewDetection
 
-$Knowledge
-
 interface Service_capture {
     capture()
 }
@@ -59,12 +57,6 @@ interface RobotTelemetry {
 layer Adaptation : PlanningLayer {
     inputs = sensor_data_received;
     outputs = detection_completed, cycle_completed, adaptation_aborted, plan_executed;
-    pattern = MAPLE-K;
-$Monitor
-$Analyse
-$Plan
-$Legitimate
-$Execute
 };
 
 interface SupervisorEvents {

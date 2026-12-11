@@ -1,0 +1,3 @@
+legitimate {
+    verification_info = verdict : LegitResult;
+}

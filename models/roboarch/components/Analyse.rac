@@ -1,0 +1,4 @@
+analyse {
+    analysis_results = detections : Detections, history : EntropyHistory,
+        average : RunningAvgEntropy, planning : InPlanning, retries : ReplanningCounter;
+}

@@ -1,4 +1,11 @@
 import java.nio.file.Path;
+import java.nio.file.Files;
+import java.util.List;
+import com.google.inject.Injector;
+import circus.robocalc.roboarch.RoboArchFactory;
+import circus.robocalc.roboarch.PlanningLayer;
+import circus.robocalc.roboarch.textual.services.RoboArchGrammarAccess;
+import org.eclipse.xtext.parser.IParser;
 
 import circus.robocalc.roboarch.RoboArchPackage;
 import circus.robocalc.roboarch.textual.RoboArchStandaloneSetup;
@@ -22,6 +29,35 @@ class ExportRoboArch {
         return URI.createFileURI(path.toAbsolutePath().toString());
     }
 
+    static void attachComponents(Injector arch, Resource input, Path directory) throws Exception {
+        var system = (circus.robocalc.roboarch.System) input.getContents().get(0);
+        var knowledgeFile = directory.resolve("Knowledge.rac");
+        var knowledge = input.getResourceSet().getResource(file(knowledgeFile), true);
+        if (!knowledge.getErrors().isEmpty()) throw new IllegalArgumentException(knowledge.getErrors().toString());
+        var declarations = (circus.robocalc.roboarch.System) knowledge.getContents().get(0);
+        system.getDefinitions().addAll(List.copyOf(declarations.getDefinitions()));
+
+        input.getResourceSet().getResources().remove(knowledge);
+
+        var layer = (PlanningLayer) system.getLayers().get(0);
+        var pattern = RoboArchFactory.eINSTANCE.createMAPLEK();
+        layer.setPattern(pattern);
+        var parser = arch.getInstance(IParser.class);
+        var grammar = arch.getInstance(RoboArchGrammarAccess.class);
+        for (var role : List.of("Monitor", "Analyse", "Plan", "Legitimate", "Execute")) {
+            var path = directory.resolve(role + ".rac");
+            var rule = grammar.getGrammar().getRules().stream()
+                .filter(r -> r.getName().equals(role + "Component")).findFirst().orElseThrow();
+            try (var reader = Files.newBufferedReader(path)) {
+                var parsed = parser.parse((org.eclipse.xtext.ParserRule) rule, reader);
+                for (var error : parsed.getSyntaxErrors())
+                    throw new IllegalArgumentException(path + ":" + error.getStartLine() + " " + error.getSyntaxErrorMessage());
+                pattern.eSet(pattern.eClass().getEStructuralFeature(role.toLowerCase(java.util.Locale.ROOT)),
+                             parsed.getRootASTElement());
+            }
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         Path source = Path.of(args[0]), rules = Path.of(args[1]), output = Path.of(args[2]);
         var chart = new RoboChartStandaloneSetup().createInjectorAndDoEMFRegistration();
@@ -33,12 +69,18 @@ class ExportRoboArch {
         var resources = arch.getInstance(XtextResourceSet.class);
         var library = resources.getResource(plugin.appendSegments(new String[]{"lib", "robochart", "core.rct"}), true);
         var input = resources.getResource(file(source), true);
+        attachComponents(arch, input, source.resolveSibling("components"));
+        ((org.eclipse.xtext.resource.XtextResource) input).relink();
         EcoreUtil.resolveAll(resources);
         if (!input.getErrors().isEmpty()) throw new IllegalArgumentException(input.getErrors().toString());
 
         var issues = arch.getInstance(IResourceValidator.class).validate(input, CheckMode.ALL, null);
         for (var issue : issues) {
             if (issue.getSeverity() == Severity.ERROR) throw new IllegalArgumentException(issue.toString());
+        }
+        // The editor opens a complete System at its default grammar entry point.
+        try (var stream = Files.newOutputStream(output.resolveSibling(source.getFileName()))) {
+            input.save(stream, java.util.Map.of());
         }
         var name = source.getFileName().toString().replaceFirst("\\.rac$", ".xmi");
         var target = chart.getInstance(XtextResourceSet.class).createResource(file(output.resolve(name)));

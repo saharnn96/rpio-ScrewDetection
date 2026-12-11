@@ -7,7 +7,6 @@ from pathlib import Path
 import re
 import subprocess
 import tempfile
-from deployment import ROLES
 import xml.etree.ElementTree as ET
 from zipfile import ZipFile
 
@@ -63,7 +62,35 @@ def machine(name, declarations, initial, transitions):
     return package(name, ["Types"], "stm " + name, lines)
 
 
-def refine(native, roles):
+def read_callback(path):
+    model = ET.parse(path).getroot()
+    if model.tag != "callback":
+        raise ValueError(f"{path}: expected a callback model")
+    config = {"initial": model.attrib["initial"]}
+    fields = {"event": "events", "read": "reads", "write": "writes", "service": "services"}
+    for field in fields.values():
+        config[field] = []
+    transitions = config["transitions"] = []
+    for element in model:
+        if element.tag in fields:
+            config[fields[element.tag]].append(element.attrib["name"])
+        elif element.tag == "transition":
+            sends = []
+            row = [element.attrib["from"], element.attrib["to"], element.get("on", ""), sends]
+            for action in element:
+                if action.tag == "publish":
+                    sends.append(action.attrib["event"])
+                elif action.tag == "branch" and len(row) == 4 and action.text:
+                    row.append(action.text)
+                else:
+                    raise ValueError(f"{path}: unexpected transition element {action.tag}")
+            transitions.append(row)
+        else:
+            raise ValueError(f"{path}: unexpected callback element {element.tag}")
+    return config
+
+
+def refine(native, components):
     types = ET.parse(native / "Types.xmi").getroot()
     top = ET.parse(native / "ScrewDetection.xmi").find(".//modules")
     controller = ET.parse(native / "Adaptation.xmi").find("controllers")
@@ -78,6 +105,9 @@ def refine(native, roles):
         return element_ref(types, ref.attrib["href"]).attrib["name"]
 
     services = [service_name(e) for e in platform.findall("pInterfaces")]
+    roles = {}
+    for part in ("Monitor", "Analyse", "Plan", "Legitimate", "Execute"):
+        roles[part] = read_callback(components / f"{part}.callback.xml")
     parts = {s.find("ref").attrib["href"].split(".xmi")[0] for s in controller.findall("machines")}
     if parts != {f"{layer}_{r}" for r in [*roles, "Knowledge"]}:
         raise ValueError(f"Native MAPLE-K machine set differs: {sorted(parts)}")
@@ -173,7 +203,7 @@ def refine(native, roles):
             if "Service_" + op not in services:
                 raise ValueError(f"Platform does not provide {op}")
             decl.append("requires Service_" + op)
-        packages[name] = machine(name, decl, "Idle", transitions)
+        packages[name] = machine(name, decl, config["initial"], transitions)
     store = layer + "_Knowledge"
     packages[store] = machine(store, knowledge, "Available", [])
     for event in controller.findall("events"):
@@ -211,7 +241,7 @@ def main():
     native = output / "native"
     output.mkdir(parents=True, exist_ok=True)
     native_export(args.robotool, ARCH / "ScrewDetection.rac", native)
-    packages = refine(native, ROLES)
+    packages = refine(native, ARCH / "components")
     refined = output / "robochart"
     refined.mkdir(exist_ok=True)
     reference = ROOT / "models/robochart"

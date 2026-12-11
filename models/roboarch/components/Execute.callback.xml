@@ -1,0 +1,26 @@
+<callback initial="Idle">
+    <event name="plan_validated" />
+    <event name="plan_executed" />
+    <read name="LegitResult" />
+    <read name="CandidateModel" />
+    <read name="ActionCommand" />
+    <read name="FrameRef" />
+    <read name="Detections" />
+    <write name="ActiveModel" />
+    <write name="ActionCommand" />
+    <write name="EntropyHistory" />
+    <write name="RunningAvgEntropy" />
+    <write name="InPlanning" />
+    <service name="swap_model" />
+    <service name="log_knowledge" />
+    <transition from="Idle" to="CheckAuthorization" on="plan_validated" />
+    <transition from="CheckAuthorization" to="Idle">
+        <branch>invalid authorization, absent candidate or already acknowledged attempt</branch>
+    </transition>
+    <transition from="CheckAuthorization" to="SwapModel">
+        <branch>authorized fresh attempt</branch>
+    </transition>
+    <transition from="SwapModel" to="Idle">
+        <publish event="plan_executed" />
+    </transition>
+</callback>

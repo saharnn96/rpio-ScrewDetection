@@ -1,0 +1,28 @@
+<callback initial="Idle">
+    <event name="observation_recorded" />
+    <event name="detection_completed" />
+    <event name="anomaly_detected" />
+    <event name="cycle_completed" />
+    <read name="FrameRef" />
+    <read name="ActiveModel" />
+    <read name="EntropyHistory" />
+    <read name="InPlanning" />
+    <write name="@AnalysisResults" />
+    <service name="resolve_model_id" />
+    <service name="detect" />
+    <service name="is_adaptive" />
+    <service name="append_rolling_image" />
+    <transition from="Idle" to="DetectFrame" on="observation_recorded" />
+    <transition from="DetectFrame" to="EvaluateWindow">
+        <publish event="detection_completed" />
+    </transition>
+    <transition from="EvaluateWindow" to="Idle">
+        <branch>fixed task, missing entropy, incomplete window, mean &lt;= threshold or already planning</branch>
+        <publish event="cycle_completed" />
+    </transition>
+    <transition from="EvaluateWindow" to="Idle">
+        <branch>adaptive full window, mean &gt; threshold and no episode in progress</branch>
+        <publish event="anomaly_detected" />
+        <publish event="cycle_completed" />
+    </transition>
+</callback>

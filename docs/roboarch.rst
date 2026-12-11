@@ -28,7 +28,10 @@ The exporter validates the composed model and runs RoboTool's published
 Epsilon rules to produce native RoboChart XMI in ``build/roboarch/native/``.
 The pattern describes the architecture. The project-specific callback states,
 ordered publications, additional Knowledge accesses and service calls are
-defined in ``docs/tools/deployment.py``. The refinement uses the native
+defined in each role's ``*.callback.xml`` model beside its ``.rac`` file.
+A transition names its source and target states, optional triggering event,
+and publications in delivery order. The branch text records the condition
+implemented by the Python callback. The refinement uses the native
 Knowledge interfaces to expand record groups such as ``@RecordedData``.
 
 The refined RCT files are written to ``build/roboarch/robochart/``. The check

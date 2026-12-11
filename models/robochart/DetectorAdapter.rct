@@ -1,0 +1,7 @@
+package DetectorAdapter
+
+import Types::*
+
+controller Detector {
+    provides Detector
+}

@@ -1,0 +1,83 @@
+package Adaptation
+
+import Types::*
+import Adaptation_Monitor::*
+import Adaptation_Analyse::*
+import Adaptation_Plan::*
+import Adaptation_Legitimate::*
+import Adaptation_Execute::*
+import Adaptation_Knowledge::*
+
+controller Adaptation {
+    requires Service_capture
+    requires Service_get_tcp_pose
+    requires Service_resolve_model_id
+    requires Service_detect
+    requires Service_is_adaptive
+    requires Service_append_rolling_image
+    requires Service_adaptive_model_ids
+    requires Service_list_rolling_images
+    requires Service_swap_model
+    requires Service_log_knowledge
+    event detection_completed
+    event cycle_completed
+    event adaptation_aborted
+    event plan_executed
+    event sensor_data_received
+
+    sref knowledge = Adaptation_Knowledge
+    sref monitor_node = Adaptation_Monitor
+    sref analyse_node = Adaptation_Analyse
+    sref plan_node = Adaptation_Plan
+    sref legitimate_node = Adaptation_Legitimate
+    sref execute_node = Adaptation_Execute
+    connection monitor_node on write_FrameRef to knowledge on Monitor_write_FrameRef
+    connection monitor_node on write_ActiveModel to knowledge on Monitor_write_ActiveModel
+    connection monitor_node on write_EntropyHistory to knowledge on Monitor_write_EntropyHistory
+    connection monitor_node on write_RunningAvgEntropy to knowledge on Monitor_write_RunningAvgEntropy
+    connection monitor_node on write_InPlanning to knowledge on Monitor_write_InPlanning
+    connection monitor_node on write_ReplanningCounter to knowledge on Monitor_write_ReplanningCounter
+    connection knowledge on Analyse_read_FrameRef to analyse_node on read_FrameRef
+    connection knowledge on Analyse_read_ActiveModel to analyse_node on read_ActiveModel
+    connection knowledge on Analyse_read_EntropyHistory to analyse_node on read_EntropyHistory
+    connection knowledge on Analyse_read_InPlanning to analyse_node on read_InPlanning
+    connection analyse_node on write_Detections to knowledge on Analyse_write_Detections
+    connection analyse_node on write_EntropyHistory to knowledge on Analyse_write_EntropyHistory
+    connection analyse_node on write_RunningAvgEntropy to knowledge on Analyse_write_RunningAvgEntropy
+    connection analyse_node on write_InPlanning to knowledge on Analyse_write_InPlanning
+    connection analyse_node on write_ReplanningCounter to knowledge on Analyse_write_ReplanningCounter
+    connection knowledge on Plan_read_ActiveModel to plan_node on read_ActiveModel
+    connection knowledge on Plan_read_ReplanningCounter to plan_node on read_ReplanningCounter
+    connection knowledge on Plan_read_InPlanning to plan_node on read_InPlanning
+    connection plan_node on write_InPlanning to knowledge on Plan_write_InPlanning
+    connection plan_node on write_CandidateModel to knowledge on Plan_write_CandidateModel
+    connection knowledge on Legitimate_read_CandidateModel to legitimate_node on read_CandidateModel
+    connection knowledge on Legitimate_read_RunningAvgEntropy to legitimate_node on read_RunningAvgEntropy
+    connection knowledge on Legitimate_read_ReplanningCounter to legitimate_node on read_ReplanningCounter
+    connection knowledge on Legitimate_read_EntropyHistory to legitimate_node on read_EntropyHistory
+    connection knowledge on Legitimate_read_InPlanning to legitimate_node on read_InPlanning
+    connection legitimate_node on write_LegitResult to knowledge on Legitimate_write_LegitResult
+    connection legitimate_node on write_ReplanningCounter to knowledge on Legitimate_write_ReplanningCounter
+    connection legitimate_node on write_InPlanning to knowledge on Legitimate_write_InPlanning
+    connection knowledge on Execute_read_LegitResult to execute_node on read_LegitResult
+    connection knowledge on Execute_read_CandidateModel to execute_node on read_CandidateModel
+    connection knowledge on Execute_read_ActionCommand to execute_node on read_ActionCommand
+    connection knowledge on Execute_read_FrameRef to execute_node on read_FrameRef
+    connection knowledge on Execute_read_Detections to execute_node on read_Detections
+    connection execute_node on write_ActiveModel to knowledge on Execute_write_ActiveModel
+    connection execute_node on write_ActionCommand to knowledge on Execute_write_ActionCommand
+    connection execute_node on write_EntropyHistory to knowledge on Execute_write_EntropyHistory
+    connection execute_node on write_RunningAvgEntropy to knowledge on Execute_write_RunningAvgEntropy
+    connection execute_node on write_InPlanning to knowledge on Execute_write_InPlanning
+    connection monitor_node on observation_recorded to analyse_node on observation_recorded
+    connection analyse_node on detection_completed to Adaptation on detection_completed
+    connection analyse_node on anomaly_detected to plan_node on anomaly_detected
+    connection analyse_node on cycle_completed to Adaptation on cycle_completed
+    connection plan_node on plan_generated to legitimate_node on plan_generated
+    connection plan_node on adaptation_aborted to Adaptation on adaptation_aborted
+    connection legitimate_node on plan_validated to execute_node on plan_validated
+    connection legitimate_node on plan_rejected to plan_node on plan_rejected
+    connection legitimate_node on adaptation_aborted to Adaptation on adaptation_aborted
+    connection execute_node on plan_executed to Adaptation on plan_executed
+    connection Adaptation on sensor_data_received to monitor_node on sensor_data_received
+}

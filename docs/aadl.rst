@@ -73,5 +73,5 @@ From the checkout, in an environment with RoboTransform installed::
    interchange = loads_aadl((root / "model.aadl.json").read_text())
    assert dumps_aadl(native) == dumps_aadl(interchange)
 
-The trace files map transitions to qualified Python callbacks. This model is
-the AADL stage; upstream RoboArch and RoboChart models are future work.
+The trace files map transitions to qualified Python callbacks. The upstream
+RoboChart models and their regeneration check are described in :doc:`robochart`.

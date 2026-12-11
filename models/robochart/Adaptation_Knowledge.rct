@@ -1,0 +1,49 @@
+package Adaptation_Knowledge
+
+import Types::*
+
+stm Adaptation_Knowledge {
+    event Monitor_write_FrameRef : FrameRef
+    event Monitor_write_ActiveModel : ActiveModel
+    event Monitor_write_EntropyHistory : EntropyHistory
+    event Monitor_write_RunningAvgEntropy : RunningAvgEntropy
+    event Monitor_write_InPlanning : InPlanning
+    event Monitor_write_ReplanningCounter : ReplanningCounter
+    event Analyse_read_FrameRef : FrameRef
+    event Analyse_read_ActiveModel : ActiveModel
+    event Analyse_read_EntropyHistory : EntropyHistory
+    event Analyse_read_InPlanning : InPlanning
+    event Analyse_write_Detections : Detections
+    event Analyse_write_EntropyHistory : EntropyHistory
+    event Analyse_write_RunningAvgEntropy : RunningAvgEntropy
+    event Analyse_write_InPlanning : InPlanning
+    event Analyse_write_ReplanningCounter : ReplanningCounter
+    event Plan_read_ActiveModel : ActiveModel
+    event Plan_read_ReplanningCounter : ReplanningCounter
+    event Plan_read_InPlanning : InPlanning
+    event Plan_write_InPlanning : InPlanning
+    event Plan_write_CandidateModel : CandidateModel
+    event Legitimate_read_CandidateModel : CandidateModel
+    event Legitimate_read_RunningAvgEntropy : RunningAvgEntropy
+    event Legitimate_read_ReplanningCounter : ReplanningCounter
+    event Legitimate_read_EntropyHistory : EntropyHistory
+    event Legitimate_read_InPlanning : InPlanning
+    event Legitimate_write_LegitResult : LegitResult
+    event Legitimate_write_ReplanningCounter : ReplanningCounter
+    event Legitimate_write_InPlanning : InPlanning
+    event Execute_read_LegitResult : LegitResult
+    event Execute_read_CandidateModel : CandidateModel
+    event Execute_read_ActionCommand : ActionCommand
+    event Execute_read_FrameRef : FrameRef
+    event Execute_read_Detections : Detections
+    event Execute_write_ActiveModel : ActiveModel
+    event Execute_write_ActionCommand : ActionCommand
+    event Execute_write_EntropyHistory : EntropyHistory
+    event Execute_write_RunningAvgEntropy : RunningAvgEntropy
+    event Execute_write_InPlanning : InPlanning
+
+    initial start
+    state Available {}
+
+    transition initialise { from start to Available }
+}

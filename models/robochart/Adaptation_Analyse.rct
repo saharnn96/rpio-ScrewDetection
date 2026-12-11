@@ -1,0 +1,54 @@
+package Adaptation_Analyse
+
+import Types::*
+
+stm Adaptation_Analyse {
+    event observation_recorded
+    event detection_completed
+    event anomaly_detected
+    event cycle_completed
+    event read_FrameRef : FrameRef
+    event read_ActiveModel : ActiveModel
+    event read_EntropyHistory : EntropyHistory
+    event read_InPlanning : InPlanning
+    event write_Detections : Detections
+    event write_EntropyHistory : EntropyHistory
+    event write_RunningAvgEntropy : RunningAvgEntropy
+    event write_InPlanning : InPlanning
+    event write_ReplanningCounter : ReplanningCounter
+    requires Service_resolve_model_id
+    requires Service_detect
+    requires Service_is_adaptive
+    requires Service_append_rolling_image
+
+    initial start
+    state Idle {}
+    state DetectFrame {}
+    state EvaluateWindow {}
+
+    transition initialise { from start to Idle }
+    transition t0 {
+        from Idle
+        to DetectFrame
+        trigger observation_recorded
+    }
+    transition t1 {
+        from DetectFrame
+        to EvaluateWindow
+        action detection_completed
+    }
+
+    // Python branch: fixed task, missing entropy, incomplete window, mean <= threshold or already planning
+    transition t2 {
+        from EvaluateWindow
+        to Idle
+        action cycle_completed
+    }
+
+    // Python branch: adaptive full window, mean > threshold and no episode in progress
+    transition t3 {
+        from EvaluateWindow
+        to Idle
+        action anomaly_detected; cycle_completed
+    }
+}

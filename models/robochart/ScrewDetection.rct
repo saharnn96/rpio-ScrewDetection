@@ -1,0 +1,30 @@
+package ScrewDetection
+
+import Types::*
+import Adaptation::*
+
+module ScrewDetection {
+    cref adapt = Adaptation
+    robotic platform Managed_Platform {
+        provides Service_capture
+        provides Service_get_tcp_pose
+        provides Service_resolve_model_id
+        provides Service_detect
+        provides Service_is_adaptive
+        provides Service_append_rolling_image
+        provides Service_adaptive_model_ids
+        provides Service_list_rolling_images
+        provides Service_swap_model
+        provides Service_log_knowledge
+        event detection_completed
+        event cycle_completed
+        event adaptation_aborted
+        event plan_executed
+        event sensor_data_received
+    }
+    connection adapt on detection_completed to Managed_Platform on detection_completed (_async)
+    connection adapt on cycle_completed to Managed_Platform on cycle_completed (_async)
+    connection adapt on adaptation_aborted to Managed_Platform on adaptation_aborted (_async)
+    connection adapt on plan_executed to Managed_Platform on plan_executed (_async)
+    connection Managed_Platform on sensor_data_received to adapt on sensor_data_received (_async)
+}

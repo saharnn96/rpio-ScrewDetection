@@ -1,0 +1,19 @@
+package Core
+
+import Types::*
+
+controller ScrewDetectionCore {
+    provides Service_capture
+    provides Service_get_tcp_pose
+    provides Service_resolve_model_id
+    provides Service_detect
+    provides Service_is_adaptive
+    provides Service_append_rolling_image
+    provides Service_adaptive_model_ids
+    provides Service_list_rolling_images
+    provides Service_swap_model
+    provides Service_log_knowledge
+    requires Camera
+    requires RobotTelemetry
+    requires Detector
+}

@@ -1,0 +1,175 @@
+package Types
+
+
+type OptionalString
+
+type OptionalInteger
+
+type OptionalReal
+
+type OptionalPose
+
+type DetectionSequence
+
+type RealSequence
+
+type StringSequence
+
+record FrameRef {
+    run_id : string
+    cycle_id : string
+    episode_id : string
+    attempt_id : string
+    frame_path : OptionalString
+    timestamp : OptionalString
+    detection_type : OptionalString
+    tcp_pose : OptionalPose
+    brightness : OptionalReal
+}
+
+record Detections {
+    run_id : string
+    cycle_id : string
+    episode_id : string
+    attempt_id : string
+    items : DetectionSequence
+    screw_entropy : OptionalReal
+    adaptive_cycle : boolean
+    model_id : int
+    detection_type : string
+    frame_path : string
+}
+
+record EntropyHistory {
+    run_id : string
+    cycle_id : string
+    episode_id : string
+    attempt_id : string
+    values : RealSequence
+    model_id : OptionalInteger
+    frame_paths : StringSequence
+    cycle_ids : StringSequence
+}
+
+record RunningAvgEntropy {
+    run_id : string
+    cycle_id : string
+    episode_id : string
+    attempt_id : string
+    value : OptionalReal
+}
+
+record ActiveModel {
+    run_id : string
+    cycle_id : string
+    episode_id : string
+    attempt_id : string
+    model_id : int
+}
+
+record CandidateModel {
+    run_id : string
+    cycle_id : string
+    episode_id : string
+    attempt_id : string
+    model_id : OptionalInteger
+    reason : OptionalString
+}
+
+record InPlanning {
+    run_id : string
+    cycle_id : string
+    episode_id : string
+    attempt_id : string
+    in_planning : boolean
+}
+
+record ReplanningCounter {
+    run_id : string
+    cycle_id : string
+    episode_id : string
+    attempt_id : string
+    count : int
+}
+
+record LegitResult {
+    run_id : string
+    cycle_id : string
+    episode_id : string
+    attempt_id : string
+    is_legit : boolean
+    candidate_model_id : OptionalInteger
+    candidate_avg_entropy : OptionalReal
+    current_avg_entropy : OptionalReal
+    evidence_count : int
+    evidence_complete : boolean
+    evidence_matches_window : boolean
+    evidence_unique : boolean
+    evidence_paths : StringSequence
+}
+
+record ActionCommand {
+    run_id : string
+    cycle_id : string
+    episode_id : string
+    attempt_id : string
+    command : OptionalString
+    model_id : OptionalInteger
+    effect_model_id : OptionalInteger
+    effect_acknowledged : boolean
+    timestamp : OptionalString
+}
+
+interface Service_capture {
+    capture()
+}
+
+interface Service_get_tcp_pose {
+    get_tcp_pose()
+}
+
+interface Service_resolve_model_id {
+    resolve_model_id()
+}
+
+interface Service_detect {
+    detect()
+}
+
+interface Service_is_adaptive {
+    is_adaptive()
+}
+
+interface Service_append_rolling_image {
+    append_rolling_image()
+}
+
+interface Service_adaptive_model_ids {
+    adaptive_model_ids()
+}
+
+interface Service_list_rolling_images {
+    list_rolling_images()
+}
+
+interface Service_swap_model {
+    swap_model()
+}
+
+interface Service_log_knowledge {
+    log_knowledge()
+}
+
+interface Camera {
+    get_color_image()
+    get_depth_snapshot()
+}
+
+interface Detector {
+    detect()
+    model_selection()
+}
+
+interface RobotTelemetry {
+    get_tcp_pose()
+}

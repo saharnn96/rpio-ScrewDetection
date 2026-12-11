@@ -13,3 +13,4 @@ detection uncertainty and decides when to switch models.
    observation-configuration
    api
    aadl
+   robochart

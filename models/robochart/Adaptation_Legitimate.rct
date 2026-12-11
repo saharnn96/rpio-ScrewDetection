@@ -1,0 +1,52 @@
+package Adaptation_Legitimate
+
+import Types::*
+
+stm Adaptation_Legitimate {
+    event plan_generated
+    event plan_validated
+    event plan_rejected
+    event adaptation_aborted
+    event read_CandidateModel : CandidateModel
+    event read_RunningAvgEntropy : RunningAvgEntropy
+    event read_ReplanningCounter : ReplanningCounter
+    event read_EntropyHistory : EntropyHistory
+    event read_InPlanning : InPlanning
+    event write_LegitResult : LegitResult
+    event write_ReplanningCounter : ReplanningCounter
+    event write_InPlanning : InPlanning
+    requires Service_list_rolling_images
+    requires Service_detect
+
+    initial start
+    state Idle {}
+    state RescoreWindow {}
+
+    transition initialise { from start to Idle }
+    transition t0 {
+        from Idle
+        to RescoreWindow
+        trigger plan_generated
+    }
+
+    // Python branch: candidate mean below current mean or below threshold
+    transition t1 {
+        from RescoreWindow
+        to Idle
+        action plan_validated
+    }
+
+    // Python branch: failed gate and incremented count <= budget
+    transition t2 {
+        from RescoreWindow
+        to Idle
+        action plan_rejected
+    }
+
+    // Python branch: failed gate and incremented count > budget
+    transition t3 {
+        from RescoreWindow
+        to Idle
+        action adaptation_aborted
+    }
+}

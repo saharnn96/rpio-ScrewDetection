@@ -1,0 +1,7 @@
+package RobotTelemetryAdapter
+
+import Types::*
+
+controller RobotTelemetry {
+    provides RobotTelemetry
+}

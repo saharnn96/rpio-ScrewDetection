@@ -1,0 +1,14 @@
+package Hardware
+
+import Core::*
+import CameraAdapter::*
+import RobotTelemetryAdapter::*
+import DetectorAdapter::*
+
+module Hardware {
+    robotic platform Managed_Platform {}
+    cref core = ScrewDetectionCore
+    cref camera_adapter = Camera
+    cref robottelemetry_adapter = RobotTelemetry
+    cref detector_adapter = Detector
+}

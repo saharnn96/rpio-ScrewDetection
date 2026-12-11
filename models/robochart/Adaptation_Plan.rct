@@ -1,0 +1,46 @@
+package Adaptation_Plan
+
+import Types::*
+
+stm Adaptation_Plan {
+    event anomaly_detected
+    event plan_rejected
+    event plan_generated
+    event adaptation_aborted
+    event read_ActiveModel : ActiveModel
+    event read_ReplanningCounter : ReplanningCounter
+    event read_InPlanning : InPlanning
+    event write_InPlanning : InPlanning
+    event write_CandidateModel : CandidateModel
+    requires Service_adaptive_model_ids
+
+    initial start
+    state Idle {}
+    state SelectCandidate {}
+
+    transition initialise { from start to Idle }
+    transition t0 {
+        from Idle
+        to SelectCandidate
+        trigger anomaly_detected
+    }
+    transition t1 {
+        from Idle
+        to SelectCandidate
+        trigger plan_rejected
+    }
+
+    // Python branch: distinct approved candidate exists
+    transition t2 {
+        from SelectCandidate
+        to Idle
+        action plan_generated
+    }
+
+    // Python branch: no distinct approved candidate
+    transition t3 {
+        from SelectCandidate
+        to Idle
+        action adaptation_aborted
+    }
+}

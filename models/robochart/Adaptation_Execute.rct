@@ -1,0 +1,49 @@
+package Adaptation_Execute
+
+import Types::*
+
+stm Adaptation_Execute {
+    event plan_validated
+    event plan_executed
+    event read_LegitResult : LegitResult
+    event read_CandidateModel : CandidateModel
+    event read_ActionCommand : ActionCommand
+    event read_FrameRef : FrameRef
+    event read_Detections : Detections
+    event write_ActiveModel : ActiveModel
+    event write_ActionCommand : ActionCommand
+    event write_EntropyHistory : EntropyHistory
+    event write_RunningAvgEntropy : RunningAvgEntropy
+    event write_InPlanning : InPlanning
+    requires Service_swap_model
+    requires Service_log_knowledge
+
+    initial start
+    state Idle {}
+    state CheckAuthorization {}
+    state SwapModel {}
+
+    transition initialise { from start to Idle }
+    transition t0 {
+        from Idle
+        to CheckAuthorization
+        trigger plan_validated
+    }
+
+    // Python branch: invalid authorization, absent candidate or already acknowledged attempt
+    transition t1 {
+        from CheckAuthorization
+        to Idle
+    }
+
+    // Python branch: authorized fresh attempt
+    transition t2 {
+        from CheckAuthorization
+        to SwapModel
+    }
+    transition t3 {
+        from SwapModel
+        to Idle
+        action plan_executed
+    }
+}

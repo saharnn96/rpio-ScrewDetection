@@ -24,7 +24,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
 from rpclpy.node import Node  # noqa: E402
 
-from maplek.bindings.roles import bound_callbacks
+from maplek.bindings.roles import NODE_BINDINGS
 from maplek.runtime import subscribe
 from maplek import correlation as corr  # noqa: E402
 from maplek import messages as m  # noqa: E402
@@ -129,8 +129,8 @@ class UnobservedLoop(unittest.TestCase):
                                                self.node(Execute))
 
         for role in (self.monitor, self.analysis, self.plan, self.legit, self.execute):
-            for event, callback in bound_callbacks(role):
-                subscribe(role, event, callback)
+            for event, callback in NODE_BINDINGS[type(role)].items():
+                subscribe(role, event, callback.__get__(role))
             role.event_manager.stop()
 
     def node(self, cls):

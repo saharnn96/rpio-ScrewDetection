@@ -23,8 +23,3 @@ NODE_BINDINGS = {
         "plan_validated": Execute.executer,
     },
 }
-
-
-def bound_callbacks(node):
-    for event, callback in NODE_BINDINGS[type(node)].items():
-        yield event, callback.__get__(node)

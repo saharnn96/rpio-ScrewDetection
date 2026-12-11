@@ -1,19 +1,16 @@
 """Analysis callback for the screw-detection MAPLE-K loop."""
-from functools import partialmethod
 from rpclpy.utils import timeit_callback
 from maplek.messages import FrameRef, Detections, EntropyHistory, RunningAvgEntropy, ActiveModel, InPlanning, ReplanningCounter
 from maplek import correlation as corr
 from rpio_observation.outcomes import Anomaly, Nominal
 from rpclpy.node import Node
-from maplek.runtime import ServiceClient, register_callbacks, safe_callback
+from maplek.runtime import ServiceClient, safe_callback
 from maplek.bindings import analysis as ports
 from maplek.policy import DEFAULT_ADAPTATION
 
 
 class Analysis(Node):
     """ANALYZE: run UQ, update the entropy window, flag anomalies."""
-
-    register_callbacks = partialmethod(register_callbacks, ports.CALLBACKS)
 
     entropy_window_size = DEFAULT_ADAPTATION["entropy_window_size"]
     entropy_threshold = DEFAULT_ADAPTATION["entropy_threshold"]

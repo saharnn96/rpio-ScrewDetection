@@ -1,19 +1,16 @@
 """Plan callback for the screw-detection MAPLE-K loop."""
-from functools import partialmethod
 from rpclpy.utils import timeit_callback
 from maplek.messages import ActiveModel, CandidateModel, InPlanning, ReplanningCounter
 from maplek import correlation as corr
 from rpio_observation.outcomes import Generated, NoPlan
 from rpclpy.node import Node
-from maplek.runtime import ServiceClient, register_callbacks, safe_callback
+from maplek.runtime import ServiceClient, safe_callback
 from maplek.bindings import plan as ports
 from maplek.policy import DEFAULT_ADAPTATION
 
 
 class Plan(Node):
     """PLAN: propose a different model / light configuration."""
-
-    register_callbacks = partialmethod(register_callbacks, ports.CALLBACKS)
 
     entropy_threshold = DEFAULT_ADAPTATION["entropy_threshold"]
     candidate_model_id = DEFAULT_ADAPTATION["candidate_model_id"]

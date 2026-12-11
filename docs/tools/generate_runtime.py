@@ -119,6 +119,9 @@ def render_runtime(packages):
                                       *(f'    "{name}",' for name in operations), "})", ""])
     imports = [f"    from maplek.{role.lower()} import {role}" for role in roles]
     files["__init__.py"] = "\n".join([
-        header, "", "", "def node_types():", *imports, "", "    return " + ", ".join(roles), "",
+        header, "from maplek.bindings import " + ", ".join(role.lower() for role in roles),
+        "", "", "def node_bindings():", *imports, "", "    return {",
+        *(f"        {role}: {role.lower()}.CALLBACKS," for role in roles), "    }",
+        "", "", "def node_types():", "    return tuple(node_bindings())", "",
     ])
     return files

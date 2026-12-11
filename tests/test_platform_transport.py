@@ -5,7 +5,8 @@ import tempfile
 import unittest
 
 from detection.services import CoreServer
-from maplek.bindings import node_types
+from maplek.bindings import node_bindings
+from maplek.runtime import register_callbacks
 from maplek.observation_trial import ObservedTrial, driver_config, fresh_namespace, trial_config
 from screw_app.simulation import SensorPublisher, _load_managing_config, _simulated_core
 
@@ -22,13 +23,13 @@ def serve_core(bus, directory, ready, stop):
         server.shutdown()
 
 
-def serve_role(role, config, policy, ready, stop):
+def serve_role(role, callbacks, config, policy, ready, stop):
     node = role(config)
     try:
         for name, value in policy.items():
             if hasattr(type(node), name):
                 setattr(node, name, value)
-        node.register_callbacks()
+        register_callbacks(node, callbacks)
         node.start()
         ready.set()
         if not stop.wait(90):
@@ -53,10 +54,10 @@ class ProcessBoundaryTests(unittest.TestCase):
                    "Observation_Config": {"namespace": trial.namespace}}
             workers = []
             resources = [(serve_core, (bus, str(Path(directory) / "frames")))]
-            for role in node_types():
+            for role, callbacks in node_bindings().items():
                 section = config[f"{role.__name__}_Config"]
                 section["run_id"] = trial.namespace
-                resources.append((serve_role, (role, section, config["Adaptation_Config"])))
+                resources.append((serve_role, (role, callbacks, section, config["Adaptation_Config"])))
             sensor = None
             try:
                 for target, args in resources:

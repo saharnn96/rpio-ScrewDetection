@@ -17,7 +17,7 @@ MODELS = ROOT / "models"
 
 
 def export(root, directory):
-    write_generated_files(directory, generate_aadl_bundle(MODELS / "robochart" / root))
+    write_generated_files(directory, generate_aadl_bundle(root))
     packages, _ = load_aadl_bundle(directory)
     return {package.name: package for package in packages}
 
@@ -158,14 +158,16 @@ def semantic_document(packages):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ROOT / "build" / "screw-detection")
+    parser.add_argument("--robochart", type=Path, default=MODELS / "robochart",
+                        help="Directory holding the logical and hardware RoboChart models")
     parser.add_argument("--write-python", action="store_true",
                         help="Update the packaged runtime bindings after validating the AADL")
     args = parser.parse_args()
     output = args.output.resolve()
     if output.is_relative_to(MODELS) or MODELS.is_relative_to(output):
         parser.error("Choose an output directory separate from the source models")
-    logical = export("ScrewDetection.rct", output / "logical")
-    hardware = export("Hardware.rct", output / "hardware")
+    logical = export(args.robochart / "ScrewDetection.rct", output / "logical")
+    hardware = export(args.robochart / "Hardware.rct", output / "hardware")
     packages = refine(logical, hardware)
     refined = output / "aadl"
     files = render_aadl_bundle(packages)

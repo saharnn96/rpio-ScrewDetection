@@ -229,8 +229,7 @@ class ScrewDetectionCore:
         image = cv2.imread(frame_path)
         result = self.detector.detect(image, model_id)
         if frame_path == self.depth_frame and self.screen_boxes is None:
-            self.screen_boxes = tuple(copy.deepcopy(getattr(self.detector, name, [])) for name in
-                                      ("last_oriented_bbox_screen", "last_oriented_bbox_screen_frame"))
+            self.screen_boxes = copy.deepcopy(self._detector_boxes())
         return result
 
     def coordinates(self, frame, centers, pose, view):
@@ -256,9 +255,9 @@ class ScrewDetectionCore:
         size is managing-system policy, so the caller passes it in."""
         dst = os.path.join(self.rolling_dir, os.path.basename(frame_path))
         shutil.copyfile(frame_path, dst)
-        images = sorted(os.listdir(self.rolling_dir))
+        images = self.list_rolling_images()
         while len(images) > window:
-            os.remove(os.path.join(self.rolling_dir, images.pop(0)))
+            os.remove(images.pop(0))
 
     # --- EXECUTE effector ---------------------------------------------------
     def swap_model(self, model_id):
@@ -368,41 +367,26 @@ class ScrewDetectionCore:
         center = np.mean(bbox, axis=0)
         return [int(center[0]), int(center[1])]
 
+    def _detector_boxes(self):
+        return (getattr(self.detector, "last_oriented_bbox_screen", []),
+                getattr(self.detector, "last_oriented_bbox_screen_frame", []))
+
     def get_screen_coords(self, obj_type, tcp_pose, camera_view="close", *, boxes=None):
-        """Base-frame coords for the segmentation model's screen/screen_frame
-        detections. `obj_type` is one of 'screen', 'screen_frame',
-        'screen_center', 'screen_frame_center'.
-
-        Port of the original's get_detected_object_coords_list() branches for
-        the seg model: 'screen'/'screen_frame' return the 4 oriented-bbox
-        corners (base frame), the '_center' variants return a single centroid
-        point. Reads `last_oriented_bbox_screen(_frame)` off the detector,
-        populated by RealDetector._detect_segmentation() on the last cycle.
-        """
-        screen, screen_frame = boxes if boxes is not None else (
-            getattr(self.detector, "last_oriented_bbox_screen", []),
-            getattr(self.detector, "last_oriented_bbox_screen_frame", []))
-
-        if obj_type == "screen":
-            bbox_list = screen
-        elif obj_type == "screen_frame":
-            bbox_list = screen_frame
-        elif obj_type == "screen_center":
-            if not screen:
-                return []
-            return self.get_coordinates_list(
-                [self.get_center_of_bbox(screen[0])], tcp_pose, camera_view=camera_view)
-        elif obj_type == "screen_frame_center":
-            if not screen_frame:
-                return []
-            return self.get_coordinates_list(
-                [self.get_center_of_bbox(screen_frame[0])], tcp_pose, camera_view=camera_view)
+        """Project the first detected screen or frame's corners, or its centre."""
+        screen, frame = self._detector_boxes() if boxes is None else boxes
+        target = obj_type.removesuffix("_center")
+        if target == "screen":
+            detections = screen
+        elif target == "screen_frame":
+            detections = frame
         else:
             raise ValueError(f"Invalid obj_type {obj_type!r}.")
 
-        if not bbox_list:
+        if not detections:
             return []
-        return self.get_coordinates_list(bbox_list[0], tcp_pose, camera_view=camera_view)
+        corners = detections[0]
+        points = [self.get_center_of_bbox(corners)] if obj_type.endswith("_center") else corners
+        return self.get_coordinates_list(points, tcp_pose, camera_view=camera_view)
 
     def get_coordinates_list(self, bbox_centers, tcp_pose, camera_view="close"):
         """Transform bbox centers to base-frame coords, sorted and flattened

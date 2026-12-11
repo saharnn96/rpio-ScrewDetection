@@ -29,6 +29,7 @@ from testutil import (
     EventCounter, flush_redis, shutdown_nodes, track_nodes, wait_until,
 )
 
+from detection.services import CoreServer
 from detection import core as ss
 from detection.core import ScrewDetectionCore, DetectionResult, DetectionClasses
 from detection.adapters.lightbox import LightboxRTDE, build_lightbox_detector
@@ -97,6 +98,7 @@ def _wire(camera, detector, window, max_replans=3):
         "entropy_window_size": window, "entropy_threshold": 0.5,
         "candidate_model_id": 2, "max_replans": max_replans,
     }
+    track_nodes([CoreServer(config["Monitor_Config"], core).start()])
     track_nodes(build_nodes(config))
     sensor = SensorPublisher(config.get("Monitor_Config"))
     sensor.start()

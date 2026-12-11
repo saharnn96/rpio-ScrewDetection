@@ -21,7 +21,7 @@ Ctrl+C stops the loop and releases the camera.
 import logging
 import time
 
-from detection import core as ss
+from detection.services import CoreServer
 from detection.core import ScrewDetectionCore
 from detection.adapters.lightbox import (
     LightboxCamera, LightboxRTDE, build_lightbox_detector,
@@ -48,16 +48,19 @@ def main(num_ticks=None, interval=2.0, detection_type="pc_screen"):
     rtde = LightboxRTDE()
     detector = build_lightbox_detector(model_id=1)
 
+    server = None
+    nodes = []
+    sensor = None
     try:
         core = ScrewDetectionCore(camera=camera, rtde=rtde, detector=detector,
                                   out_dir="./_lightbox_out")
-        ss.set_core(core)
 
         # --- MANAGING system: MAPLE-K nodes + tick source --------------------
         config = _load_managing_config()
         # A short window reacts fast to hand-driven lighting changes.
         config.setdefault("Adaptation_Config", {})["entropy_window_size"] = 8
-        build_nodes(config)
+        server = CoreServer(config["Monitor_Config"], core).start()
+        nodes = build_nodes(config)
         sensor = SensorPublisher(config.get("Monitor_Config"))
         sensor.start()
 
@@ -71,7 +74,8 @@ def main(num_ticks=None, interval=2.0, detection_type="pc_screen"):
             while num_ticks is None or tick < num_ticks:
                 print(f"\n---------- tick {tick:03d} ----------")
                 sensor.emit(detection_type=detection_type,
-                            tcp_pose=rtde.get_tcp_pose())
+                            tcp_pose=None)
+                sensor.wait_idle()
                 avg = sensor.read_knowledge(RunningAvgEntropy)
                 active = sensor.read_knowledge(ActiveModel)
                 avg_s = f"{avg.value:.3f}" if avg and avg.value is not None else "n/a"
@@ -84,9 +88,15 @@ def main(num_ticks=None, interval=2.0, detection_type="pc_screen"):
 
         print("\n" + "=" * 78)
         print(f"Light-box run finished after {tick} ticks. "
-              f"Final deployed model id = {ss.CORE.detector.model_id}")
+              f"Final deployed model id = {sensor.read_knowledge(ActiveModel).model_id}")
         print("=" * 78)
     finally:
+        if sensor is not None:
+            sensor.shutdown()
+        for node in reversed(nodes):
+            node.shutdown()
+        if server is not None:
+            server.shutdown()
         camera.close()
 
 

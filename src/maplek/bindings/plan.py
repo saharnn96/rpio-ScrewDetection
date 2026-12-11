@@ -13,6 +13,8 @@ class Plan(MapleNode):
     adaptation_aborted = partialmethod(emit, "adaptation_aborted")
     plan_generated = partialmethod(emit, "plan_generated")
 
+    request_adaptive_model_ids = partialmethod(MapleNode.call_service, "adaptive_model_ids")
+
     @staticmethod
     def select_candidate(*, candidates):
         if candidates > 0:

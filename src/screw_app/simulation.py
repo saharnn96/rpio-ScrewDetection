@@ -12,9 +12,8 @@ Run:    uv run screw-detection-sim                     (unobserved; redis + dash
 
 The observed form runs the same loop as one observation-journal trial
 (maplek/observation_trial.py): the run is created before the nodes
-exist, the sensor is paced by the current InPlanning value in the journal's
-store, and the trial ends with the whole journal (`simulation.jsonl`) and a trial
-record in OUT, or fails. Without --redis it uses in-process Knowledge and
+exist, the sensor waits for correlated cycle and adaptation terminal events,
+and the trial ends with the journal (`simulation.jsonl`) and a trial record in OUT, or fails. Without --redis it uses in-process Knowledge and
 LocalBus; with it, Redis Knowledge and pub/sub. The dashboard is not started
 in observed mode.
 
@@ -23,19 +22,20 @@ of the split. Swap the sim adapters for the real ones (see `real_main.py`)
 to run the same MAPLE-K loop against real hardware.
 """
 
+from contextlib import ExitStack
 import json
 import logging
 import os
 from importlib.resources import files
 import time
 
-from detection import core as ss
+from detection.services import CoreServer
 from detection.core import ScrewDetectionCore
 from detection.adapters.sim import (
     SimulatedCamera, SimulatedRTDE, SimulatedDetector,
 )
 from maplek.nodes import Node, build_nodes, start_dashboard, DEFAULT_ADAPTATION
-from maplek.messages import ActionCommand, InPlanning
+from maplek.messages import ActionCommand, ActiveModel
 from maplek import correlation as corr
 import threading
 
@@ -53,48 +53,44 @@ class SensorPublisher(Node):
         super().__init__(config=config, verbose=verbose)
         self._name = "Sensor"
         self._completed = threading.Event()
+        self._terminal = set()
         self._pending_cycle = ""
+        self._episode = None
         self.register_event_callback(event_key="cycle_completed", callback=self._finish)
+        for topic in ("plan_executed", "adaptation_aborted"):
+            self.register_event_callback(event_key=topic, callback=self._finish_episode)
 
     def _finish(self, msg):
         data = json.loads(msg) if isinstance(msg, str) else msg
         if data.get("cycle_id") == self._pending_cycle:
+            self._episode = data.get("episode_id", "")
             self._completed.set()
 
+    def _finish_episode(self, msg):
+        data = json.loads(msg) if isinstance(msg, str) else msg
+        if data.get("cycle_id") == self._pending_cycle:
+            self._terminal.add(data["episode_id"])
+
     def emit(self, detection_type, tcp_pose):
-        # rpclpy stamps uid/timestamp into the message, so it must be a dict;
-        # it does the JSON serialization itself.
-        with corr.LOCK:
-            payload = corr.identity(cycle_id=corr.uuid.uuid4().hex)
-            payload.update(detection_type=detection_type, tcp_pose=tcp_pose)
-            self._pending_cycle = payload["cycle_id"]
-            self._completed.clear()
-            corr.emit(self, "sensor_data_received", payload,
-                      detection_type=detection_type, tcp_pose=tcp_pose)
+        payload = corr.identity(cycle_id=corr.uuid.uuid4().hex)
+        self._completed.clear()
+        self._episode = None
+        self._terminal.clear()
+        self._pending_cycle = payload["cycle_id"]
+        corr.emit(self, "sensor_data_received", payload,
+                  detection_type=detection_type, tcp_pose=tcp_pose)
         return payload["cycle_id"]
 
-    def wait_idle(self, timeout=125.0, planning=None, failed=None, cycle=True):
-        """Admit no new work before the cycle and any adaptation episode end.
-
-        `planning()` returns the current InPlanning object; by default it is
-        read through this node. An observed trial passes its own reader,
-        because observed Knowledge lives in the observation store, and a
-        `failed()` check that stops waiting as soon as the trial has failed.
-        `cycle=False` waits only for the episode (no cycle was requested).
-        """
-        planning = planning or (lambda: self.read_knowledge(InPlanning))
+    def wait_idle(self, timeout=125.0, failed=None):
+        """Wait for cycle completion and, if requested, its matching terminal event."""
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
-            if failed is not None and failed():
-                raise RuntimeError(f"the managing system failed: {failed()}")
-            if corr.LOCK.acquire(blocking=False):
-                try:
-                    if ((self._completed.is_set() or not cycle)
-                            and not planning().in_planning):
-                        return
-                finally:
-                    corr.LOCK.release()
-            time.sleep(0.05)
+            failures = failed() if failed is not None else []
+            if failures:
+                raise RuntimeError(f"the managing system failed: {failures}")
+            if self._completed.is_set() and (not self._episode or self._episode in self._terminal):
+                return
+            time.sleep(0.01)
         raise TimeoutError("MAPLE-K cycle/episode did not terminate")
 
 
@@ -127,8 +123,7 @@ def _simulated_core(out_dir="./_sim_out"):
     detector = SimulatedDetector(model_id=1)
     core = ScrewDetectionCore(camera=camera, rtde=rtde, detector=detector,
                               out_dir=out_dir)
-    ss.set_core(core)
-    return core, rtde
+    return core
 
 
 def observed_main(out, num_ticks=24, redis=None, on_open=None):
@@ -140,32 +135,34 @@ def observed_main(out, num_ticks=24, redis=None, on_open=None):
         ObservedTrial, TrialFailed, driver_config, fresh_namespace, trial_config)
 
     logging.basicConfig(level=logging.WARNING)
-    core, rtde = _simulated_core(os.path.join(out, "_sim_out"))
+    core = _simulated_core(os.path.join(out, "_sim_out"))
     config = _load_managing_config()
     print("Checker profile:", validate_simulation_profile(config, core))
     trial_cfg = trial_config(config, namespace=fresh_namespace("screw-simulation"),
                              transport="redis" if redis else "local", redis=redis)
     trial = ObservedTrial.open(trial_cfg, out, "simulation")
+    server = CoreServer(trial_cfg["Monitor_Config"], core)
     sensor = None
     try:
         if on_open is not None:
             on_open(trial)
+        server.start()
         trial.build(build_nodes)
         sensor = SensorPublisher(driver_config(trial_cfg), verbose=False)
         sensor.start()
         for _ in range(num_ticks):
-            sensor.emit(detection_type="pc_screen", tcp_pose=rtde.get_tcp_pose())
-            sensor.wait_idle(planning=lambda: trial.current(InPlanning),
-                             failed=trial.failures)
+            sensor.emit(detection_type="pc_screen", tcp_pose=None)
+            sensor.wait_idle(failed=trial.failures)
     except BaseException as exc:
         failures = trial.failures()
         trial.abandon()
         raise TrialFailed(f"simulation failed ({type(exc).__name__})", failures) from exc
     finally:
+        server.shutdown()
         if sensor is not None:
             sensor.shutdown()
     record = trial.finish({"name": "simulation", "ticks": num_ticks,
-                           "final_model": ss.CORE.detector.model_id})
+                           "final_model": trial.current(ActiveModel).model_id})
     print(f"Journal {record.journal_file}: {record.record_count} records, "
           f"sha256 {record.sha256}")
     return record
@@ -182,31 +179,36 @@ def main(num_ticks=24, interval=0.05):
     print("=" * 78)
 
     # --- MANAGED system: simulated adapters + core --------------------------
-    core, rtde = _simulated_core()
+    core = _simulated_core()
 
     # --- MANAGING system: MAPLE-K nodes --------------------------------------
     config = _load_managing_config()
     # The monitored deterministic profile uses the configured N=10, threshold=.35.
     print("Checker profile:", validate_simulation_profile(config, core))
-    build_nodes(config)
-    sensor = SensorPublisher(config.get("Monitor_Config"))
-    sensor.start()
+    with ExitStack() as resources:
+        server = CoreServer(config["Monitor_Config"], core).start()
+        resources.callback(server.shutdown)
+        for node in build_nodes(config):
+            resources.callback(node.shutdown)
+        sensor = SensorPublisher(config.get("Monitor_Config"))
+        resources.callback(sensor.shutdown)
+        sensor.start()
 
-    start_dashboard(host="127.0.0.1", port=8050, debug=False, start_trust=True)
+        start_dashboard(host="127.0.0.1", port=8050, debug=False, start_trust=True)
 
-    print("\nDriving sensor_data_received ticks (lighting goes dim at tick 12)...\n")
-    for tick in range(num_ticks):
-        print(f"\n---------- tick {tick:02d} ----------")
-        sensor.emit(detection_type="pc_screen", tcp_pose=rtde.get_tcp_pose())
-        sensor.wait_idle()
-        time.sleep(interval)
+        print("\nDriving sensor_data_received ticks (lighting goes dim at tick 12)...\n")
+        for tick in range(num_ticks):
+            print(f"\n---------- tick {tick:02d} ----------")
+            sensor.emit(detection_type="pc_screen", tcp_pose=None)
+            sensor.wait_idle()
+            time.sleep(interval)
 
-    print("\n" + "=" * 78)
-    print(f"Simulation finished. Final deployed model id = {ss.CORE.detector.model_id}")
-    last_cmd = sensor.read_knowledge(ActionCommand)
-    if last_cmd and last_cmd.command:
-        print(f"Last action: {last_cmd.command} -> model {last_cmd.model_id} @ {last_cmd.timestamp}")
-    print("=" * 78)
+        print("\n" + "=" * 78)
+        print(f"Simulation finished. Final deployed model id = {sensor.read_knowledge(ActiveModel).model_id}")
+        last_cmd = sensor.read_knowledge(ActionCommand)
+        if last_cmd and last_cmd.command:
+            print(f"Last action: {last_cmd.command} -> model {last_cmd.model_id} @ {last_cmd.timestamp}")
+        print("=" * 78)
 
 
 def cli():

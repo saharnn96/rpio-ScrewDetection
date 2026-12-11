@@ -15,8 +15,7 @@ public
       write_LegitResult: out data port messages::LegitResult;
       write_ReplanningCounter: out data port messages::ReplanningCounter;
       write_InPlanning: out data port messages::InPlanning;
-      list_rolling_images: requires subprogram access;
-      detect: requires subprogram access;
+      score_window: requires subprogram access;
   end Adaptation_Legitimate;
   thread implementation Adaptation_Legitimate.impl
     annex behavior_specification {**

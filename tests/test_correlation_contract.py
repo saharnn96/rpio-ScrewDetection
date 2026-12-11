@@ -28,6 +28,7 @@ from maplek import correlation as corr  # noqa: E402
 from maplek import messages as m  # noqa: E402
 from maplek.nodes import (  # noqa: E402
     Analysis, Execute, Legitimate, Monitor, Plan, build_nodes)
+from detection.services import CoreServer
 from detection import core as ss  # noqa: E402
 from detection.core import ScrewDetectionCore  # noqa: E402
 from screw_app.simulation import SensorPublisher, validate_simulation_profile  # noqa: E402
@@ -61,6 +62,10 @@ class Core:
 
     def detect(self, path, model):
         return [], self.entropies[model]
+
+    def score_window(self, paths, model_id):
+        """Rescore exactly the ordered frame references supplied by Knowledge."""
+        return [(path, self.detect(path, model_id)[1]) for path in paths]
 
     def append_rolling_image(self, path, window):
         self.paths = (self.paths + [path])[-window:]
@@ -111,6 +116,8 @@ class UnobservedLoop(unittest.TestCase):
                                           f"contract-{uuid.uuid4().hex}")
         corr.fresh_run()
         ss.set_core(Core())
+        server = CoreServer(self.section, ss.CORE).start()
+        self.addCleanup(server.shutdown)
         self.recorder = self.node(Recorder)
         self.monitor = self.node(Monitor)
         self.analysis = self.node(Analysis)
@@ -274,6 +281,22 @@ class ContractTests(UnobservedLoop):
         sensed = [p for k, p in self.events if k == "sensor_data_received"]
         self.assertEqual([p["cycle_id"] for p in sensed], [one, two])
         self.assertEqual({p["run_id"] for p in sensed}, {corr.RUN_ID})
+
+    def test_sensor_waits_for_the_matching_terminal_in_either_order(self):
+        sensor = self.node(SensorPublisher)
+        for terminal_first in (True, False):
+            cycle = sensor.emit("pc_screen", {})
+            message = dict(cycle_id=cycle, episode_id="expected")
+            if terminal_first:
+                self.recorder.publish_event("plan_executed", message)
+            self.recorder.publish_event("cycle_completed", message)
+            if not terminal_first:
+                self.recorder.publish_event("adaptation_aborted", dict(message, cycle_id="old"))
+                self.recorder.publish_event("plan_executed", dict(message, episode_id="old"))
+                with self.assertRaises(TimeoutError):
+                    sensor.wait_idle(timeout=0.02)
+                self.recorder.publish_event("adaptation_aborted", message)
+            sensor.wait_idle(timeout=0.1)
 
     def test_adapter_manifest_excludes_fixed_models(self):
         core = object.__new__(ScrewDetectionCore)

@@ -15,10 +15,12 @@ To run in the field:
     uv run screw-detection-real
 """
 
+from contextlib import ExitStack
 import logging
 import os
 from importlib.resources import files
 
+from detection.services import CoreServer
 from detection import core as dc
 from detection.core import ScrewDetectionCore
 from maplek.nodes import build_nodes, start_dashboard
@@ -78,21 +80,28 @@ def main():
     dc.set_core(core)
 
     # --- MANAGING system: MAPLE-K nodes + bridge ----------------------------
-    build_nodes(managing_cfg)
-    bridge = RobotBridge(managing_cfg.get("RobotBridge_Config"))
-    bridge.register_callbacks()
-    bridge.start()
+    with ExitStack() as resources:
+        platform = CoreServer(managing_cfg["Monitor_Config"], core).start()
+        resources.callback(platform.shutdown)
+        for node in build_nodes(managing_cfg):
+            resources.callback(node.shutdown)
+        bridge = RobotBridge(managing_cfg.get("RobotBridge_Config"))
+        resources.callback(bridge.shutdown)
+        bridge.register_callbacks()
+        bridge.start()
 
-    start_dashboard(host="127.0.0.1", port=8050, debug=False, start_trust=True)
+        start_dashboard(host="127.0.0.1", port=8050, debug=False, start_trust=True)
 
-    # --- Serve the pendant ---------------------------------------------------
-    xmlrpc_port = managed_cfg.get("xmlrpc_port", 50000)
-    server = build_server(bridge, xmlrpc_port)
-    print(f"Listening on port {xmlrpc_port} ...")
-    try:
-        server.serve_forever()
-    except KeyboardInterrupt:
-        print("Server stopped.")
+        # --- Serve the pendant ---------------------------------------------------
+        xmlrpc_port = managed_cfg.get("xmlrpc_port", 50000)
+        server = build_server(bridge, xmlrpc_port)
+        print(f"Listening on port {xmlrpc_port} ...")
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            print("Server stopped.")
+        finally:
+            server.server_close()
 
 
 if __name__ == "__main__":

@@ -140,16 +140,12 @@ interface Service_is_adaptive {
     is_adaptive()
 }
 
-interface Service_append_rolling_image {
-    append_rolling_image()
-}
-
 interface Service_adaptive_model_ids {
     adaptive_model_ids()
 }
 
-interface Service_list_rolling_images {
-    list_rolling_images()
+interface Service_score_window {
+    score_window()
 }
 
 interface Service_swap_model {

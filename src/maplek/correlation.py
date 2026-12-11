@@ -9,18 +9,15 @@ provenance fields to the message; :func:`emit` only builds the business
 payload and names the publication's evidence objects.
 """
 import json
-import threading
 import uuid
 
 FIELDS = ("run_id", "cycle_id", "episode_id", "attempt_id")
 RUN_ID = uuid.uuid4().hex
-LOCK = threading.RLock()
 
 
 def fresh_run():
     global RUN_ID
-    with LOCK:
-        RUN_ID = uuid.uuid4().hex
+    RUN_ID = uuid.uuid4().hex
     return RUN_ID
 
 

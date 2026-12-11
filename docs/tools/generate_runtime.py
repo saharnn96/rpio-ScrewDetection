@@ -2,7 +2,7 @@
 import ast
 import re
 
-from robotransform.aadl.model import ElseGuard, Port, Send
+from robotransform.aadl.model import ElseGuard, Port, Send, SubprogramAccess
 
 # Implementation bindings for the five entry states. The model supplies
 # the dispatch ports, publications, component instances and their order.
@@ -108,6 +108,10 @@ def render_runtime(packages):
         lines.append("")
         for event in sorted(sends):
             lines.append(f'    {event} = partialmethod(emit, "{event}")')
+        lines.append("")
+        for name, feature in features.items():
+            if isinstance(feature, SubprogramAccess) and feature.direction == "requires":
+                lines.append(f'    request_{name} = partialmethod(MapleNode.call_service, "{name}")')
         lines.extend(decisions(machine))
         files[f"{role.lower()}.py"] = "\n".join(lines) + "\n"
     imports = [f"    from maplek.{role.lower()} import {role}" for role in roles]

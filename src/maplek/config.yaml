@@ -16,6 +16,9 @@
 #   (Analysis also publishes cycle_completed every cycle; Plan or Legitimate
 #   publish adaptation_aborted when no distinct candidate / budget is left.)
 #
+# cycle_completed identifies the cycle and any episode it opened. The sensor waits
+# for plan_executed or adaptation_aborted with the same cycle and episode.
+#
 # All hosts are 127.0.0.1 on purpose: "localhost" resolves to ::1 first on
 # Windows and stalls ~21s per connection when redis only listens on IPv4.
 #

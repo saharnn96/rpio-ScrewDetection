@@ -1,6 +1,5 @@
 """Plan callback for the screw-detection MAPLE-K loop."""
 from rpclpy.utils import timeit_callback
-from detection import core as ss
 from maplek.messages import ActiveModel, CandidateModel, InPlanning, ReplanningCounter
 from maplek import correlation as corr
 from rpio_observation.outcomes import Generated, NoPlan
@@ -28,7 +27,7 @@ class Plan(PlanBindings):
         replans = self.read_knowledge(ReplanningCounter)
 
         planning = self.read_knowledge(InPlanning)
-        allowed = ss.CORE.adaptive_model_ids()
+        allowed = self.request_adaptive_model_ids()
         alternatives = [mid for mid in allowed if mid != active.model_id]
         if self.select_candidate(candidates=len(alternatives)) == "adaptation_aborted":
             self.service_completed("SV-05", outcome="NotDelivered")

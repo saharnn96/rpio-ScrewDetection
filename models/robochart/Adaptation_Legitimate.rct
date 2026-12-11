@@ -15,8 +15,7 @@ stm Adaptation_Legitimate {
     event write_LegitResult : LegitResult
     event write_ReplanningCounter : ReplanningCounter
     event write_InPlanning : InPlanning
-    requires Service_list_rolling_images
-    requires Service_detect
+    requires Service_score_window
 
     var has_score : boolean
     var has_current : boolean

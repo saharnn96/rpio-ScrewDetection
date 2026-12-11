@@ -7,9 +7,8 @@ public
       resolve_model_id: provides subprogram access;
       detect: provides subprogram access;
       is_adaptive: provides subprogram access;
-      append_rolling_image: provides subprogram access;
       adaptive_model_ids: provides subprogram access;
-      list_rolling_images: provides subprogram access;
+      score_window: provides subprogram access;
       swap_model: provides subprogram access;
       log_knowledge: provides subprogram access;
   end Managed_Platform;
@@ -20,9 +19,8 @@ public
       resolve_model_id: provides subprogram access;
       detect: provides subprogram access;
       is_adaptive: provides subprogram access;
-      append_rolling_image: provides subprogram access;
       adaptive_model_ids: provides subprogram access;
-      list_rolling_images: provides subprogram access;
+      score_window: provides subprogram access;
       swap_model: provides subprogram access;
       log_knowledge: provides subprogram access;
       camera_adapter_get_color_image: requires subprogram access;
@@ -57,9 +55,8 @@ public
       core_resolve_model_id_to_resolve_model_id: access core.resolve_model_id -> resolve_model_id;
       core_detect_to_detect: access core.detect -> detect;
       core_is_adaptive_to_is_adaptive: access core.is_adaptive -> is_adaptive;
-      core_append_rolling_image_to_append_rolling_image: access core.append_rolling_image -> append_rolling_image;
       core_adaptive_model_ids_to_adaptive_model_ids: access core.adaptive_model_ids -> adaptive_model_ids;
-      core_list_rolling_images_to_list_rolling_images: access core.list_rolling_images -> list_rolling_images;
+      core_score_window_to_score_window: access core.score_window -> score_window;
       core_swap_model_to_swap_model: access core.swap_model -> swap_model;
       core_log_knowledge_to_log_knowledge: access core.log_knowledge -> log_knowledge;
       camera_adapter_get_color_image_to_core_camera_adapter_get_color_image: access camera_adapter.get_color_image -> core.camera_adapter_get_color_image;

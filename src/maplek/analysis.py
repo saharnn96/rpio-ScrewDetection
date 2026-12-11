@@ -1,6 +1,5 @@
 """Analysis callback for the screw-detection MAPLE-K loop."""
 from rpclpy.utils import timeit_callback
-from detection import core as ss
 from maplek.messages import FrameRef, Detections, EntropyHistory, RunningAvgEntropy, ActiveModel, InPlanning, ReplanningCounter
 from maplek import correlation as corr
 from rpio_observation.outcomes import Anomaly, Nominal
@@ -31,8 +30,8 @@ class Analysis(AnalysisBindings):
         # The task (detection_type) picks the base model; MAPLE-K only owns the
         # model choice for the adaptive (closeup) task.
         detection_type = getattr(frame_ref, "detection_type", None)
-        model_id = ss.CORE.resolve_model_id(detection_type, active.model_id)
-        detections, screw_entropy = ss.CORE.detect(frame_ref.frame_path, model_id)
+        model_id = self.request_resolve_model_id(detection_type, active.model_id)
+        detections, screw_entropy = self.request_detect(frame_ref.frame_path, model_id)
 
         # Store a JSON-friendly detection summary.
         det_msg = corr.stamp(Detections(), corr.caused_by(msg, frame_ref))
@@ -40,14 +39,8 @@ class Analysis(AnalysisBindings):
         det_msg.frame_path = frame_ref.frame_path
         det_msg.detection_type = detection_type
         # Record the execution branch, not a guess from the selected model ID.
-        det_msg.adaptive_cycle = bool(ss.CORE.is_adaptive(detection_type))
-        det_msg.items = [
-            {"label": d.label,
-             "box": [float(x) for x in d.box] if d.box is not None else None,
-             "score": float(d.score) if d.score is not None else None,
-             "entropy": float(d.entropy) if d.entropy is not None else None}
-            for d in detections
-        ]
+        det_msg.adaptive_cycle = bool(self.request_is_adaptive(detection_type))
+        det_msg.items = detections
         det_msg.screw_entropy = float(screw_entropy) if screw_entropy is not None else None
         self.write_knowledge(det_msg)
         self.service_completed("SV-02")
@@ -70,9 +63,11 @@ class Analysis(AnalysisBindings):
             planning=bool(in_planning and in_planning.in_planning),
         )
         anomaly = decision == "anomaly_detected"
+        episode_id = ""
         if anomaly:
             self.service_started("SV-04")
-            corr.stamp(in_planning, frame_ref, episode_id=corr.uuid.uuid4().hex)
+            episode_id = corr.uuid.uuid4().hex
+            corr.stamp(in_planning, frame_ref, episode_id=episode_id)
             # A terminal rejection may retain R+1. Only a NEW episode resets it.
             counter = corr.stamp(ReplanningCounter(), in_planning)
             self.write_knowledge(counter)
@@ -83,7 +78,8 @@ class Analysis(AnalysisBindings):
             self.anomaly_detected(in_planning,
                       evidence={"history": hist, "average": run_avg, "counter": counter})
             self.service_completed("SV-04")
-        self.cycle_completed(det_msg, evidence={"result": det_msg})
+        self.cycle_completed(det_msg, evidence={"result": det_msg},
+                             episode_id=episode_id)
         return Anomaly(run_avg) if anomaly else Nominal()
 
     def update_window(self, frame_ref, model_id, screw_entropy):
@@ -104,7 +100,6 @@ class Analysis(AnalysisBindings):
         run_avg.value = avg
         self.write_knowledge(run_avg)
 
-        ss.CORE.append_rolling_image(frame_ref.frame_path, self.entropy_window_size)
         self.logger.info("ANALYZE: screw_entropy=%.3f  running_avg=%.3f (window=%d)",
                          screw_entropy, avg, len(hist.values))
 

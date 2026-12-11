@@ -25,6 +25,7 @@ sys.path.insert(0, str(ROOT))
 
 import yaml  # noqa: E402
 
+from detection.services import CoreServer
 from detection import core as ss  # noqa: E402
 from maplek import messages as m  # noqa: E402
 from maplek.nodes import build_nodes  # noqa: E402
@@ -344,6 +345,8 @@ class FailureTests(unittest.TestCase):
         ss.set_core(Failing())
         with tempfile.TemporaryDirectory() as directory:
             trial = ObservedTrial.open(config, directory, "failing")
+            server = CoreServer(config["Monitor_Config"], ss.CORE).start()
+            self.addCleanup(server.shutdown)
             trial.build(build_nodes)
             sensor = simulation.SensorPublisher(driver_config(config), verbose=False)
             sensor.start()

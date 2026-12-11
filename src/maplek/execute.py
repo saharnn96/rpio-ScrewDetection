@@ -1,7 +1,6 @@
 """Execute callback for the screw-detection MAPLE-K loop."""
 import time
 from rpclpy.utils import timeit_callback
-from detection import core as ss
 from maplek.messages import FrameRef, Detections, EntropyHistory, RunningAvgEntropy, ActiveModel, CandidateModel, InPlanning, LegitResult, ActionCommand
 from maplek import correlation as corr
 from rpio_observation.outcomes import Aborted, Applied, NotApplied
@@ -37,7 +36,7 @@ class Execute(ExecuteBindings):
 
         # Apply the swap through the managed system's effector.
         self.service_started("SV-09")
-        effect_model_id = ss.CORE.swap_model(result.candidate_model_id)
+        effect_model_id = self.request_swap_model(result.candidate_model_id)
         active = corr.stamp(ActiveModel(), result)
         active.model_id = result.candidate_model_id
         self.write_knowledge(active)
@@ -64,7 +63,7 @@ class Execute(ExecuteBindings):
         # KNOWLEDGE write-back.
         frame_ref = self.read_knowledge(FrameRef)
         dets = self.read_knowledge(Detections)
-        ss.CORE.log_knowledge(cmd.timestamp,
+        self.request_log_knowledge(cmd.timestamp,
                               {"brightness": getattr(frame_ref, "brightness", 0)},
                               dets.items if dets else [])
 

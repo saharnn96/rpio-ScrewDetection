@@ -974,14 +974,6 @@
               "parameters": [],
               "return_type": null
             },
-            "append_rolling_image": {
-              "$type": "SubprogramAccess",
-              "name": "append_rolling_image",
-              "direction": "requires",
-              "subprogram_type": null,
-              "parameters": [],
-              "return_type": null
-            },
             "adaptive_model_ids": {
               "$type": "SubprogramAccess",
               "name": "adaptive_model_ids",
@@ -990,9 +982,9 @@
               "parameters": [],
               "return_type": null
             },
-            "list_rolling_images": {
+            "score_window": {
               "$type": "SubprogramAccess",
-              "name": "list_rolling_images",
+              "name": "score_window",
               "direction": "requires",
               "subprogram_type": null,
               "parameters": [],
@@ -1428,22 +1420,6 @@
             },
             {
               "$type": "Connection",
-              "name": "append_rolling_image_to_analyse_node_append_rolling_image",
-              "source": {
-                "$type": "ConnectionEndpoint",
-                "feature": "append_rolling_image",
-                "component": null
-              },
-              "destination": {
-                "$type": "ConnectionEndpoint",
-                "feature": "append_rolling_image",
-                "component": "analyse_node"
-              },
-              "bidirectional": false,
-              "kind": "access"
-            },
-            {
-              "$type": "Connection",
               "name": "knowledge_Plan_read_ActiveModel_to_plan_node_read_ActiveModel",
               "source": {
                 "$type": "ConnectionEndpoint",
@@ -1668,31 +1644,15 @@
             },
             {
               "$type": "Connection",
-              "name": "list_rolling_images_to_legitimate_node_list_rolling_images",
+              "name": "score_window_to_legitimate_node_score_window",
               "source": {
                 "$type": "ConnectionEndpoint",
-                "feature": "list_rolling_images",
+                "feature": "score_window",
                 "component": null
               },
               "destination": {
                 "$type": "ConnectionEndpoint",
-                "feature": "list_rolling_images",
-                "component": "legitimate_node"
-              },
-              "bidirectional": false,
-              "kind": "access"
-            },
-            {
-              "$type": "Connection",
-              "name": "detect_to_legitimate_node_detect",
-              "source": {
-                "$type": "ConnectionEndpoint",
-                "feature": "detect",
-                "component": null
-              },
-              "destination": {
-                "$type": "ConnectionEndpoint",
-                "feature": "detect",
+                "feature": "score_window",
                 "component": "legitimate_node"
               },
               "bidirectional": false,
@@ -2125,14 +2085,6 @@
               "parameters": [],
               "return_type": null
             },
-            "append_rolling_image": {
-              "$type": "SubprogramAccess",
-              "name": "append_rolling_image",
-              "direction": "provides",
-              "subprogram_type": null,
-              "parameters": [],
-              "return_type": null
-            },
             "adaptive_model_ids": {
               "$type": "SubprogramAccess",
               "name": "adaptive_model_ids",
@@ -2141,9 +2093,9 @@
               "parameters": [],
               "return_type": null
             },
-            "list_rolling_images": {
+            "score_window": {
               "$type": "SubprogramAccess",
-              "name": "list_rolling_images",
+              "name": "score_window",
               "direction": "provides",
               "subprogram_type": null,
               "parameters": [],
@@ -2215,14 +2167,6 @@
               "parameters": [],
               "return_type": null
             },
-            "append_rolling_image": {
-              "$type": "SubprogramAccess",
-              "name": "append_rolling_image",
-              "direction": "provides",
-              "subprogram_type": null,
-              "parameters": [],
-              "return_type": null
-            },
             "adaptive_model_ids": {
               "$type": "SubprogramAccess",
               "name": "adaptive_model_ids",
@@ -2231,9 +2175,9 @@
               "parameters": [],
               "return_type": null
             },
-            "list_rolling_images": {
+            "score_window": {
               "$type": "SubprogramAccess",
-              "name": "list_rolling_images",
+              "name": "score_window",
               "direction": "provides",
               "subprogram_type": null,
               "parameters": [],
@@ -2490,22 +2434,6 @@
             },
             {
               "$type": "Connection",
-              "name": "core_append_rolling_image_to_append_rolling_image",
-              "source": {
-                "$type": "ConnectionEndpoint",
-                "feature": "append_rolling_image",
-                "component": "core"
-              },
-              "destination": {
-                "$type": "ConnectionEndpoint",
-                "feature": "append_rolling_image",
-                "component": null
-              },
-              "bidirectional": false,
-              "kind": "access"
-            },
-            {
-              "$type": "Connection",
               "name": "core_adaptive_model_ids_to_adaptive_model_ids",
               "source": {
                 "$type": "ConnectionEndpoint",
@@ -2522,15 +2450,15 @@
             },
             {
               "$type": "Connection",
-              "name": "core_list_rolling_images_to_list_rolling_images",
+              "name": "core_score_window_to_score_window",
               "source": {
                 "$type": "ConnectionEndpoint",
-                "feature": "list_rolling_images",
+                "feature": "score_window",
                 "component": "core"
               },
               "destination": {
                 "$type": "ConnectionEndpoint",
-                "feature": "list_rolling_images",
+                "feature": "score_window",
                 "component": null
               },
               "bidirectional": false,
@@ -2816,22 +2744,6 @@
             },
             {
               "$type": "Connection",
-              "name": "platform_append_rolling_image_to_adapt_append_rolling_image",
-              "source": {
-                "$type": "ConnectionEndpoint",
-                "feature": "append_rolling_image",
-                "component": "platform"
-              },
-              "destination": {
-                "$type": "ConnectionEndpoint",
-                "feature": "append_rolling_image",
-                "component": "adapt"
-              },
-              "bidirectional": false,
-              "kind": "access"
-            },
-            {
-              "$type": "Connection",
               "name": "platform_adaptive_model_ids_to_adapt_adaptive_model_ids",
               "source": {
                 "$type": "ConnectionEndpoint",
@@ -2848,15 +2760,15 @@
             },
             {
               "$type": "Connection",
-              "name": "platform_list_rolling_images_to_adapt_list_rolling_images",
+              "name": "platform_score_window_to_adapt_score_window",
               "source": {
                 "$type": "ConnectionEndpoint",
-                "feature": "list_rolling_images",
+                "feature": "score_window",
                 "component": "platform"
               },
               "destination": {
                 "$type": "ConnectionEndpoint",
-                "feature": "list_rolling_images",
+                "feature": "score_window",
                 "component": "adapt"
               },
               "bidirectional": false,
@@ -3277,14 +3189,6 @@
             "is_adaptive": {
               "$type": "SubprogramAccess",
               "name": "is_adaptive",
-              "direction": "requires",
-              "subprogram_type": null,
-              "parameters": [],
-              "return_type": null
-            },
-            "append_rolling_image": {
-              "$type": "SubprogramAccess",
-              "name": "append_rolling_image",
               "direction": "requires",
               "subprogram_type": null,
               "parameters": [],
@@ -3796,17 +3700,9 @@
               "port_category": "data",
               "data_type": "messages::InPlanning"
             },
-            "list_rolling_images": {
+            "score_window": {
               "$type": "SubprogramAccess",
-              "name": "list_rolling_images",
-              "direction": "requires",
-              "subprogram_type": null,
-              "parameters": [],
-              "return_type": null
-            },
-            "detect": {
-              "$type": "SubprogramAccess",
-              "name": "detect",
+              "name": "score_window",
               "direction": "requires",
               "subprogram_type": null,
               "parameters": [],

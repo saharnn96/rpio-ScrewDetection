@@ -11,8 +11,8 @@ detection uncertainty and decides when to switch models.
 
 The generated bindings in ``maplek.bindings`` register each callback
 and evaluate its branch guards. The callbacks read and write shared Knowledge
-and call ``detection.core`` to capture a frame, detect screws or switch
-models. At startup, ``simulation.py`` or ``real_main.py`` selects the adapters
+and send rpclpy requests to the managed core to capture a frame, detect
+screws or switch models. At startup, ``simulation.py`` or ``real_main.py`` selects the adapters
 and starts the same five callbacks.
 
 .. toctree::

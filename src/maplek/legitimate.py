@@ -1,7 +1,5 @@
 """Legitimate callback for the screw-detection MAPLE-K loop."""
-import os
 from rpclpy.utils import timeit_callback
-from detection import core as ss
 from maplek.messages import EntropyHistory, RunningAvgEntropy, CandidateModel, InPlanning, ReplanningCounter, LegitResult
 from maplek import correlation as corr
 from rpio_observation.outcomes import Aborted, Accepted, BudgetExhausted, Rejected
@@ -29,27 +27,27 @@ class Legitimate(LegitimateBindings):
         replans = self.read_knowledge(ReplanningCounter)
         corr.stamp(replans, candidate)
 
-        # Re-run the candidate over the rolling images from disk.
+        # Knowledge identifies the frames to rescore in their original order.
         self.service_started("SV-06")
         entropies = []
         complete = True
-        evidence_paths = ss.CORE.list_rolling_images()
-        for img_path in evidence_paths:
-            _, e = ss.CORE.detect(img_path, candidate.model_id)
+        history = self.read_knowledge(EntropyHistory)
+        window = getattr(history, "frame_paths", [])
+        scored = self.request_score_window(window, candidate.model_id)
+        evidence_paths = []
+        for img_path, e in scored:
+            evidence_paths.append(img_path)
             complete = complete and e is not None
             entropies.append(e if e is not None else 1.0)
         candidate_avg = sum(entropies) / len(entropies) if entropies else None
         self.service_completed("SV-06")
 
         result = corr.stamp(LegitResult(), corr.caused_by(msg, candidate))
-        result.evidence_paths = list(evidence_paths)
+        result.evidence_paths = evidence_paths
         result.evidence_count = len(entropies)
-        result.evidence_complete = bool(entropies) and complete
+        result.evidence_complete = bool(entropies) and complete and len(scored) == len(window)
         result.evidence_unique = len(set(evidence_paths)) == len(evidence_paths)
-        history = self.read_knowledge(EntropyHistory)
-        result.evidence_matches_window = (
-            [os.path.basename(p) for p in evidence_paths]
-            == [os.path.basename(p) for p in getattr(history, "frame_paths", [])])
+        result.evidence_matches_window = evidence_paths == window
         result.candidate_model_id = candidate.model_id
         result.candidate_avg_entropy = candidate_avg
         result.current_avg_entropy = run_avg.value

@@ -53,7 +53,10 @@ to regenerate in memory and check the packaged bindings for drift.
 
 Each callback has its own generated binding module and its own implementation
 module under ``src/maplek/``. Shared Knowledge records live in
-``messages.py``. The generated classes register dispatch callbacks, publish modelled events,
+``messages.py``. The generated classes bind required AADL services to correlated rpclpy requests.
+A separate message listener receives replies while an event callback waits.
+Legitimate requests scores for the ordered frame references in EntropyHistory.
+The generated classes register dispatch callbacks, publish modelled events,
 and define the node construction order used by all three deployments.
 The generated classes evaluate the branch guards. The callbacks supply their
 inputs, event payloads and evidence.

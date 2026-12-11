@@ -20,16 +20,12 @@ interface Service_is_adaptive {
     is_adaptive()
 }
 
-interface Service_append_rolling_image {
-    append_rolling_image()
-}
-
 interface Service_adaptive_model_ids {
     adaptive_model_ids()
 }
 
-interface Service_list_rolling_images {
-    list_rolling_images()
+interface Service_score_window {
+    score_window()
 }
 
 interface Service_swap_model {
@@ -73,9 +69,8 @@ robotic platform Managed_Platform {
     provides Service_resolve_model_id
     provides Service_detect
     provides Service_is_adaptive
-    provides Service_append_rolling_image
     provides Service_adaptive_model_ids
-    provides Service_list_rolling_images
+    provides Service_score_window
     provides Service_swap_model
     provides Service_log_knowledge
     uses SupervisorEvents

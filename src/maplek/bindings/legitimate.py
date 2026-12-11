@@ -13,6 +13,8 @@ class Legitimate(MapleNode):
     plan_rejected = partialmethod(emit, "plan_rejected")
     plan_validated = partialmethod(emit, "plan_validated")
 
+    request_score_window = partialmethod(MapleNode.call_service, "score_window")
+
     @staticmethod
     def rescore_window(*, has_score, has_current, score, current, threshold, retry_count, budget):
         if has_score and (has_current and score < current or score < threshold):

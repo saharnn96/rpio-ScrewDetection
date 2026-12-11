@@ -24,7 +24,7 @@ reference and is not modified.
    │  Events/knowledge ride on rpclpy + redis (127.0.0.1).│
    └───────────────┬───────────────────▲──────────────────┘
                    │ probes: capture(), detect(),
-                   │         append_rolling_image(), log_knowledge()
+                   │         score_window(), log_knowledge()
                    │ effectors: swap_model()
    ┌───────────────▼───────────────────┴──────────────────┐
    │  MANAGED SYSTEM               src/detection/        │
@@ -200,7 +200,7 @@ runs the whole chain inline.
 | **M** Monitor | `Monitor.monitor` | `ActiveModel` | `FrameRef` | `observation_recorded` |
 | **A** Analyze | `Analysis.analysis` | `FrameRef`, `ActiveModel`, `EntropyHistory`, `InPlanning` | `Detections`, `EntropyHistory`, `RunningAvgEntropy`, `InPlanning` | `detection_completed` (every cycle), `anomaly_detected` (only if avg > threshold + not already adapting) |
 | **P** Plan | `Plan.planner` | `ActiveModel`, `ReplanningCounter` | `CandidateModel` | `plan_generated` |
-| **L** Legitimate | `Legitimate.legitimizer` | `CandidateModel`, `RunningAvgEntropy`, rolling images on disk | `LegitResult`, `ReplanningCounter` | `plan_validated` on accept, `plan_rejected` on reject (with `max_replans` guard) |
+| **L** Legitimate | `Legitimate.legitimizer` | `CandidateModel`, `RunningAvgEntropy`, frame references in `EntropyHistory` | `LegitResult`, `ReplanningCounter` | `plan_validated` on accept, `plan_rejected` on reject (with `max_replans` guard) |
 | **E** Execute | `Execute.executer` | `LegitResult`, `FrameRef`, `Detections` | `ActionCommand`, `ActiveModel`, `EntropyHistory` (reset), `InPlanning=False` | `plan_executed` |
 | **K** Knowledge | (shared) | — | `knowledge_log.csv` appended per swap | — |
 

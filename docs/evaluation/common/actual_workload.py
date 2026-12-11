@@ -1,9 +1,7 @@
 """Capture current application callbacks with a scripted managed-system core.
 
-ScriptedCore and record are copied unchanged from
-`evaluation/experiments/journal-version-comparison-20261010/v4/workloads.py`
-at preserved commit `27e0cc5`. Only their module location changed; this helper
-makes no wire-format edits.
+Based on the scripted workload at commit `27e0cc5`. The current harness
+serves the scripted core over rpclpy and scores frames selected by Knowledge.
 """
 from __future__ import annotations
 
@@ -33,9 +31,7 @@ class ScriptedCore:
         self.adaptive = adaptive
         self.detector = types.SimpleNamespace(model_id=1)
         self.cycles = 0
-        self.rolling: list = []
         self.validation = 0
-        self._validating = 0
         self.swaps: list = []
 
     def get_tcp_pose(self):
@@ -56,20 +52,14 @@ class ScriptedCore:
         return self.adaptive
 
     def detect(self, path, model):
-        if self._validating:
-            self._validating -= 1
-            return [], self.validations[min(self.validation - 1, len(self.validations) - 1)]
         if callable(self.entropy):
             return [], self.entropy(model, self.cycles)
         return [], self.entropy[model]
 
-    def append_rolling_image(self, path, window):
-        self.rolling = (self.rolling + [path])[-window:]
-
-    def list_rolling_images(self):
+    def score_window(self, paths, model_id):
         self.validation += 1
-        self._validating = len(self.rolling)
-        return list(self.rolling)
+        score = self.validations[min(self.validation - 1, len(self.validations) - 1)]
+        return [(path, score) for path in paths]
 
     def swap_model(self, model):
         self.swaps.append(model)
@@ -83,32 +73,32 @@ class ScriptedCore:
 def record(directory: pathlib.Path, name: str, ticks: int, entropy, namespace_prefix: str):
     """Run one local-transport observed trial; return its TrialRecord."""
     import yaml
-    from detection import core as ss
-    from maplek.messages import InPlanning
+    from detection.services import CoreServer
     from maplek.nodes import build_nodes
     from maplek.observation_trial import (
         ObservedTrial, driver_config, fresh_namespace, trial_config)
     from screw_app.simulation import SensorPublisher
 
-    ss.set_core(ScriptedCore(entropy))
+    core = ScriptedCore(entropy)
     config = trial_config(yaml.safe_load((REPO / "src" / "maplek/config.yaml").read_text()),
                           namespace=fresh_namespace(namespace_prefix), transport="local")
     trial = ObservedTrial.open(config, directory, name)
     driver = None
     previous = logging.root.manager.disable
     logging.disable(logging.INFO)
+    server = CoreServer(config["Monitor_Config"], core).start()
     try:
         trial.build(build_nodes)
         driver = SensorPublisher(driver_config(config), verbose=False)
         driver.start()
         for _ in range(ticks):
             driver.emit(detection_type="pc_screen", tcp_pose={"x": 0.0})
-            driver.wait_idle(timeout=125.0, planning=lambda: trial.current(InPlanning),
-                             failed=trial.failures)
+            driver.wait_idle(timeout=125.0, failed=trial.failures)
     except BaseException:
         trial.abandon()
         raise
     finally:
+        server.shutdown()
         if driver is not None:
             driver.shutdown()
         logging.disable(previous)

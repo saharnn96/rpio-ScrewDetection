@@ -3,12 +3,12 @@
 `ScrewDetectionCore` is the managed system's application layer AND its
 touchpoint surface for the managing system (MAPLE-K, `maplek/`)::
 
-    PROBES     capture(), detect(), append_rolling_image(),
-               list_rolling_images(), log_knowledge()
-    EFFECTORS  swap_model()
+    PROBES     capture(), get_tcp_pose(), resolve_model_id(), detect(),
+               is_adaptive(), adaptive_model_ids(), score_window()
+    EFFECTORS  swap_model(), log_knowledge()
 
-The managing system calls ONLY these methods (via the CORE singleton injected
-with set_core() at the composition root). Everything below them is internal:
+The rpclpy service provider holds the core instance. It uses the managed
+system's adapters to carry out requests from the five MAPLE-K roles. All
 hardware access is funnelled through the injected adapters
 (`detection/adapters/`: sim | real | lightbox) that satisfy the
 interfaces documented below. Nothing in this package knows MAPLE-K exists.
@@ -221,6 +221,10 @@ class ScrewDetectionCore:
         cv2 = self._cv2()
         image = cv2.imread(frame_path)
         return self.detector.detect(image, model_id)
+
+    def score_window(self, paths, model_id):
+        """Rescore exactly the ordered frame references supplied by Knowledge."""
+        return [(path, self.detect(path, model_id)[1]) for path in paths]
 
     def append_rolling_image(self, frame_path, window):
         """Keep only the newest `window` frames in the rolling dir. The window

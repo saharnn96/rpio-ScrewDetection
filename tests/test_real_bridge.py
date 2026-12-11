@@ -35,6 +35,7 @@ import numpy as np
 
 from testutil import SkipCheck, run_checks, flush_redis, track_nodes, shutdown_nodes
 
+from detection.services import CoreServer
 from detection import core as ss
 from detection.core import ScrewDetectionCore, DetectionResult, DetectionClasses
 from detection.adapters.sim import SimulatedRTDE
@@ -157,6 +158,7 @@ def _get_ctx():
 
     # Real rpclpy nodes need the full per-node wiring config from config.yaml.
     config = _load_managing_config()
+    track_nodes([CoreServer(config["Monitor_Config"], core).start()])
     track_nodes(build_nodes(config))
     bridge = RobotBridge(config.get("RobotBridge_Config"))
     # A failed cycle only surfaces to the pendant as a timeout (see

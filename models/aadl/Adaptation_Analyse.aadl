@@ -19,7 +19,6 @@ public
       resolve_model_id: requires subprogram access;
       detect: requires subprogram access;
       is_adaptive: requires subprogram access;
-      append_rolling_image: requires subprogram access;
   end Adaptation_Analyse;
   thread implementation Adaptation_Analyse.impl
     annex behavior_specification {**

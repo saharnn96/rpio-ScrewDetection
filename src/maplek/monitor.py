@@ -1,7 +1,6 @@
 """Monitor callback for the screw-detection MAPLE-K loop."""
 import os
 from rpclpy.utils import timeit_callback
-from detection import core as ss
 from maplek.messages import FrameRef, EntropyHistory, RunningAvgEntropy, ActiveModel, InPlanning, ReplanningCounter
 from maplek import correlation as corr
 from rpio_observation.outcomes import Monitored
@@ -31,9 +30,9 @@ class Monitor(MonitorBindings):
         data = json.loads(msg) if isinstance(msg, str) else (msg or {})
         context = corr.identity(data, cycle_id=data.get("cycle_id") or corr.uuid.uuid4().hex)
         detection_type = data.get("detection_type", "pc_screen")
-        tcp_pose = data.get("tcp_pose") or ss.CORE.get_tcp_pose()
+        tcp_pose = data.get("tcp_pose") or self.request_get_tcp_pose()
 
-        ref = ss.CORE.capture(detection_type)
+        ref = self.request_capture(detection_type)
         frame_ref = corr.stamp(FrameRef(), context)
         frame_ref.frame_path = ref["frame_path"]
         frame_ref.timestamp = ref["timestamp"]

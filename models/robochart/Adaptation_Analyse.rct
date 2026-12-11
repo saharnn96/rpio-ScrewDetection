@@ -6,6 +6,7 @@ stm Adaptation_Analyse {
     event observation_recorded
     event detection_completed
     event anomaly_detected
+    // The supervisor matches cycle_id and waits for the terminal event if episode_id is set.
     event cycle_completed
     event read_FrameRef : FrameRef
     event read_ActiveModel : ActiveModel
@@ -19,7 +20,6 @@ stm Adaptation_Analyse {
     requires Service_resolve_model_id
     requires Service_detect
     requires Service_is_adaptive
-    requires Service_append_rolling_image
 
     var adaptive : boolean
     var has_entropy : boolean

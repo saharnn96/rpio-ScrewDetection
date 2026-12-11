@@ -11,6 +11,9 @@ class Execute(MapleNode):
 
     plan_executed = partialmethod(emit, "plan_executed")
 
+    request_swap_model = partialmethod(MapleNode.call_service, "swap_model")
+    request_log_knowledge = partialmethod(MapleNode.call_service, "log_knowledge")
+
     @staticmethod
     def check_authorization(*, authorized, has_candidate, acknowledged):
         if authorized and has_candidate and (not acknowledged):

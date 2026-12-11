@@ -19,6 +19,7 @@ import types
 from pathlib import Path
 STUDY = Path(__file__).resolve().parents[5]
 from maplek import messages as m
+from detection.services import CoreServer
 from detection import core as managed
 from maplek import correlation as corr
 from maplek.nodes import build_nodes
@@ -37,11 +38,8 @@ class ScriptedCore:
         self.entropies = {1: 0.2, 2: 0.2}
         self.validations = [0.1]
         self.validation_index = 0
-        self.validation_value = None
-        self.remaining_validation = 0
         self.adaptive = (1, 2)
         self.cycles = 0
-        self.paths = []
         self.swaps = []
 
     def get_tcp_pose(self):
@@ -62,19 +60,12 @@ class ScriptedCore:
         return self.adaptive
 
     def detect(self, path, model):
-        if self.remaining_validation:
-            self.remaining_validation -= 1
-            return [], self.validation_value
         return [], self.entropies[model]
 
-    def append_rolling_image(self, path, window):
-        self.paths = (self.paths + [path])[-window:]
-
-    def list_rolling_images(self):
-        self.validation_value = self.validations[min(self.validation_index, len(self.validations) - 1)]
+    def score_window(self, paths, model_id):
+        score = self.validations[min(self.validation_index, len(self.validations) - 1)]
         self.validation_index += 1
-        self.remaining_validation = len(self.paths)
-        return list(self.paths)
+        return [(path, score) for path in paths]
 
     def swap_model(self, model):
         self.swaps.append(model)
@@ -131,14 +122,10 @@ class Driver:
             failures = self.trial.failures()
             if failures:
                 raise RuntimeError(f'callback/observation failure: {failures}')
-            if corr.LOCK.acquire(blocking=False):
-                try:
-                    done = self.sensor._completed.is_set() or not cycle
-                    planning = self.trial.current(m.InPlanning)
-                    if done and (not planning.in_planning or (allow_pending and self.schedule.has_pending())):
-                        return
-                finally:
-                    corr.LOCK.release()
+            done = self.sensor._completed.is_set() or not cycle
+            planning = self.trial.current(m.InPlanning)
+            if done and (not planning.in_planning or (allow_pending and self.schedule.has_pending())):
+                return
             time.sleep(0.002)
         raise TimeoutError('scripted cycle or adaptation did not terminate')
 
@@ -232,6 +219,7 @@ def run(name, transport, directory, redis=None, injection=None):
         config[f'{role}_Config']['Logger_Config']['log_level'] = 'CRITICAL'
     trial = ObservedTrial.open(config, directory)
     sensor = None
+    server = CoreServer(config["Monitor_Config"], core).start()
     schedule = DeliverySchedule(name.endswith('_interleaved'))
     try:
         with schedule.installed():
@@ -263,6 +251,8 @@ def run(name, transport, directory, redis=None, injection=None):
             sensor.shutdown()
         trial.abandon()
         raise
+    finally:
+        server.shutdown()
     records = [json.loads(line) for line in (directory / record.journal_file).read_text().splitlines()]
     effects = effect_trace(records)
     effects.update(swaps=core.swaps, final_model=core.detector.model_id, cycles=core.cycles, workload_seconds=workload_seconds)

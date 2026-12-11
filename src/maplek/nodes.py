@@ -4,7 +4,7 @@ Monitor / Analysis / Plan / Legitimate / Execute adapt the managed system
 (`detection/`). Nodes never talk to hardware. They only:
   * read/write knowledge objects (messages.py),
   * publish/subscribe events,
-  * call the probe/effector methods on `detection.core.CORE`.
+  * request the managed system's probe and effector services through rpclpy.
 
 Adaptation POLICY (entropy threshold, window size, candidate model, replan
 budget) lives in `maplek/config.yaml` under `Adaptation_Config`;

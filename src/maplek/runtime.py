@@ -19,19 +19,21 @@ Either way the node's :attr:`MapleNode.callback_failed` flag is set, so a
 harness also sees a failure that happened on a listener thread.
 """
 import functools
+import json
+from concurrent.futures import Future
+from uuid import uuid4
 
 from rpclpy.node import Node
 
-from maplek import correlation as corr
+from maplek.transport import service_topic
 
 
 def safe_callback(fn):
-    """Run a node callback under the loop lock with the failure policy above."""
+    """Run a node callback with the failure policy above."""
     @functools.wraps(fn)
     def wrapper(self, msg):
         try:
-            with corr.LOCK:
-                return fn(self, msg)
+            return fn(self, msg)
         except Exception:
             self.callback_failed = True
             self.logger.exception("%s.%s failed on this event",
@@ -45,3 +47,32 @@ class MapleNode(Node):
     """A MAPLE-K node: an rpclpy Node that flags a failed callback."""
 
     callback_failed = False
+
+    def __init__(self, config, **options):
+        super().__init__(config, **options)
+        self._client_id = uuid4().hex
+        self._reply_topic = f"{service_topic(config)}/reply/{self._client_id}"
+        self._pending = {}
+        # The message listener can receive replies while the event listener
+        # is executing a callback that waits for the managed-system service.
+        self.message_manager.subscribe(self._reply_topic, self._receive_reply)
+
+    def _receive_reply(self, message):
+        reply = json.loads(message)
+        future = self._pending.get(reply["id"])
+        if future is not None and not future.done():
+            if "error" in reply:
+                future.set_exception(RuntimeError(reply["error"]))
+            else:
+                future.set_result(reply["value"])
+
+    def call_service(self, operation, *args):
+        request_id = uuid4().hex
+        future = self._pending[request_id] = Future()
+        try:
+            self.message_manager.publish(service_topic(self.config), json.dumps({
+                "id": request_id, "client": self._client_id, "op": operation, "args": args,
+            }))
+            return future.result(timeout=120)
+        finally:
+            self._pending.pop(request_id, None)

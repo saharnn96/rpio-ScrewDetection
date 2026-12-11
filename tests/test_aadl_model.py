@@ -31,6 +31,7 @@ def test_managing_nodes_use_their_modelled_core_services():
         features = packages[name]["public_types"][name]["features"].values()
         services = {f["name"] for f in features if f["$type"] == "SubprogramAccess"}
         module = ROOT / "src/maplek" / (role.lower() + ".py")
-        used = {node.attr for node in ast.walk(ast.parse(module.read_text()))
-                if isinstance(node, ast.Attribute) and ast.unparse(node.value) == "ss.CORE"}
+        used = {node.func.attr.removeprefix("request_") for node in ast.walk(ast.parse(module.read_text()))
+                if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+                and node.func.attr.startswith("request_")}
         assert used == services, role

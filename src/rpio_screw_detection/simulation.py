@@ -6,9 +6,9 @@ Wires the MANAGED system with SIMULATED adapters to the MANAGING system
     managing_system/   the five MAPLE-K Nodes + adaptation policy
     managed_system/    ScrewDetectionCore + Simulated{Camera,RTDE,Detector}
 
-Run:    python simulation.py                     (unobserved; redis + dashboard)
-        python simulation.py --observe OUT       (observed classic reference-journal trial, in-process)
-        python simulation.py --observe OUT --redis 127.0.0.1:6379
+Run:    uv run screw-detection-sim                     (unobserved; redis + dashboard)
+        uv run screw-detection-sim --observe OUT       (observed classic reference-journal trial, in-process)
+        uv run screw-detection-sim --observe OUT --redis 127.0.0.1:6379
 
 The observed form runs the same loop as one observation-journal trial
 (managing_system/observation_trial.py): the run is created before the nodes

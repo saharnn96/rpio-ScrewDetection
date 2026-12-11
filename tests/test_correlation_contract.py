@@ -30,7 +30,7 @@ from managing_system.nodes import (  # noqa: E402
     Analysis, Execute, Legitimate, Monitor, Plan, build_nodes)
 from managed_system import core as ss  # noqa: E402
 from managed_system.core import ScrewDetectionCore  # noqa: E402
-from simulation import SensorPublisher, validate_simulation_profile  # noqa: E402
+from rpio_screw_detection.simulation import SensorPublisher, validate_simulation_profile  # noqa: E402
 
 TOPICS = ("sensor_data_received", "observation_recorded", "detection_completed",
           "anomaly_detected", "cycle_completed", "plan_generated", "plan_rejected",

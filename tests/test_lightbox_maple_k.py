@@ -89,7 +89,7 @@ def _wire(camera, detector, window, max_replans=3):
     ss.set_core(core)
 
     from managing_system.nodes import build_nodes
-    from simulation import SensorPublisher, _load_managing_config
+    from rpio_screw_detection.simulation import SensorPublisher, _load_managing_config
     # Real rpclpy nodes need the full per-node wiring config; only the
     # adaptation policy is overridden per test.
     config = _load_managing_config()

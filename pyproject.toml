@@ -18,18 +18,17 @@ dependencies = [
 ]
 
 [project.scripts]
-screw-detection-sim = "simulation:cli"
-screw-detection-lightbox = "lightbox_main:main"
-screw-detection-real = "real_main:main"
+screw-detection-sim = "rpio_screw_detection.simulation:cli"
+screw-detection-lightbox = "rpio_screw_detection.lightbox_main:main"
+screw-detection-real = "rpio_screw_detection.real_main:main"
 
 [dependency-groups]
 dev = ["pytest", {include-group = "doc"}]
 doc = ["sphinx", "sphinx-rtd-theme", "sphinx-notfound-page", "myst-parser"]
 
-[tool.setuptools]
-packages = ["managed_system", "managed_system.adapters", "managing_system"]
-py-modules = ["simulation", "real_main", "lightbox_main", "bridge"]
-package-dir = {managed_system = "src/managed_system", managing_system = "src/managing_system"}
+[tool.setuptools.packages.find]
+where = ["src"]
+namespaces = false
 
 [tool.setuptools.package-data]
 managed_system = ["config.yaml", "record_configuration.xml"]

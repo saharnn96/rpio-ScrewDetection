@@ -31,7 +31,7 @@ from managing_system.nodes import build_nodes  # noqa: E402
 from managing_system.observation_trial import (  # noqa: E402
     ObservedTrial, TrialFailed, TrialRecord, driver_config, fresh_namespace, trial_config)
 from rpio_observation import dump  # noqa: E402
-import simulation  # noqa: E402
+from rpio_screw_detection import simulation  # noqa: E402
 
 SCHEMA = json.loads((ROOT / "src" / "managing_system" / "observation_schema.json").read_text())
 ROLES = ("Monitor", "Analysis", "Plan", "Legitimate", "Execute")

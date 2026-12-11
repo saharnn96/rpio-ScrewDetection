@@ -300,7 +300,7 @@ def source_hashes():
         loaded = pathlib.Path(package.__file__).resolve().parent
         if loaded != RPIO / name:
             raise RuntimeError(f'{name} imported from {loaded}, not selected RPIO checkout; set PYTHONPATH')
-    files=[pathlib.Path(__file__).resolve(), CASE_STUDY/'evaluation/common/actual_workload.py', CASE_STUDY/'simulation.py']
+    files=[pathlib.Path(__file__).resolve(), CASE_STUDY/'evaluation/common/actual_workload.py', CASE_STUDY/'src/rpio_screw_detection/simulation.py']
     for directory in (CASE_STUDY/'src/managing_system', CASE_STUDY/'src/managed_system', RPIO/'rpio_observation', RPIO/'rpclpy'):
         files.extend(p for p in directory.rglob('*') if p.suffix in ('.py','.json','.yaml'))
     return {str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(set(files))}

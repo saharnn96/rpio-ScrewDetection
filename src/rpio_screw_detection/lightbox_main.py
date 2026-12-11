@@ -8,7 +8,7 @@ ML stack is installed.
     managed_system/    ScrewDetectionCore + LightboxCamera (real) /
                        LightboxRTDE (mock) / RealDetector or sim fallback
 
-Run:    python lightbox_main.py
+Run:    uv run screw-detection-lightbox
 
 There is no UR pendant to trigger cycles, so like the simulation we pump
 `sensor_data_received` ticks on a fixed cadence. Change the light-box
@@ -28,7 +28,7 @@ from managed_system.adapters.lightbox import (
 )
 from managing_system.nodes import build_nodes, start_dashboard
 from managing_system.messages import ActiveModel, RunningAvgEntropy
-from simulation import SensorPublisher, _load_managing_config
+from rpio_screw_detection.simulation import SensorPublisher, _load_managing_config
 
 
 

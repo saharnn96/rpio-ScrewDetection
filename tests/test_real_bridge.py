@@ -144,8 +144,8 @@ def _get_ctx():
     flush_redis()  # raises SkipCheck when no redis server is reachable
 
     from managing_system.nodes import build_nodes
-    from simulation import _load_managing_config
-    from bridge import RobotBridge, build_server
+    from rpio_screw_detection.simulation import _load_managing_config
+    from rpio_screw_detection.bridge import RobotBridge, build_server
 
     detector = ScriptedBridgeDetector()
     core = ScrewDetectionCore(
@@ -274,7 +274,7 @@ def rpc_aux_surface():
 def rpc_fault_correlation():
     """Errors become Faults with a correlation id that is in the log file,
     and the server keeps serving afterwards."""
-    from bridge import _RPC_LOG_FILENAME
+    from rpio_screw_detection.bridge import _RPC_LOG_FILENAME
     ctx = _get_ctx()
     client = ctx["client"]
 

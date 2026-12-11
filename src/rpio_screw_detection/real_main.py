@@ -11,8 +11,8 @@ Wires the MANAGED system (real adapters + core) to the MANAGING system
                        synchronous UR calls onto the async event bus
 
 To run in the field:
-    pip install -r requirements.txt   # + uncomment the real-hardware extras
-    python real_main.py
+    uv sync --locked   # install hardware dependencies separately
+    uv run screw-detection-real
 """
 
 import logging
@@ -22,7 +22,7 @@ from importlib.resources import files
 from managed_system import core as dc
 from managed_system.core import ScrewDetectionCore
 from managing_system.nodes import build_nodes, start_dashboard
-from bridge import RobotBridge, build_server
+from rpio_screw_detection.bridge import RobotBridge, build_server
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 if not os.path.isfile(os.path.join(_HERE, "pyproject.toml")):

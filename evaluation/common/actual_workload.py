@@ -85,7 +85,7 @@ def record(directory: pathlib.Path, name: str, ticks: int, entropy, namespace_pr
     from managing_system.nodes import build_nodes
     from managing_system.observation_trial import (
         ObservedTrial, driver_config, fresh_namespace, trial_config)
-    from simulation import SensorPublisher
+    from rpio_screw_detection.simulation import SensorPublisher
 
     ss.set_core(ScriptedCore(entropy))
     config = trial_config(yaml.safe_load((REPO / "src" / "managing_system/config.yaml").read_text()),

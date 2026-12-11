@@ -132,7 +132,7 @@ def check_original_modules_importable():
 
 def check_calibration_data():
     """The default hand-eye calibration must load and be a rigid transform."""
-    from real_main import DEFAULT_CALIB_FOLDER
+    from rpio_screw_detection.real_main import DEFAULT_CALIB_FOLDER
     from managed_system.core import ScrewDetectionCore
 
     path = os.path.join(DEFAULT_CALIB_FOLDER, "FinalTransforms",

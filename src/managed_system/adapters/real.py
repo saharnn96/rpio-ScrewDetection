@@ -7,7 +7,7 @@ These wrap the same libraries the original `python/screwSegmentation.py` uses:
 
 All heavy imports are done lazily inside `__init__` / `detect`, so this module
 imports cleanly on a machine that only has the sim libraries. Real deployment
-needs the extras listed at the bottom of `requirements.txt`.
+needs the hardware dependencies listed in docs/overview.md.
 
 TODO for the field:
   * Point `detector.model_paths` in `managed_system/config.yaml` at the

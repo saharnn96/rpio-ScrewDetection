@@ -11,7 +11,7 @@ README documents the API); this repository supplies the application side.
 | [`src/managing_system/observation_schema.json`](https://github.com/saharnn96/rpio-ScrewDetection/blob/arch/src/managing_system/observation_schema.json) | The types of the Knowledge values and messages, in DSRV type syntax. The application codec reads it to encode declared types. |
 | [`src/managing_system/observation_codec.py`](https://github.com/saharnn96/rpio-ScrewDetection/blob/arch/src/managing_system/observation_codec.py) | Encodes typed Knowledge, triggers and publications on the classic journal; validates named evidence keys. |
 | [`src/managing_system/observation_trial.py`](https://github.com/saharnn96/rpio-ScrewDetection/blob/arch/src/managing_system/observation_trial.py) | One observed trial: create the run, build the nodes, run a workload, shut down, check failures, dump. |
-| [`simulation.py`](https://github.com/saharnn96/rpio-ScrewDetection/blob/arch/simulation.py) | `python simulation.py --observe OUT [--redis HOST:PORT]` runs the simulated loop as one trial. |
+| [`simulation.py`](https://github.com/saharnn96/rpio-ScrewDetection/blob/arch/src/rpio_screw_detection/simulation.py) | `uv run screw-detection-sim --observe OUT [--redis HOST:PORT]` runs the simulated loop as one trial. |
 
 ## Configuration
 

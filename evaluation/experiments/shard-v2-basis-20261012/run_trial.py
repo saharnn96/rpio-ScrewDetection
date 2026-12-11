@@ -91,8 +91,8 @@ def freeze_subject(args):
     application.mkdir()
     for name in ('managed_system', 'managing_system'):
         shutil.copytree(STUDY / 'src' / name, application / name, ignore=shutil.ignore_patterns('__pycache__'))
-    for name in ('simulation.py',):
-        shutil.copy2(STUDY / name, application / name)
+    shutil.copytree(STUDY / 'src/rpio_screw_detection', application / 'rpio_screw_detection',
+                    ignore=shutil.ignore_patterns('__pycache__'))
     rpio = subject / 'rpio'
     rpio.mkdir()
     for name in ('rpclpy', 'rpio_observation'):

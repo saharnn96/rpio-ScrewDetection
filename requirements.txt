@@ -1,2 +1,0 @@
-# Compatibility with pip-based checkout installations.
--e .

@@ -108,7 +108,7 @@ Change the box lighting by hand mid-run to trigger the adaptation.
    fixture-weight stand-ins).
 4. **Run**:
    ```bash
-   python real_main.py
+   uv run screw-detection-real
    ```
    This starts the MAPLE-K nodes, the dashboard, and the XML-RPC bridge,
    then serves the pendant on port 50000 — run the URScript program as
@@ -159,7 +159,7 @@ Sahar's original `maple_k.dsrv` and `maple_k.lola` remain available separately.
 
 An observed trial journals every MAPLE-K callback (activation Start/End,
 exact-version Knowledge reads/writes, emissions and SV-01..SV-10 service
-boundaries) as a classic reference-journal JSONL export: `python simulation.py --observe OUT`
+boundaries) as a classic reference-journal JSONL export: `uv run screw-detection-sim --observe OUT`
 (add `--redis HOST:PORT` for Redis Knowledge and pub/sub). See the
 [observation architecture](maple-observation-architecture.md) and
 [configuration](observation-configuration.md). A deployment is observed

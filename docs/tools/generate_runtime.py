@@ -117,10 +117,11 @@ def render_runtime(packages):
                         if isinstance(feature, SubprogramAccess) and feature.direction == "provides")
     files["services.py"] = "\n".join([header, "", "OPERATIONS = frozenset({",
                                       *(f'    "{name}",' for name in operations), "})", ""])
-    imports = [f"    from maplek.{role.lower()} import {role}" for role in roles]
-    files["__init__.py"] = "\n".join([
+    files["__init__.py"] = header + "\n"
+    files["roles.py"] = "\n".join([
         header, "from maplek.bindings import " + ", ".join(role.lower() for role in roles),
-        "", "", "def node_bindings():", *imports, "", "    return {",
-        *(f"        {role}: {role.lower()}.CALLBACKS," for role in roles), "    }", "",
+        *(f"from maplek.{role.lower()} import {role}" for role in roles),
+        "", "NODE_BINDINGS = {",
+        *(f"    {role}: {role.lower()}.CALLBACKS," for role in roles), "}", "",
     ])
     return files

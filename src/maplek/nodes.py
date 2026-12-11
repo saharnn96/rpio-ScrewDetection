@@ -49,7 +49,7 @@ from maplek.legitimate import Legitimate
 from maplek.execute import Execute
 from maplek.policy import DEFAULT_ADAPTATION
 from maplek.runtime import register_callbacks
-from maplek import bindings
+from maplek.bindings.roles import NODE_BINDINGS
 from maplek import correlation as corr
 
 
@@ -101,13 +101,12 @@ def build_nodes(config, **node_options):
                          f"valid: {sorted(DEFAULT_ADAPTATION)}")
 
     run_id = corr.uuid.uuid4().hex
-    roles = bindings.node_bindings()
-    for name in [*(role.__name__ for role in roles), "RobotBridge"]:
+    for name in [*(role.__name__ for role in NODE_BINDINGS), "RobotBridge"]:
         key = f"{name}_Config"
         config[key] = {**(config.get(key) or {}), "run_id": run_id}
     nodes = []
     try:
-        for cls, callbacks in roles.items():
+        for cls, callbacks in NODE_BINDINGS.items():
             node = cls(config.get(f"{cls.__name__}_Config"), **node_options)
             nodes.append(node)
             for param in DEFAULT_ADAPTATION:

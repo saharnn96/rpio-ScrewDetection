@@ -5,7 +5,7 @@ import tempfile
 import unittest
 
 from detection.services import CoreServer
-from maplek.bindings import node_bindings
+from maplek.bindings.roles import NODE_BINDINGS
 from maplek.runtime import register_callbacks
 from maplek.observation_trial import ObservedTrial, driver_config, fresh_namespace, trial_config
 from screw_app.simulation import SensorPublisher, _load_managing_config, _simulated_core
@@ -54,7 +54,7 @@ class ProcessBoundaryTests(unittest.TestCase):
                    "Observation_Config": {"namespace": trial.namespace}}
             workers = []
             resources = [(serve_core, (bus, str(Path(directory) / "frames")))]
-            for role, callbacks in node_bindings().items():
+            for role, callbacks in NODE_BINDINGS.items():
                 section = config[f"{role.__name__}_Config"]
                 section["run_id"] = trial.namespace
                 resources.append((serve_role, (role, callbacks, section, config["Adaptation_Config"])))

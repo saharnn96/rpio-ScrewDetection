@@ -1,0 +1,49 @@
+name: Tests and documentation
+
+on:
+  push:
+    branches: [arch]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+      - run: uv sync --locked
+      # These two suites require the observation-enabled Adaptive Platform.
+      - run: >-
+          uv run --locked pytest tests
+          --ignore=tests/test_correlation_contract.py
+          --ignore=tests/test_observation_trials.py
+      - name: Build Sphinx documentation
+        env:
+          CI_PAGES_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+        run: uv run --locked sphinx-build -W -b html docs docs/_build/html
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/arch' && github.event_name != 'pull_request'
+        with:
+          path: docs/_build/html
+
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/arch' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency: github-pages
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish documentation
+        id: deployment
+        uses: actions/deploy-pages@v4

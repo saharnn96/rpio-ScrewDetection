@@ -6,20 +6,25 @@ from maplek.legitimate import Legitimate
 from maplek.execute import Execute
 
 NODE_BINDINGS = {
-    Monitor: lambda node: {
-        "sensor_data_received": node.monitor,
+    Monitor: {
+        "sensor_data_received": Monitor.monitor,
     },
-    Analysis: lambda node: {
-        "observation_recorded": node.analysis,
+    Analysis: {
+        "observation_recorded": Analysis.analysis,
     },
-    Plan: lambda node: {
-        "anomaly_detected": node.planner,
-        "plan_rejected": node.planner,
+    Plan: {
+        "anomaly_detected": Plan.planner,
+        "plan_rejected": Plan.planner,
     },
-    Legitimate: lambda node: {
-        "plan_generated": node.legitimizer,
+    Legitimate: {
+        "plan_generated": Legitimate.legitimizer,
     },
-    Execute: lambda node: {
-        "plan_validated": node.executer,
+    Execute: {
+        "plan_validated": Execute.executer,
     },
 }
+
+
+def bound_callbacks(node):
+    for event, callback in NODE_BINDINGS[type(node)].items():
+        yield event, callback.__get__(node)

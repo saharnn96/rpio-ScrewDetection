@@ -49,7 +49,7 @@ from maplek.legitimate import Legitimate
 from maplek.execute import Execute
 from maplek.policy import DEFAULT_ADAPTATION
 from maplek.runtime import subscribe
-from maplek.bindings.roles import NODE_BINDINGS
+from maplek.bindings.roles import NODE_BINDINGS, bound_callbacks
 from maplek import correlation as corr
 
 
@@ -106,13 +106,13 @@ def build_nodes(config, **node_options):
         config[key] = {**(config.get(key) or {}), "run_id": run_id}
     nodes = []
     try:
-        for cls, bind in NODE_BINDINGS.items():
+        for cls in NODE_BINDINGS:
             node = cls(config.get(f"{cls.__name__}_Config"), **node_options)
             nodes.append(node)
             for param in DEFAULT_ADAPTATION:
                 if hasattr(type(node), param):
                     setattr(node, param, adaptation[param])
-            for event, callback in bind(node).items():
+            for event, callback in bound_callbacks(node):
                 subscribe(node, event, callback)
         for node in nodes:
             node.start()

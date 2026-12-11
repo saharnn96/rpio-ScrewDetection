@@ -99,13 +99,13 @@ def render_runtime(packages):
         lines = [header, "",
                  *service_constants(features), "",
                  *(f'{event.upper()} = "{event}"' for event in sorted(sends))]
-        bindings.append(f"    {role}: lambda node: {{")
+        bindings.append(f"    {role}: {{")
         for event, (_, method) in dispatch.items():
             sources = {c.source.feature for c in process.connections if c.kind == "port"
                        and c.destination.component == instance and c.destination.feature == event}
             if sources != {event}:
                 raise ValueError(f"Expected a matching rpclpy topic for {instance}.{event}")
-            bindings.append(f'        "{event}": node.{method},')
+            bindings.append(f'        "{event}": {role}.{method},')
         bindings.append("    },")
         lines.extend(decisions(machine))
         files[f"{role.lower()}.py"] = "\n".join(lines) + "\n"
@@ -122,6 +122,9 @@ def render_runtime(packages):
     files["roles.py"] = "\n".join([
         header,
         *(f"from maplek.{role.lower()} import {role}" for role in roles),
-        "", "NODE_BINDINGS = {", *bindings, "}", "",
+        "", "NODE_BINDINGS = {", *bindings, "}", "", "",
+        "def bound_callbacks(node):",
+        "    for event, callback in NODE_BINDINGS[type(node)].items():",
+        "        yield event, callback.__get__(node)", "",
     ])
     return files

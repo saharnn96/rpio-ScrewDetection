@@ -38,3 +38,28 @@ connection labels, independent declaration order and source trace metadata.
 A difference produces a unified diff and a failing exit status. This checks
 the modelled architecture and callback behaviour; numerical inference and
 physical device behaviour remain outside the model.
+
+Generate the Python runtime
+---------------------------
+
+From the repository root, run::
+
+   ../turtlebot-validation/.venv/bin/python docs/tools/check_robochart.py --write-python
+
+This command transforms both RoboChart models, reloads the refined AADL,
+checks it against the reference, and writes
+``src/managing_system/generated_bindings.py``. Omit ``--write-python``
+to regenerate in memory and check the packaged bindings for drift.
+
+The generated classes register dispatch callbacks, publish modelled events,
+and define the node construction order used by all three deployments.
+The Python callbacks supply event payloads, evidence and branch decisions.
+They implement the numerical, journal and device operations abstracted by
+the model. The binding generator handles the screw-detection deployment;
+RoboTransform 0.1.8's general Python backend cannot resolve its subprogram
+access connections.
+
+To exercise the generated runtime with a simulated camera and an in-process
+journal, choose a fresh output directory and run::
+
+   uv run --locked screw-detection-sim --observe build/forward-trial --ticks 24

@@ -78,7 +78,8 @@ from managing_system import correlation as corr
 from rpio_observation.outcomes import (
     Aborted, Accepted, Anomaly, Applied, BudgetExhausted, Generated, Monitored, NoPlan,
     Nominal, NotApplied, Rejected)
-from managing_system.runtime import MapleNode, safe_callback
+from managing_system.runtime import safe_callback
+from managing_system import generated_bindings as bindings
 
 
 # Adaptation policy defaults; overridden per deployment by the
@@ -94,7 +95,7 @@ DEFAULT_ADAPTATION = {
 # ===========================================================================
 # MONITOR
 # ===========================================================================
-class Monitor(MapleNode):
+class Monitor(bindings.MonitorBindings):
     """MONITOR: capture a frame from the injected camera and announce new data."""
 
     def __init__(self, config=None, verbose=True, **options):
@@ -129,20 +130,15 @@ class Monitor(MapleNode):
 
         self.logger.info("MONITOR: captured %s (brightness=%.1f)",
                          os.path.basename(ref["frame_path"]), ref["brightness"])
-        corr.emit(self, "observation_recorded", frame_ref, evidence={"frame": frame_ref})
+        self.publish_observation_recorded(frame_ref, evidence={"frame": frame_ref})
         self.service_completed("SV-01")
         return Monitored(frame_ref)
-
-    def register_callbacks(self):
-        self.register_event_callback(
-            event_key="sensor_data_received",
-            callback=self.monitor)
 
 
 # ===========================================================================
 # ANALYZE
 # ===========================================================================
-class Analysis(MapleNode):
+class Analysis(bindings.AnalysisBindings):
     """ANALYZE: run UQ, update the entropy window, flag anomalies."""
 
     entropy_window_size = DEFAULT_ADAPTATION["entropy_window_size"]
@@ -189,7 +185,7 @@ class Analysis(MapleNode):
         # (e.g. the XMLRPC bridge serving the UR pendant) can proceed now.
         # The entropy/adaptation logic below is MAPLE-K-internal and must not
         # gate the pendant's synchronous call.
-        corr.emit(self, "detection_completed", det_msg,
+        self.publish_detection_completed(det_msg,
                   evidence={"frame": frame_ref, "result": det_msg, "active": active})
         self.service_completed("SV-03")
 
@@ -198,12 +194,12 @@ class Analysis(MapleNode):
         if not det_msg.adaptive_cycle:
             self.logger.info("ANALYZE: detection_type=%s is non-adaptive (model %s); "
                              "skipping entropy/anomaly logic", detection_type, model_id)
-            corr.emit(self, "cycle_completed", det_msg, evidence={"result": det_msg})
+            self.publish_cycle_completed(det_msg, evidence={"result": det_msg})
             return Nominal()
 
         if screw_entropy is None:
             self.logger.info("ANALYZE: no single screw/noscrew detection; skipping entropy update")
-            corr.emit(self, "cycle_completed", det_msg, evidence={"result": det_msg})
+            self.publish_cycle_completed(det_msg, evidence={"result": det_msg})
             return Nominal()
 
         hist = self.read_knowledge(EntropyHistory)
@@ -240,22 +236,17 @@ class Analysis(MapleNode):
             self.write_knowledge(in_planning)
             self.logger.warning("ANALYZE: anomaly! avg %.3f > threshold %.3f -> trigger Plan",
                                 avg, self.entropy_threshold)
-            corr.emit(self, "anomaly_detected", in_planning,
+            self.publish_anomaly_detected(in_planning,
                       evidence={"history": hist, "average": run_avg, "counter": counter})
             self.service_completed("SV-04")
-        corr.emit(self, "cycle_completed", det_msg, evidence={"result": det_msg})
+        self.publish_cycle_completed(det_msg, evidence={"result": det_msg})
         return Anomaly(run_avg) if anomaly else Nominal()
-
-    def register_callbacks(self):
-        self.register_event_callback(
-            event_key="observation_recorded",
-            callback=self.analysis)
 
 
 # ===========================================================================
 # PLAN
 # ===========================================================================
-class Plan(MapleNode):
+class Plan(bindings.PlanBindings):
     """PLAN: propose a different model / light configuration."""
 
     entropy_threshold = DEFAULT_ADAPTATION["entropy_threshold"]
@@ -281,7 +272,7 @@ class Plan(MapleNode):
             self.service_started("SV-10")
             planning.in_planning = False
             self.write_knowledge(planning)
-            corr.emit(self, "adaptation_aborted", planning, evidence={"counter": replans},
+            self.publish_adaptation_aborted(planning, evidence={"counter": replans},
                       reason="no_distinct_candidate")
             self.service_completed("SV-10")
             return NoPlan()
@@ -297,21 +288,16 @@ class Plan(MapleNode):
 
         self.logger.info("PLAN: proposing candidate model %s (%s)",
                          candidate.model_id, candidate.reason)
-        corr.emit(self, "plan_generated", candidate,
+        self.publish_plan_generated(candidate,
                   evidence={"plan": candidate, "active": active})
         self.service_completed("SV-05")
         return Generated(candidate)
-
-    def register_callbacks(self):
-        for event in ("anomaly_detected", "plan_rejected"):
-            self.register_event_callback(
-                event_key=event, callback=self.planner)
 
 
 # ===========================================================================
 # LEGITIMATE (the trustworthiness gate)
 # ===========================================================================
-class Legitimate(MapleNode):
+class Legitimate(bindings.LegitimateBindings):
     """LEGITIMATE: re-test the candidate on the last N frames before committing."""
 
     max_replans = DEFAULT_ADAPTATION["max_replans"]
@@ -378,7 +364,7 @@ class Legitimate(MapleNode):
             self.logger.info("LEGITIMATE: candidate avg %.3f (current %s, "
                              "threshold %.3f) -> ACCEPT (%s)",
                              candidate_avg, cur, self.entropy_threshold, reason)
-            corr.emit(self, "plan_validated", result, evidence=verdict)
+            self.publish_plan_validated(result, evidence=verdict)
             self.service_completed("SV-07")
             return Accepted(candidate, result)
         else:
@@ -392,7 +378,7 @@ class Legitimate(MapleNode):
                 self.logger.warning("LEGITIMATE: reject (cand %s >= cur %s and >= "
                                     "threshold %.3f) -> re-plan #%d",
                                     ca, cur, self.entropy_threshold, replans.count)
-                corr.emit(self, "plan_rejected", result, evidence=verdict)
+                self.publish_plan_rejected(result, evidence=verdict)
                 self.service_completed("SV-08")
                 return Rejected(candidate, result)
             self.service_started("SV-10")
@@ -401,21 +387,16 @@ class Legitimate(MapleNode):
             self.write_knowledge(in_planning)
             self.logger.error("LEGITIMATE: reject and max replans (%d) reached -> abort",
                               self.max_replans)
-            corr.emit(self, "adaptation_aborted", result, evidence=verdict,
+            self.publish_adaptation_aborted(result, evidence=verdict,
                       reason="replan_budget_exhausted")
             self.service_completed("SV-10")
             return Aborted(BudgetExhausted())
-
-    def register_callbacks(self):
-        self.register_event_callback(
-            event_key="plan_generated",
-            callback=self.legitimizer)
 
 
 # ===========================================================================
 # EXECUTE (+ Knowledge write-back)
 # ===========================================================================
-class Execute(MapleNode):
+class Execute(bindings.ExecuteBindings):
     """EXECUTE: commit the validated model swap and log the cycle."""
 
     def __init__(self, config=None, verbose=True, **options):
@@ -473,15 +454,10 @@ class Execute(MapleNode):
 
         self.logger.info("EXECUTE: swapped to model %s and reset entropy window",
                          result.candidate_model_id)
-        corr.emit(self, "plan_executed", cmd,
+        self.publish_plan_executed(cmd,
                   evidence={"plan": candidate, "command": cmd, "active": active})
         self.service_completed("SV-10")
         return Applied(candidate, cmd)
-
-    def register_callbacks(self):
-        self.register_event_callback(
-            event_key="plan_validated",
-            callback=self.executer)
 
 
 # ===========================================================================
@@ -510,9 +486,7 @@ def build_nodes(config, **node_options):
     corr.fresh_run()
     nodes = []
     try:
-        for cls, key in [(Monitor, "Monitor_Config"), (Analysis, "Analysis_Config"),
-                         (Plan, "Plan_Config"), (Legitimate, "Legitimate_Config"),
-                         (Execute, "Execute_Config")]:
+        for cls, key in bindings.deployment_nodes():
             node = cls(config.get(key), **node_options)
             nodes.append(node)
             for param in DEFAULT_ADAPTATION:

@@ -4,6 +4,7 @@ import difflib
 import json
 from pathlib import Path
 
+from generate_runtime import render_runtime
 from robotransform.aadl import model as aadl
 from robotransform.aadl.io import dumps_aadl, load_aadl_bundle, render_aadl_bundle
 from robotransform.aadl.text import read_package
@@ -157,6 +158,8 @@ def semantic_document(packages):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ROOT / "build" / "screw-detection")
+    parser.add_argument("--write-python", action="store_true",
+                        help="Update the packaged runtime bindings after validating the AADL")
     args = parser.parse_args()
     output = args.output.resolve()
     if output.is_relative_to(MODELS) or MODELS.is_relative_to(output):
@@ -174,6 +177,13 @@ def main():
                                      fromfile="reference", tofile="generated", lineterm=""))
     if diff:
         raise SystemExit("\n".join(diff))
+    runtime = render_runtime(actual)
+    target = ROOT / "src/managing_system/generated_bindings.py"
+    if args.write_python:
+        target.write_text(runtime, encoding="utf-8", newline="\n")
+    elif not target.exists() or target.read_text(encoding="utf-8") != runtime:
+        raise SystemExit("Packaged Python differs from the model. Regenerate with --write-python.")
+    print("Verified packaged Python callback bindings.")
     print(f"Equivalent native declarations and behaviour across {len(actual)} AADL packages.")
 
 

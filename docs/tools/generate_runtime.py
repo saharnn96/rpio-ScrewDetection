@@ -82,6 +82,7 @@ def render_runtime(packages):
     header = '"""Generated from the screw-detection AADL bundle by docs/tools/check_robochart.py."""'
     files = {}
     roles = []
+    bindings = []
     for instance, part in process.subcomponents.items():
         package_name, classifier = part.component_type.split("::")
         if part.component_implementation is None:
@@ -97,15 +98,15 @@ def render_runtime(packages):
         roles.append(role)
         lines = [header, "",
                  *service_constants(features), "",
-                 *(f'{event.upper()} = "{event}"' for event in sorted(sends)),
-                 "", "CALLBACKS = {"]
+                 *(f'{event.upper()} = "{event}"' for event in sorted(sends))]
+        bindings.append(f"    {role}: {{")
         for event, (_, method) in dispatch.items():
             sources = {c.source.feature for c in process.connections if c.kind == "port"
                        and c.destination.component == instance and c.destination.feature == event}
             if sources != {event}:
                 raise ValueError(f"Expected a matching rpclpy topic for {instance}.{event}")
-            lines.append(f'    "{event}": "{method}",')
-        lines.append("}")
+            bindings.append(f'        "{event}": "{method}",')
+        bindings.append("    },")
         lines.extend(decisions(machine))
         files[f"{role.lower()}.py"] = "\n".join(lines) + "\n"
     platform = by_name["Managed_Platform"]
@@ -119,9 +120,8 @@ def render_runtime(packages):
                                       *(f'    "{name}",' for name in operations), "})", ""])
     files["__init__.py"] = header + "\n"
     files["roles.py"] = "\n".join([
-        header, "from maplek.bindings import " + ", ".join(role.lower() for role in roles),
+        header,
         *(f"from maplek.{role.lower()} import {role}" for role in roles),
-        "", "NODE_BINDINGS = {",
-        *(f"    {role}: {role.lower()}.CALLBACKS," for role in roles), "}", "",
+        "", "NODE_BINDINGS = {", *bindings, "}", "",
     ])
     return files

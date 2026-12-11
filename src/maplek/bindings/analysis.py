@@ -8,10 +8,6 @@ ANOMALY_DETECTED = "anomaly_detected"
 CYCLE_COMPLETED = "cycle_completed"
 DETECTION_COMPLETED = "detection_completed"
 
-CALLBACKS = {
-    "observation_recorded": "analysis",
-}
-
 
 def evaluate_window(*, adaptive, has_entropy, samples, window_size, average, threshold, planning):
     if adaptive and has_entropy and (samples >= window_size) and (average > threshold) and (not planning):

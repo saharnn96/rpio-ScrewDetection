@@ -6,10 +6,6 @@ ADAPTATION_ABORTED = "adaptation_aborted"
 PLAN_REJECTED = "plan_rejected"
 PLAN_VALIDATED = "plan_validated"
 
-CALLBACKS = {
-    "plan_generated": "legitimizer",
-}
-
 
 def rescore_window(*, has_score, has_current, score, current, threshold, retry_count, budget):
     if has_score and (has_current and score < current or score < threshold):

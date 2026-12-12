@@ -1,7 +1,4 @@
 """Generated from AADL by docs/tools/check_robochart.py --write-python. Do not edit."""
-from contextlib import contextmanager
-from types import SimpleNamespace
-
 from maplek.bindings import events
 
 # Shared rpclpy properties. Each deployment adds QoS to a fresh copy.
@@ -27,106 +24,133 @@ _RUNNING_AVG_ENTROPY = {'type': 'data', 'name': 'RunningAvgEntropy', 'class': 'R
 _SENSOR_DATA_RECEIVED = {'type': 'event', 'name': events.SENSOR_DATA_RECEIVED, 'class': '-', 'topic': events.SENSOR_DATA_RECEIVED}
 
 
+class _Ports:
+    def __init__(self, settings, default):
+        self.default = default
+        self.groups = {}
+
+        def group(name):
+            target = {"properties": None}
+            self.groups[name] = target
+            return target, settings.get(name)
+
+        self._knowledge_in = group("knowledgeIn")
+        self._knowledge_out = group("knowledgeOut")
+        self._event_in = group("eventIn")
+        self._event_out = group("eventOut")
+
+    def _add(self, group, template):
+        target, overrides = group
+        if target["properties"] is None:
+            target["properties"] = []
+        level = overrides.get(template["name"], self.default) if overrides else self.default
+        target["properties"].append({"property": {**template, "QoS": level}})
+        return self
+
+    def knowledge_in(self, template):
+        return self._add(self._knowledge_in, template)
+
+    def knowledge_out(self, template):
+        return self._add(self._knowledge_out, template)
+
+    def event_in(self, template):
+        return self._add(self._event_in, template)
+
+    def event_out(self, template):
+        return self._add(self._event_out, template)
+
+
 def build_wiring(qos=None):
     """Build fresh rpclpy port groups with this deployment's QoS settings."""
     qos = qos or {}
     default = qos.get("default", 10)
     wiring = {}
 
-    def with_qos(overrides, properties):
-        def add(template):
-            level = overrides.get(template["name"], default) if overrides else default
-            properties.append({"property": {**template, "QoS": level}})
-        return add
-
-    @contextmanager
     def add_node(key):
-        settings = qos.get(key, {})
-        knowledge_in = []
-        knowledge_out = []
-        event_in = []
-        event_out = []
-        yield SimpleNamespace(
-            knowledge_in=with_qos(settings.get("knowledgeIn"), knowledge_in),
-            knowledge_out=with_qos(settings.get("knowledgeOut"), knowledge_out),
-            event_in=with_qos(settings.get("eventIn"), event_in),
-            event_out=with_qos(settings.get("eventOut"), event_out),
-        )
-        wiring[key] = {
-            "knowledgeIn": {"properties": knowledge_in or None},
-            "knowledgeOut": {"properties": knowledge_out or None},
-            "eventIn": {"properties": event_in or None},
-            "eventOut": {"properties": event_out or None},
-        }
+        ports = _Ports(qos.get(key, {}), default)
+        wiring[key] = ports.groups
+        return ports
 
-    with add_node("Monitor_Config") as ports:
-        ports.knowledge_out(_FRAME_REF)
-        ports.knowledge_out(_ACTIVE_MODEL)
-        ports.knowledge_out(_ENTROPY_HISTORY)
-        ports.knowledge_out(_RUNNING_AVG_ENTROPY)
-        ports.knowledge_out(_IN_PLANNING)
-        ports.knowledge_out(_REPLANNING_COUNTER)
-        ports.event_in(_SENSOR_DATA_RECEIVED)
-        ports.event_out(_OBSERVATION_RECORDED)
+    (
+        add_node("Monitor_Config")
+        .knowledge_out(_FRAME_REF)
+        .knowledge_out(_ACTIVE_MODEL)
+        .knowledge_out(_ENTROPY_HISTORY)
+        .knowledge_out(_RUNNING_AVG_ENTROPY)
+        .knowledge_out(_IN_PLANNING)
+        .knowledge_out(_REPLANNING_COUNTER)
+        .event_in(_SENSOR_DATA_RECEIVED)
+        .event_out(_OBSERVATION_RECORDED)
+    )
 
-    with add_node("Analysis_Config") as ports:
-        ports.knowledge_in(_FRAME_REF)
-        ports.knowledge_in(_ACTIVE_MODEL)
-        ports.knowledge_in(_ENTROPY_HISTORY)
-        ports.knowledge_in(_IN_PLANNING)
-        ports.knowledge_out(_DETECTIONS)
-        ports.knowledge_out(_ENTROPY_HISTORY)
-        ports.knowledge_out(_RUNNING_AVG_ENTROPY)
-        ports.knowledge_out(_IN_PLANNING)
-        ports.knowledge_out(_REPLANNING_COUNTER)
-        ports.event_in(_OBSERVATION_RECORDED)
-        ports.event_out(_DETECTION_COMPLETED)
-        ports.event_out(_ANOMALY_DETECTED)
-        ports.event_out(_CYCLE_COMPLETED)
+    (
+        add_node("Analysis_Config")
+        .knowledge_in(_FRAME_REF)
+        .knowledge_in(_ACTIVE_MODEL)
+        .knowledge_in(_ENTROPY_HISTORY)
+        .knowledge_in(_IN_PLANNING)
+        .knowledge_out(_DETECTIONS)
+        .knowledge_out(_ENTROPY_HISTORY)
+        .knowledge_out(_RUNNING_AVG_ENTROPY)
+        .knowledge_out(_IN_PLANNING)
+        .knowledge_out(_REPLANNING_COUNTER)
+        .event_in(_OBSERVATION_RECORDED)
+        .event_out(_DETECTION_COMPLETED)
+        .event_out(_ANOMALY_DETECTED)
+        .event_out(_CYCLE_COMPLETED)
+    )
 
-    with add_node("Plan_Config") as ports:
-        ports.knowledge_in(_ACTIVE_MODEL)
-        ports.knowledge_in(_REPLANNING_COUNTER)
-        ports.knowledge_in(_IN_PLANNING)
-        ports.knowledge_out(_IN_PLANNING)
-        ports.knowledge_out(_CANDIDATE_MODEL)
-        ports.event_in(_ANOMALY_DETECTED)
-        ports.event_in(_PLAN_REJECTED)
-        ports.event_out(_PLAN_GENERATED)
-        ports.event_out(_ADAPTATION_ABORTED)
+    (
+        add_node("Plan_Config")
+        .knowledge_in(_ACTIVE_MODEL)
+        .knowledge_in(_REPLANNING_COUNTER)
+        .knowledge_in(_IN_PLANNING)
+        .knowledge_out(_IN_PLANNING)
+        .knowledge_out(_CANDIDATE_MODEL)
+        .event_in(_ANOMALY_DETECTED)
+        .event_in(_PLAN_REJECTED)
+        .event_out(_PLAN_GENERATED)
+        .event_out(_ADAPTATION_ABORTED)
+    )
 
-    with add_node("Legitimate_Config") as ports:
-        ports.knowledge_in(_CANDIDATE_MODEL)
-        ports.knowledge_in(_RUNNING_AVG_ENTROPY)
-        ports.knowledge_in(_REPLANNING_COUNTER)
-        ports.knowledge_in(_ENTROPY_HISTORY)
-        ports.knowledge_in(_IN_PLANNING)
-        ports.knowledge_out(_LEGIT_RESULT)
-        ports.knowledge_out(_REPLANNING_COUNTER)
-        ports.knowledge_out(_IN_PLANNING)
-        ports.event_in(_PLAN_GENERATED)
-        ports.event_out(_PLAN_VALIDATED)
-        ports.event_out(_PLAN_REJECTED)
-        ports.event_out(_ADAPTATION_ABORTED)
+    (
+        add_node("Legitimate_Config")
+        .knowledge_in(_CANDIDATE_MODEL)
+        .knowledge_in(_RUNNING_AVG_ENTROPY)
+        .knowledge_in(_REPLANNING_COUNTER)
+        .knowledge_in(_ENTROPY_HISTORY)
+        .knowledge_in(_IN_PLANNING)
+        .knowledge_out(_LEGIT_RESULT)
+        .knowledge_out(_REPLANNING_COUNTER)
+        .knowledge_out(_IN_PLANNING)
+        .event_in(_PLAN_GENERATED)
+        .event_out(_PLAN_VALIDATED)
+        .event_out(_PLAN_REJECTED)
+        .event_out(_ADAPTATION_ABORTED)
+    )
 
-    with add_node("Execute_Config") as ports:
-        ports.knowledge_in(_LEGIT_RESULT)
-        ports.knowledge_in(_CANDIDATE_MODEL)
-        ports.knowledge_in(_ACTION_COMMAND)
-        ports.knowledge_in(_FRAME_REF)
-        ports.knowledge_in(_DETECTIONS)
-        ports.knowledge_out(_ACTIVE_MODEL)
-        ports.knowledge_out(_ACTION_COMMAND)
-        ports.knowledge_out(_ENTROPY_HISTORY)
-        ports.knowledge_out(_RUNNING_AVG_ENTROPY)
-        ports.knowledge_out(_IN_PLANNING)
-        ports.event_in(_PLAN_VALIDATED)
-        ports.event_out(_PLAN_EXECUTED)
+    (
+        add_node("Execute_Config")
+        .knowledge_in(_LEGIT_RESULT)
+        .knowledge_in(_CANDIDATE_MODEL)
+        .knowledge_in(_ACTION_COMMAND)
+        .knowledge_in(_FRAME_REF)
+        .knowledge_in(_DETECTIONS)
+        .knowledge_out(_ACTIVE_MODEL)
+        .knowledge_out(_ACTION_COMMAND)
+        .knowledge_out(_ENTROPY_HISTORY)
+        .knowledge_out(_RUNNING_AVG_ENTROPY)
+        .knowledge_out(_IN_PLANNING)
+        .event_in(_PLAN_VALIDATED)
+        .event_out(_PLAN_EXECUTED)
+    )
 
-    with add_node("RobotBridge_Config") as ports:
-        ports.knowledge_in(_DETECTIONS)
-        ports.knowledge_in(_FRAME_REF)
-        ports.event_in(_DETECTION_COMPLETED)
-        ports.event_out(_SENSOR_DATA_RECEIVED)
+    (
+        add_node("RobotBridge_Config")
+        .knowledge_in(_DETECTIONS)
+        .knowledge_in(_FRAME_REF)
+        .event_in(_DETECTION_COMPLETED)
+        .event_out(_SENSOR_DATA_RECEIVED)
+    )
 
     return wiring

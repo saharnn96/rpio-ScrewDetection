@@ -90,9 +90,10 @@ Edit ``src/maplek/config.yaml`` for transport, logging, observation, adaptation
 and QoS settings. Generation leaves this file untouched.
 ``screw_app.config.load_config()`` passes ``QoS_Config`` to the generated
 ``build_wiring(qos)`` in ``bindings/wiring.py``. Each ``group(...)`` call lists
-the group's name followed by its ports in model order. It reads the group's
-QoS overrides once and gives each port a fresh copy of its rpclpy properties
-with the default QoS or its per-port override.
+the group's name followed by its ports in model order. The generator sizes
+the argument list to fit the largest group in the model. At startup,
+``group(...)`` reads the group's QoS overrides once and gives each port a fresh
+copy of its rpclpy properties with the default QoS or its per-port override.
 
 ``Node_Defaults`` applies to every MAPLE-K role and RobotBridge. The loader
 replaces ``{node}`` in the Redis channel with the node name. To change one

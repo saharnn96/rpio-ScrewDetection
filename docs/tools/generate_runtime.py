@@ -154,13 +154,13 @@ def port_wiring(features, definitions):
 def render_wiring(header, wiring):
     """Emit the complete rpclpy layout with deployment-specific QoS lookups."""
     definitions = {}
-    sizes = set()
+    max_ports = 0
     body = []
     for role, features in wiring.items():
         groups = port_wiring(features, definitions)
         body.extend(["", "    (", f'        add_node("{role}_Config")'])
         for group, ports in groups.items():
-            sizes.add(len(ports))
+            max_ports = max(max_ports, len(ports))
             args = [f'"{group}"', *ports]
             call = f'        .group({", ".join(args)})'
             if len(call) <= 96:
@@ -171,14 +171,9 @@ def render_wiring(header, wiring):
                 body.append("        )")
         body.append("    )")
 
-    # Expand only the group sizes in this model, keeping the runtime loop-free.
-    cases = []
-    for size in sorted(sizes):
-        names = [f"p{i + 1}" for i in range(size)]
-        entries = ", ".join(f"port({name})" for name in names)
-        properties = f"[{entries}]" if size else "None"
-        cases.append(f'            case [{", ".join(names)}]:')
-        cases.append(f"                properties = {properties}")
+    # Unroll the widest modelled group once. Smaller groups omit trailing ports.
+    slots = [f"p{i + 1}" for i in range(max_ports)]
+    parameters = "".join(f", {slot}=None" for slot in slots)
 
     return "\n".join([
         header, "from maplek.bindings import events", "",
@@ -191,18 +186,17 @@ def render_wiring(header, wiring):
         "        self.default = default",
         "        self.groups = {}",
         "",
-        "    def group(self, name, *templates):",
+        f"    def group(self, name{parameters}):",
         "        overrides = self.settings.get(name) or {}",
+        "        properties = []",
         "",
-        "        def port(template):",
-        '            level = overrides.get(template["name"], self.default)',
-        '            return {"property": {**template, "QoS": level}}',
+        "        def bind(template):",
+        "            if template is not None:",
+        '                level = overrides.get(template["name"], self.default)',
+        '                properties.append({"property": {**template, "QoS": level}})',
         "",
-        "        match templates:",
-        *cases,
-        "            case _:",
-        '                raise ValueError(f"Unexpected port count for {name}: {len(templates)}")',
-        '        self.groups[name] = {"properties": properties}',
+        *(f"        bind({slot})" for slot in slots),
+        '        self.groups[name] = {"properties": properties or None}',
         "        return self",
         "", "",
         "def build_wiring(qos=None):",

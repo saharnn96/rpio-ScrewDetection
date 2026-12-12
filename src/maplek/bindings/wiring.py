@@ -30,31 +30,22 @@ class _Ports:
         self.default = default
         self.groups = {}
 
-    def group(self, name, *templates):
+    def group(self, name, p1=None, p2=None, p3=None, p4=None, p5=None, p6=None):
         overrides = self.settings.get(name) or {}
+        properties = []
 
-        def port(template):
-            level = overrides.get(template["name"], self.default)
-            return {"property": {**template, "QoS": level}}
+        def bind(template):
+            if template is not None:
+                level = overrides.get(template["name"], self.default)
+                properties.append({"property": {**template, "QoS": level}})
 
-        match templates:
-            case []:
-                properties = None
-            case [p1]:
-                properties = [port(p1)]
-            case [p1, p2]:
-                properties = [port(p1), port(p2)]
-            case [p1, p2, p3]:
-                properties = [port(p1), port(p2), port(p3)]
-            case [p1, p2, p3, p4]:
-                properties = [port(p1), port(p2), port(p3), port(p4)]
-            case [p1, p2, p3, p4, p5]:
-                properties = [port(p1), port(p2), port(p3), port(p4), port(p5)]
-            case [p1, p2, p3, p4, p5, p6]:
-                properties = [port(p1), port(p2), port(p3), port(p4), port(p5), port(p6)]
-            case _:
-                raise ValueError(f"Unexpected port count for {name}: {len(templates)}")
-        self.groups[name] = {"properties": properties}
+        bind(p1)
+        bind(p2)
+        bind(p3)
+        bind(p4)
+        bind(p5)
+        bind(p6)
+        self.groups[name] = {"properties": properties or None}
         return self
 
 

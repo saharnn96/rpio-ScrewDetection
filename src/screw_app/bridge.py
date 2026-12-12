@@ -149,7 +149,7 @@ class RobotBridge(Node):
         subscribe(
             self,
             event_key="detection_completed",
-            method=type(self)._on_detection,
+            callback=self._on_detection,
         )
 
     def _on_detection(self, message):

@@ -99,16 +99,13 @@ def render_runtime(packages):
         lines = [header, "",
                  *service_constants(features), "",
                  *(f'{event.upper()} = "{event}"' for event in sorted(sends))]
-        local = role.lower()
-        bindings.extend([f'        if only is None or only == "{role}":',
-                         f'            {local} = {role}(section("{role}_Config"), **node_options)',
-                         f"            nodes.append({local})"])
+        bindings.append(f"                case {role}():")
         for event, (_, method) in dispatch.items():
             sources = {c.source.feature for c in process.connections if c.kind == "port"
                        and c.destination.component == instance and c.destination.feature == event}
             if sources != {event}:
                 raise ValueError(f"Expected a matching rpclpy topic for {instance}.{event}")
-            bindings.append(f'            subscribe("{event}", {local}.{method})')
+            bindings.append(f'                    subscribe("{event}", node.{method})')
         lines.extend(decisions(machine))
         files[f"{role.lower()}.py"] = "\n".join(lines) + "\n"
     platform = by_name["Managed_Platform"]
@@ -133,7 +130,14 @@ def render_runtime(packages):
         '        config[key] = {**(config.get(key) or {}), "run_id": run_id}',
         "        return config[key]", "",
         '    section("RobotBridge_Config")',
-        "    nodes = []", "    try:", *bindings, "    except BaseException:",
+        "    nodes = []", "    try:",
+        f"        for role in ({', '.join(roles)},):",
+        "            if only is not None and role.__name__ != only:",
+        "                continue",
+        '            node = role(section(f"{role.__name__}_Config"), **node_options)',
+        "            nodes.append(node)",
+        "            match node:", *bindings,
+        "    except BaseException:",
         "        shutdown_nodes(nodes)", "        raise", "    return nodes", "",
     ])
     return files

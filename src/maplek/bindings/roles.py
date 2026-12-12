@@ -21,27 +21,23 @@ def build_roles(config, *, only=None, run_id=None, **node_options):
     section("RobotBridge_Config")
     nodes = []
     try:
-        if only is None or only == "Monitor":
-            monitor = Monitor(section("Monitor_Config"), **node_options)
-            nodes.append(monitor)
-            subscribe("sensor_data_received", monitor.monitor)
-        if only is None or only == "Analysis":
-            analysis = Analysis(section("Analysis_Config"), **node_options)
-            nodes.append(analysis)
-            subscribe("observation_recorded", analysis.analysis)
-        if only is None or only == "Plan":
-            plan = Plan(section("Plan_Config"), **node_options)
-            nodes.append(plan)
-            subscribe("anomaly_detected", plan.planner)
-            subscribe("plan_rejected", plan.planner)
-        if only is None or only == "Legitimate":
-            legitimate = Legitimate(section("Legitimate_Config"), **node_options)
-            nodes.append(legitimate)
-            subscribe("plan_generated", legitimate.legitimizer)
-        if only is None or only == "Execute":
-            execute = Execute(section("Execute_Config"), **node_options)
-            nodes.append(execute)
-            subscribe("plan_validated", execute.executer)
+        for role in (Monitor, Analysis, Plan, Legitimate, Execute,):
+            if only is not None and role.__name__ != only:
+                continue
+            node = role(section(f"{role.__name__}_Config"), **node_options)
+            nodes.append(node)
+            match node:
+                case Monitor():
+                    subscribe("sensor_data_received", node.monitor)
+                case Analysis():
+                    subscribe("observation_recorded", node.analysis)
+                case Plan():
+                    subscribe("anomaly_detected", node.planner)
+                    subscribe("plan_rejected", node.planner)
+                case Legitimate():
+                    subscribe("plan_generated", node.legitimizer)
+                case Execute():
+                    subscribe("plan_validated", node.executer)
     except BaseException:
         shutdown_nodes(nodes)
         raise

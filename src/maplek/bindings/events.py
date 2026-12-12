@@ -1,7 +1,12 @@
 """Generated from the screw-detection AADL bundle by docs/tools/check_robochart.py."""
 
 ADAPTATION_ABORTED = "adaptation_aborted"
+ANOMALY_DETECTED = "anomaly_detected"
 CYCLE_COMPLETED = "cycle_completed"
 DETECTION_COMPLETED = "detection_completed"
+OBSERVATION_RECORDED = "observation_recorded"
 PLAN_EXECUTED = "plan_executed"
+PLAN_GENERATED = "plan_generated"
+PLAN_REJECTED = "plan_rejected"
+PLAN_VALIDATED = "plan_validated"
 SENSOR_DATA_RECEIVED = "sensor_data_received"

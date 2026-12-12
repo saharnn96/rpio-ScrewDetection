@@ -26,6 +26,7 @@ from detection.core import ScrewDetectionCore
 from detection.adapters.lightbox import (
     LightboxCamera, LightboxRTDE, build_lightbox_detector,
 )
+from maplek.bindings import events
 from maplek.messages import ActiveModel, RunningAvgEntropy
 from screw_app.config import load_config
 from screw_app.deployment import start_deployment
@@ -57,7 +58,7 @@ def main(num_ticks=None, interval=2.0, detection_type="pc_screen"):
         config.setdefault("Adaptation_Config", {})["entropy_window_size"] = 8
         sensor = start_deployment(resources, core, config)
 
-        print("\nPumping sensor_data_received ticks from the light box.")
+        print(f"\nPumping {events.SENSOR_DATA_RECEIVED} ticks from the light box.")
         print("Tip: change the box lighting mid-run to trigger the MAPLE-K "
               "model swap.\n")
         tick = 0

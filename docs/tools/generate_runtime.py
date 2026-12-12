@@ -54,9 +54,9 @@ def decisions(machine):
         method = re.sub(r"(?<!^)(?=[A-Z])", "_", state).lower()
         lines.extend(["", "", f"def {method}(*, {', '.join(variables)}):"])
         for t in [*(t for t in exits if t is not fallback), fallback]:
-            result = t.actions[0].port if t.actions else t.destination
+            result = t.actions[0].port.upper() if t.actions else repr(t.destination)
             if t is fallback:
-                lines.append(f"    return {result!r}")
+                lines.append(f"    return {result}")
                 continue
             expr = t.guard.condition.replace("/\\", " and ").replace("\\/", " or ")
             tree = ast.parse(expr.strip(), mode="eval")
@@ -67,7 +67,7 @@ def decisions(machine):
                     raise ValueError(f"Unsupported guard in {state}: {expr}")
                 if isinstance(node, ast.Name) and node.id not in variables:
                     raise ValueError(f"Unknown guard input: {node.id}")
-            lines.extend([f"    if {ast.unparse(tree)}:", f"        return {result!r}"])
+            lines.extend([f"    if {ast.unparse(tree)}:", f"        return {result}"])
     return lines
 
 
@@ -83,6 +83,9 @@ def render_runtime(packages):
     files = {}
     roles = []
     bindings = []
+    system = by_name["ScrewDetection"].public_types["ScrewDetection"]
+    events = {name for name, feature in system.features.items()
+              if isinstance(feature, Port) and feature.port_category == "event"}
     for instance, part in process.subcomponents.items():
         package_name, classifier = part.component_type.split("::")
         if part.component_implementation is None:
@@ -96,9 +99,13 @@ def render_runtime(packages):
         features = package.public_types[classifier].features
         role, dispatch, sends = callbacks(machine, features, classifier)
         roles.append(role)
-        lines = [header, "",
-                 *service_constants(features), "",
-                 *(f'{event.upper()} = "{event}"' for event in sorted(sends))]
+        events.update(dispatch)
+        events.update(sends)
+        lines = [header]
+        if sends:
+            names = ", ".join(event.upper() for event in sorted(sends))
+            lines.append(f"from maplek.bindings.events import {names}")
+        lines.extend(["", *service_constants(features)])
         bindings.extend([
             f'        if only in (None, "{role}"):',
             f'            node = {role}(section("{role}_Config"), **node_options)',
@@ -109,14 +116,11 @@ def render_runtime(packages):
                        and c.destination.component == instance and c.destination.feature == event}
             if sources != {event}:
                 raise ValueError(f"Expected a matching rpclpy topic for {instance}.{event}")
-            bindings.append(f'            subscribe("{event}", node.{method})')
+            bindings.append(f"            subscribe(events.{event.upper()}, node.{method})")
         lines.extend(decisions(machine))
         files[f"{role.lower()}.py"] = "\n".join(lines) + "\n"
-    system = by_name["ScrewDetection"].public_types["ScrewDetection"]
-    events = sorted(name for name, feature in system.features.items()
-                    if isinstance(feature, Port) and feature.port_category == "event")
     files["events.py"] = "\n".join([
-        header, "", *(f'{event.upper()} = "{event}"' for event in events), "",
+        header, "", *(f'{event.upper()} = "{event}"' for event in sorted(events)), "",
     ])
     platform = by_name["Managed_Platform"]
     bridge = platform.public_types["RobotBridge"]
@@ -130,6 +134,7 @@ def render_runtime(packages):
     files["__init__.py"] = header + "\n"
     files["roles.py"] = "\n".join([
         header, "from uuid import uuid4", "",
+        "from maplek.bindings import events",
         *(f"from maplek.{role.lower()} import {role}" for role in roles),
         "from maplek.runtime import shutdown_nodes, subscribe",
         "", "",

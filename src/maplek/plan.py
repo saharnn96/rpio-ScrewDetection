@@ -31,7 +31,7 @@ class Plan(Node):
         planning = self.read_knowledge(InPlanning)
         allowed = self.services.call(ports.ADAPTIVE_MODEL_IDS)
         alternatives = [mid for mid in allowed if mid != active.model_id]
-        if ports.select_candidate(candidates=len(alternatives)) == "adaptation_aborted":
+        if ports.select_candidate(candidates=len(alternatives)) == ports.ADAPTATION_ABORTED:
             self.service_completed("SV-05", outcome="NotDelivered")
             self.service_started("SV-10")
             planning.in_planning = False

@@ -64,7 +64,7 @@ class Analysis(Node):
             average=run_avg.value if run_avg is not None else 0.0, threshold=self.entropy_threshold,
             planning=bool(in_planning and in_planning.in_planning),
         )
-        anomaly = decision == "anomaly_detected"
+        anomaly = decision == ports.ANOMALY_DETECTED
         episode_id = ""
         if anomaly:
             self.service_started("SV-04")

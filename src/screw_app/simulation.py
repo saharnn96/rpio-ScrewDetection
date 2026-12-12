@@ -32,6 +32,7 @@ from detection.adapters.sim import (
     SimulatedCamera, SimulatedRTDE, SimulatedDetector,
 )
 from maplek.policy import DEFAULT_ADAPTATION
+from maplek.bindings import events
 from maplek.messages import ActionCommand, ActiveModel
 from screw_app.config import load_config
 from screw_app.deployment import start_core, start_deployment
@@ -116,7 +117,7 @@ def main(num_ticks=24, interval=0.05):
     with ExitStack() as resources:
         sensor = start_deployment(resources, core, config)
 
-        print("\nDriving sensor_data_received ticks (lighting goes dim at tick 12)...\n")
+        print(f"\nDriving {events.SENSOR_DATA_RECEIVED} ticks (lighting goes dim at tick 12)...\n")
         for tick in range(num_ticks):
             print(f"\n---------- tick {tick:02d} ----------")
             sensor.emit(detection_type="pc_screen", tcp_pose=None)

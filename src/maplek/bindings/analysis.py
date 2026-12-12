@@ -1,15 +1,12 @@
 """Generated from the screw-detection AADL bundle by docs/tools/check_robochart.py."""
+from maplek.bindings.events import ANOMALY_DETECTED, CYCLE_COMPLETED, DETECTION_COMPLETED
 
 RESOLVE_MODEL_ID = "resolve_model_id"
 DETECT = "detect"
 IS_ADAPTIVE = "is_adaptive"
 
-ANOMALY_DETECTED = "anomaly_detected"
-CYCLE_COMPLETED = "cycle_completed"
-DETECTION_COMPLETED = "detection_completed"
-
 
 def evaluate_window(*, adaptive, has_entropy, samples, window_size, average, threshold, planning):
     if adaptive and has_entropy and (samples >= window_size) and (average > threshold) and (not planning):
-        return 'anomaly_detected'
-    return 'cycle_completed'
+        return ANOMALY_DETECTED
+    return CYCLE_COMPLETED

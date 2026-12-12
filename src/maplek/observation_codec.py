@@ -8,13 +8,19 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from maplek.bindings import events
+
 SCHEMA = json.loads(Path(__file__).with_name("observation_schema.json").read_text())
 EVENTS = {
-    "observation_recorded": "ObservationRecorded", "detection_completed": "DetectionCompleted",
-    "cycle_completed": "CycleCompleted", "anomaly_detected": "AnomalyDetected",
-    "plan_generated": "PlanGenerated", "plan_validated": "PlanValidated",
-    "plan_rejected": "PlanRejected", "plan_executed": "PlanExecuted",
-    "adaptation_aborted": "AdaptationAborted",
+    events.OBSERVATION_RECORDED: "ObservationRecorded",
+    events.DETECTION_COMPLETED: "DetectionCompleted",
+    events.CYCLE_COMPLETED: "CycleCompleted",
+    events.ANOMALY_DETECTED: "AnomalyDetected",
+    events.PLAN_GENERATED: "PlanGenerated",
+    events.PLAN_VALIDATED: "PlanValidated",
+    events.PLAN_REJECTED: "PlanRejected",
+    events.PLAN_EXECUTED: "PlanExecuted",
+    events.ADAPTATION_ABORTED: "AdaptationAborted",
 }
 SLOTS = {
     "frame": "FrameRef", "active": "ActiveModel", "history": "EntropyHistory",
@@ -47,7 +53,7 @@ class ClassicCodec:
                 message = json.loads(message)
             except ValueError:
                 return tag("Unrecognized", message)
-        if topic == "sensor_data_received":
+        if topic == events.SENSOR_DATA_RECEIVED:
             return tag("SensorDataReceived", _fields(message or {}, SCHEMA["trigger"]))
         if topic in EVENTS:
             return tag(EVENTS[topic], self.emitted(kind, topic, message or {}))
@@ -57,7 +63,7 @@ class ClassicCodec:
         if topic not in EVENTS:
             raise ValueError(f"undeclared MAPLE-K publication {topic!r}")
         detail = tag(EVENTS[topic])
-        if topic == "adaptation_aborted":
+        if topic == events.ADAPTATION_ABORTED:
             detail = tag(EVENTS[topic], {"reason": message.get("reason", "")})
         return {"detail": detail, "message": _fields(message, SCHEMA["message"])}
 
@@ -70,7 +76,8 @@ class ClassicCodec:
         for name, ref in slots.items():
             expected = SLOTS.get(name)
             if name == "result":
-                expected = "Detections" if topic in ("detection_completed", "cycle_completed") else "LegitResult"
+                detection = topic in (events.DETECTION_COMPLETED, events.CYCLE_COMPLETED)
+                expected = "Detections" if detection else "LegitResult"
             if expected is None or ref["key"] != expected:
                 raise ValueError(f"{topic}: undeclared or mistyped evidence slot {name!r}")
 

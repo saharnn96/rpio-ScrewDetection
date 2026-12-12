@@ -68,7 +68,7 @@ class Legitimate(Node):
 
         cur = f"{run_avg.value:.3f}" if run_avg.value is not None else "n/a"
         verdict = {"plan": candidate, "result": result, "counter": replans}
-        if decision == "plan_validated":
+        if decision == ports.PLAN_VALIDATED:
             self.service_started("SV-07")
             result.is_legit = True
             self.write_knowledge(result)
@@ -88,7 +88,7 @@ class Legitimate(Node):
             replans.count += 1
             self.write_knowledge(replans)
             ca = f"{candidate_avg:.3f}" if candidate_avg is not None else "n/a"
-            if decision == "plan_rejected":
+            if decision == ports.PLAN_REJECTED:
                 self.service_started("SV-08")
                 self.logger.warning("LEGITIMATE: reject (cand %s >= cur %s and >= "
                                     "threshold %.3f) -> re-plan #%d",

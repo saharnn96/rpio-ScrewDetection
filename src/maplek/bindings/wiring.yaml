@@ -1,0 +1,345 @@
+# Generated from AADL by docs/tools/check_robochart.py.
+Monitor_Config:
+  knowledgeIn:
+    properties: null
+  knowledgeOut:
+    properties:
+      - property:
+          type: data
+          name: FrameRef
+          class: FrameRef
+          topic: /frame_ref
+      - property:
+          type: data
+          name: ActiveModel
+          class: ActiveModel
+          topic: /active_model
+      - property:
+          type: data
+          name: EntropyHistory
+          class: EntropyHistory
+          topic: /entropy_history
+      - property:
+          type: data
+          name: RunningAvgEntropy
+          class: RunningAvgEntropy
+          topic: /running_avg_entropy
+      - property:
+          type: data
+          name: InPlanning
+          class: InPlanning
+          topic: /in_planning
+      - property:
+          type: data
+          name: ReplanningCounter
+          class: ReplanningCounter
+          topic: /replanning_counter
+  eventIn:
+    properties:
+      - property:
+          type: event
+          name: sensor_data_received
+          class: '-'
+          topic: sensor_data_received
+  eventOut:
+    properties:
+      - property:
+          type: event
+          name: observation_recorded
+          class: '-'
+          topic: observation_recorded
+Analysis_Config:
+  knowledgeIn:
+    properties:
+      - property:
+          type: data
+          name: FrameRef
+          class: FrameRef
+          topic: /frame_ref
+      - property:
+          type: data
+          name: ActiveModel
+          class: ActiveModel
+          topic: /active_model
+      - property:
+          type: data
+          name: EntropyHistory
+          class: EntropyHistory
+          topic: /entropy_history
+      - property:
+          type: data
+          name: InPlanning
+          class: InPlanning
+          topic: /in_planning
+  knowledgeOut:
+    properties:
+      - property:
+          type: data
+          name: Detections
+          class: Detections
+          topic: /detections
+      - property:
+          type: data
+          name: EntropyHistory
+          class: EntropyHistory
+          topic: /entropy_history
+      - property:
+          type: data
+          name: RunningAvgEntropy
+          class: RunningAvgEntropy
+          topic: /running_avg_entropy
+      - property:
+          type: data
+          name: InPlanning
+          class: InPlanning
+          topic: /in_planning
+      - property:
+          type: data
+          name: ReplanningCounter
+          class: ReplanningCounter
+          topic: /replanning_counter
+  eventIn:
+    properties:
+      - property:
+          type: event
+          name: observation_recorded
+          class: '-'
+          topic: observation_recorded
+  eventOut:
+    properties:
+      - property:
+          type: event
+          name: detection_completed
+          class: '-'
+          topic: detection_completed
+      - property:
+          type: event
+          name: anomaly_detected
+          class: '-'
+          topic: anomaly_detected
+      - property:
+          type: event
+          name: cycle_completed
+          class: '-'
+          topic: cycle_completed
+Plan_Config:
+  knowledgeIn:
+    properties:
+      - property:
+          type: data
+          name: ActiveModel
+          class: ActiveModel
+          topic: /active_model
+      - property:
+          type: data
+          name: ReplanningCounter
+          class: ReplanningCounter
+          topic: /replanning_counter
+      - property:
+          type: data
+          name: InPlanning
+          class: InPlanning
+          topic: /in_planning
+  knowledgeOut:
+    properties:
+      - property:
+          type: data
+          name: InPlanning
+          class: InPlanning
+          topic: /in_planning
+      - property:
+          type: data
+          name: CandidateModel
+          class: CandidateModel
+          topic: /candidate_model
+  eventIn:
+    properties:
+      - property:
+          type: event
+          name: anomaly_detected
+          class: '-'
+          topic: anomaly_detected
+      - property:
+          type: event
+          name: plan_rejected
+          class: '-'
+          topic: plan_rejected
+  eventOut:
+    properties:
+      - property:
+          type: event
+          name: plan_generated
+          class: '-'
+          topic: plan_generated
+      - property:
+          type: event
+          name: adaptation_aborted
+          class: '-'
+          topic: adaptation_aborted
+Legitimate_Config:
+  knowledgeIn:
+    properties:
+      - property:
+          type: data
+          name: CandidateModel
+          class: CandidateModel
+          topic: /candidate_model
+      - property:
+          type: data
+          name: RunningAvgEntropy
+          class: RunningAvgEntropy
+          topic: /running_avg_entropy
+      - property:
+          type: data
+          name: ReplanningCounter
+          class: ReplanningCounter
+          topic: /replanning_counter
+      - property:
+          type: data
+          name: EntropyHistory
+          class: EntropyHistory
+          topic: /entropy_history
+      - property:
+          type: data
+          name: InPlanning
+          class: InPlanning
+          topic: /in_planning
+  knowledgeOut:
+    properties:
+      - property:
+          type: data
+          name: LegitResult
+          class: LegitResult
+          topic: /legit_result
+      - property:
+          type: data
+          name: ReplanningCounter
+          class: ReplanningCounter
+          topic: /replanning_counter
+      - property:
+          type: data
+          name: InPlanning
+          class: InPlanning
+          topic: /in_planning
+  eventIn:
+    properties:
+      - property:
+          type: event
+          name: plan_generated
+          class: '-'
+          topic: plan_generated
+  eventOut:
+    properties:
+      - property:
+          type: event
+          name: plan_validated
+          class: '-'
+          topic: plan_validated
+      - property:
+          type: event
+          name: plan_rejected
+          class: '-'
+          topic: plan_rejected
+      - property:
+          type: event
+          name: adaptation_aborted
+          class: '-'
+          topic: adaptation_aborted
+Execute_Config:
+  knowledgeIn:
+    properties:
+      - property:
+          type: data
+          name: LegitResult
+          class: LegitResult
+          topic: /legit_result
+      - property:
+          type: data
+          name: CandidateModel
+          class: CandidateModel
+          topic: /candidate_model
+      - property:
+          type: data
+          name: ActionCommand
+          class: ActionCommand
+          topic: /action_command
+      - property:
+          type: data
+          name: FrameRef
+          class: FrameRef
+          topic: /frame_ref
+      - property:
+          type: data
+          name: Detections
+          class: Detections
+          topic: /detections
+  knowledgeOut:
+    properties:
+      - property:
+          type: data
+          name: ActiveModel
+          class: ActiveModel
+          topic: /active_model
+      - property:
+          type: data
+          name: ActionCommand
+          class: ActionCommand
+          topic: /action_command
+      - property:
+          type: data
+          name: EntropyHistory
+          class: EntropyHistory
+          topic: /entropy_history
+      - property:
+          type: data
+          name: RunningAvgEntropy
+          class: RunningAvgEntropy
+          topic: /running_avg_entropy
+      - property:
+          type: data
+          name: InPlanning
+          class: InPlanning
+          topic: /in_planning
+  eventIn:
+    properties:
+      - property:
+          type: event
+          name: plan_validated
+          class: '-'
+          topic: plan_validated
+  eventOut:
+    properties:
+      - property:
+          type: event
+          name: plan_executed
+          class: '-'
+          topic: plan_executed
+RobotBridge_Config:
+  knowledgeIn:
+    properties:
+      - property:
+          type: data
+          name: Detections
+          class: Detections
+          topic: /detections
+      - property:
+          type: data
+          name: FrameRef
+          class: FrameRef
+          topic: /frame_ref
+  knowledgeOut:
+    properties: null
+  eventIn:
+    properties:
+      - property:
+          type: event
+          name: detection_completed
+          class: '-'
+          topic: detection_completed
+  eventOut:
+    properties:
+      - property:
+          type: event
+          name: sensor_data_received
+          class: '-'
+          topic: sensor_data_received

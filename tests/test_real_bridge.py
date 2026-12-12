@@ -155,7 +155,6 @@ def _get_ctx():
         calib_folder=_identity_calib_folder(),
     )
 
-    # Real rpclpy nodes need the full per-node wiring config from config.yaml.
     config = load_config()
     track_nodes([CoreServer(config[INPUT_CONFIG_KEY], core).start()])
     track_nodes(build_nodes(config))

@@ -4,7 +4,7 @@ import difflib
 import json
 from pathlib import Path
 
-from generate_runtime import render_config, render_runtime
+from generate_runtime import render_runtime
 from robotransform.aadl import model as aadl
 from robotransform.aadl.io import dumps_aadl, load_aadl_bundle, render_aadl_bundle
 from robotransform.aadl.text import read_package
@@ -195,21 +195,17 @@ def main():
                                      fromfile="reference", tofile="generated", lineterm=""))
     if diff:
         raise SystemExit("\n".join(diff))
-    files, interfaces = render_runtime(actual)
+    files = render_runtime(actual)
     bindings = ROOT / "src/maplek/bindings"
-    config = bindings.parent / "config.yaml"
-    wiring = render_config(config.read_text(encoding="utf-8"), interfaces)
     if args.write_python:
         bindings.mkdir(exist_ok=True)
         for name, text in files.items():
             (bindings / name).write_text(text, encoding="utf-8", newline="\n")
-        config.write_text(wiring, encoding="utf-8", newline="\n")
-    if files != {p.name: p.read_text(encoding="utf-8") for p in bindings.glob("*.py")}:
-        raise SystemExit("Packaged Python differs from the model. Regenerate with --write-python.")
-    print("Verified packaged Python callback bindings.")
-    if config.read_text(encoding="utf-8") != wiring:
-        raise SystemExit("Packaged YAML wiring differs from the model. Regenerate with --write-python.")
-    print("Verified event and Knowledge wiring in config.yaml.")
+    packaged = {p.name: p.read_text(encoding="utf-8") for p in bindings.iterdir()
+                if p.suffix in {".py", ".yaml"}}
+    if files != packaged:
+        raise SystemExit("Packaged bindings differ from the model. Regenerate with --write-python.")
+    print("Verified Python callbacks and event and Knowledge wiring.")
     print(f"Equivalent native declarations and behaviour across {len(actual)} AADL packages.")
 
 

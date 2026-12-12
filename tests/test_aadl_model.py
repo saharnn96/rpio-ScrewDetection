@@ -7,6 +7,7 @@ from pathlib import Path
 import yaml
 
 from maplek.bindings import services
+from screw_app.config import load_config
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -24,7 +25,7 @@ def node_interfaces(packages):
 
 
 def test_event_and_knowledge_ports_match_deployment_configuration():
-    config = yaml.safe_load((ROOT / "src/maplek/config.yaml").read_text())
+    config = load_config()
     for role, features in node_interfaces(model_packages()):
         section = config[role + "_Config"]
         for direction, access in (("in", "read_"), ("out", "write_")):
@@ -43,6 +44,38 @@ def test_event_and_knowledge_ports_match_deployment_configuration():
                 actual.append((prop["type"], access + prop["name"], "messages::" + prop["class"]))
             expected = [(p["port_category"], p["name"], p["data_type"]) for p in ports]
             assert sorted(actual) == sorted(expected), (role, direction)
+
+
+def test_deployment_settings_and_generated_wiring_are_separate():
+    settings = yaml.safe_load((ROOT / "src/maplek/config.yaml").read_text())
+    wiring = yaml.safe_load((ROOT / "src/maplek/bindings/wiring.yaml").read_text())
+    assert set(wiring) == {role + "_Config" for role, _ in node_interfaces(model_packages())}
+    for node, groups in wiring.items():
+        assert set(groups) == {"knowledgeIn", "knowledgeOut", "eventIn", "eventOut"}
+        assert groups.keys().isdisjoint(settings[node])
+        for group in groups.values():
+            for entry in group["properties"] or []:
+                assert "QoS" not in entry["property"]
+
+
+def test_deployment_overrides_apply_only_to_the_selected_ports(tmp_path, monkeypatch):
+    settings = yaml.safe_load((ROOT / "src/maplek/config.yaml").read_text())
+    settings["QoS_Config"] = {
+        "default": 5,
+        "Monitor_Config": {"eventIn": {"sensor_data_received": 7}},
+        "RobotBridge_Config": {"knowledgeIn": {"FrameRef": 9}},
+    }
+    settings["Monitor_Config"]["Message_Manager_Config"]["port"] = 6789
+    (tmp_path / "config.yaml").write_text(yaml.safe_dump(settings))
+    monkeypatch.setattr("screw_app.config.files", lambda pkg: tmp_path if pkg == "maplek"
+                        else ROOT / "src/maplek/bindings")
+    config = load_config()
+    assert config["Monitor_Config"]["Message_Manager_Config"]["port"] == 6789
+    assert config["Monitor_Config"]["eventIn"]["properties"][0]["property"]["QoS"] == 7
+    bridge = config["RobotBridge_Config"]
+    assert bridge["eventOut"]["properties"][0]["property"]["QoS"] == 5
+    assert {p["property"]["name"]: p["property"]["QoS"] for p in bridge["knowledgeIn"]["properties"]} == {
+        "Detections": 5, "FrameRef": 9}
 
 
 def test_managing_nodes_use_their_modelled_core_services():

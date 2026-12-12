@@ -23,14 +23,13 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import yaml  # noqa: E402
-
 from detection.services import CoreServer
 from maplek import messages as m  # noqa: E402
 from maplek.observation_trial import (  # noqa: E402
     ObservedTrial, TrialFailed, TrialRecord, driver_config, fresh_namespace, trial_config)
 from rpio_observation import dump  # noqa: E402
 from screw_app import simulation  # noqa: E402
+from screw_app.config import load_config
 
 SCHEMA = json.loads((ROOT / "src" / "maplek" / "observation_schema.json").read_text())
 KNOWLEDGE = {cls.name: cls for cls in vars(m).values()
@@ -205,7 +204,7 @@ class SchemaTests(unittest.TestCase):
         self.assertIsNone(m.ActionCommand().effect_model_id)
 
     def test_observation_config_is_a_template_without_bounds(self):
-        config = yaml.safe_load((ROOT / "src" / "maplek/config.yaml").read_text())
+        config = load_config()
         self.assertEqual(config["Observation_Config"], {"loop": ["screw_detection"]})
         trial = trial_config(config, namespace="ns")
         observation = trial["Plan_Config"]["Observation_Config"]
@@ -337,7 +336,7 @@ class Failing:
 
 class FailureTests(unittest.TestCase):
     def test_a_failing_callback_fails_the_trial_and_is_journalled(self):
-        template = yaml.safe_load((ROOT / "src" / "maplek/config.yaml").read_text())
+        template = load_config()
         config = trial_config(template, namespace=fresh_namespace("failure"))
         with tempfile.TemporaryDirectory() as directory:
             trial = ObservedTrial.open(config, directory, "failing")

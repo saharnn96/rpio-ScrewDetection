@@ -208,9 +208,9 @@ The adaptation parameters each node uses (window, threshold, candidate id,
 budget) come from `Adaptation_Config` in `src/maplek/config.yaml`,
 applied by `build_nodes()`.
 
-The full event wiring (who publishes/consumes which event, topics, QoS)
-lives in `src/maplek/config.yaml` and is summarized in its header
-comment.
+The model generates event and Knowledge ports in
+`src/maplek/bindings/wiring.yaml`. At startup, `load_config()` combines
+them with deployment settings and QoS from `src/maplek/config.yaml`.
 
 ---
 

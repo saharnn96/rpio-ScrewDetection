@@ -47,15 +47,24 @@ From the repository root, run::
    ../turtlebot-validation/.venv/bin/python docs/tools/check_robochart.py --write-python
 
 This command transforms both RoboChart models, reloads the refined AADL,
-checks it against the reference, and updates ``src/maplek/bindings/`` and the
-marked wiring blocks in ``src/maplek/config.yaml``. Omit ``--write-python``
-to check both outputs for drift without changing them.
+checks it against the reference, and writes the Python bindings and
+``wiring.yaml`` to ``src/maplek/bindings/``. Omit ``--write-python`` to check
+both outputs for drift without changing them.
 
 The five MAPLE-K roles and RobotBridge get their event and Knowledge inputs
 and outputs from their AADL ports. Edit the model to change these ports.
-Edit the YAML directly for transport, logging, observation and adaptation
-settings. Each port keeps its QoS when its name and direction stay the same.
-New ports default to a QoS of 10.
+Edit ``src/maplek/config.yaml`` for transport, logging, observation, adaptation
+and QoS settings. Generation leaves this file untouched. At startup,
+``screw_app.config.load_config()`` combines these settings with the wiring.
+
+To override the default QoS of 10 for one port, specify its node, port
+group and name in ``config.yaml``::
+
+   QoS_Config:
+     default: 10
+     Monitor_Config:
+       eventIn:
+         sensor_data_received: 5
 
 Each MAPLE-K role inherits directly from ``rpclpy.node.Node``. Each has its own service
 client that receives correlated rpclpy replies while an event callback waits. The generated ``build_roles(config, **node_options)``

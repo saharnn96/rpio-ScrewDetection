@@ -83,7 +83,7 @@ def build_nodes(config, *, only=None, run_id=None, **node_options):
 
     For a split deployment, pass the same `run_id` to each process.
 
-    `config` is the managing-system config (maplek/config.yaml):
+    `config` is the managing-system config from screw_app.config.load_config():
     per-node sections plus the `Adaptation_Config` policy block, which is
     applied over DEFAULT_ADAPTATION onto the nodes that use each value.
     A node is observed when its own section carries `Observation_Config`

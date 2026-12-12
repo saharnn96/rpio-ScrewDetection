@@ -1,7 +1,6 @@
 """Generate rpclpy callback bindings and YAML wiring from the AADL deployment."""
 import ast
 import re
-from textwrap import indent
 
 import yaml
 from robotransform.aadl.model import ElseGuard, Port, Send, SubprogramAccess
@@ -86,14 +85,12 @@ class WiringDumper(yaml.SafeDumper):
         return super().increase_indent(flow, indentless=False)
 
 
-def port_wiring(features, section):
-    """Translate node-side AADL ports to rpclpy properties, retaining deployed QoS."""
+def port_wiring(features):
+    """Translate node-side AADL ports to rpclpy properties."""
     groups = {}
     for category, prefix in (("data", "knowledge"), ("event", "event")):
         for direction in ("in", "out"):
             key = prefix + direction.title()
-            previous = section.get(key, {}).get("properties") or []
-            qos = {p["property"]["name"]: p["property"].get("QoS", 10) for p in previous}
             entries = []
             for port in features.values():
                 if not isinstance(port, Port) or (port.port_category, port.direction) != (category, direction):
@@ -105,30 +102,10 @@ def port_wiring(features, section):
                     name = topic = port.name
                 entries.append({"property": {
                     "type": category, "name": name, "class": name if category == "data" else "-",
-                    "topic": topic, "QoS": qos.get(name, 10),
+                    "topic": topic,
                 }})
             groups[key] = {"properties": entries or None}
     return groups
-
-
-def render_config(text, interfaces):
-    """Replace only marked port declarations, keeping deployment settings verbatim."""
-    config = yaml.safe_load(text)
-    for role, features in interfaces.items():
-        key = f"{role}_Config"
-        start = f"  # BEGIN generated wiring: {key}\n"
-        end = "  # END generated wiring\n"
-        before, marker, rest = text.partition(start)
-        _, closing, after = rest.partition(end)
-        if not marker or not closing or start in after:
-            raise ValueError(f"Expected one generated wiring block for {key}")
-        wiring = port_wiring(features, config[key])
-        config[key].update(wiring)
-        block = yaml.dump(wiring, Dumper=WiringDumper, sort_keys=False)
-        text = before + marker + indent(block, "  ") + closing + after
-    if yaml.safe_load(text) != config:
-        raise ValueError("Check wiring markers: regeneration would alter deployment settings")
-    return text
 
 
 def render_runtime(packages):
@@ -136,7 +113,7 @@ def render_runtime(packages):
     process = by_name["Adaptation"].public_implementations["Adaptation.impl"]
     header = '"""Generated from the screw-detection AADL bundle by docs/tools/check_robochart.py."""'
     files = {}
-    interfaces = {}
+    wiring = {}
     input_roles = set()
     bindings = []
     guards = [header, "from maplek.bindings import events"]
@@ -156,7 +133,7 @@ def render_runtime(packages):
         ].behavior
         features = package.public_types[classifier].features
         role, dispatch, sends = callbacks(machine, features, classifier)
-        interfaces[role] = features
+        wiring[role] = port_wiring(features)
         events.update(dispatch)
         events.update(sends)
         guards.extend(decisions(machine, guard_names))
@@ -192,7 +169,7 @@ def render_runtime(packages):
     if len(input_roles) != 1:
         raise ValueError(f"Expected one role receiving external events, got {sorted(input_roles)}")
     input_role, = input_roles
-    roles = tuple(interfaces)
+    roles = tuple(wiring)
     files["roles.py"] = "\n".join([
         header, "from uuid import uuid4", "",
         "from maplek.bindings import events",
@@ -217,5 +194,7 @@ def render_runtime(packages):
         "    except BaseException:",
         "        shutdown_nodes(nodes)", "        raise", "    return nodes", "",
     ])
-    interfaces[bridge] = platform.public_types[bridge].features
-    return files, interfaces
+    wiring[bridge] = port_wiring(platform.public_types[bridge].features)
+    files["wiring.yaml"] = "# Generated from AADL by docs/tools/check_robochart.py.\n" + yaml.dump(
+        {f"{role}_Config": ports for role, ports in wiring.items()}, Dumper=WiringDumper, sort_keys=False)
+    return files

@@ -47,7 +47,7 @@ from maplek.plan import Plan
 from maplek.legitimate import Legitimate
 from maplek.execute import Execute
 from maplek.policy import DEFAULT_ADAPTATION
-from maplek.bindings.roles import build_roles
+from maplek.bindings.roles import ADAPTATION_CONFIG_KEY, build_roles
 from maplek.runtime import shutdown_nodes
 
 
@@ -94,10 +94,10 @@ def build_nodes(config, *, only=None, run_id=None, **node_options):
     can reach a loop that is still being assembled.
     """
     config = config if isinstance(config, dict) else {}
-    adaptation = {**DEFAULT_ADAPTATION, **(config.get("Adaptation_Config") or {})}
+    adaptation = {**DEFAULT_ADAPTATION, **(config.get(ADAPTATION_CONFIG_KEY) or {})}
     unknown = set(adaptation) - set(DEFAULT_ADAPTATION)
     if unknown:
-        raise ValueError(f"Unknown Adaptation_Config keys: {sorted(unknown)}; "
+        raise ValueError(f"Unknown {ADAPTATION_CONFIG_KEY} keys: {sorted(unknown)}; "
                          f"valid: {sorted(DEFAULT_ADAPTATION)}")
 
     nodes = build_roles(config, only=only, run_id=run_id, **node_options)

@@ -29,7 +29,7 @@ from rpclpy.CommunicationManager import CommunicationManager
 from rpio_observation import MemoryJournal, create_run, dump
 from rpio_observation.journal import RedisJournal
 
-from maplek.bindings.roles import INPUT_CONFIG_KEY, ROLES
+from maplek.bindings.roles import INPUT_CONFIG_KEY, ROLE_CONFIG_KEYS, ROLES
 from maplek.transport import service_topic
 
 #: Supported trial deployments (see :func:`trial_config`).
@@ -61,8 +61,8 @@ def trial_config(config: Mapping[str, Any], *, namespace: str, transport: str = 
     observation = {**copy.deepcopy(template), "namespace": namespace, "codec": CODEC}
     out = copy.deepcopy(dict(config))
     out.pop("Observation_Config", None)
-    for role in ROLES:
-        section = out[f"{role}_Config"]
+    for key in ROLE_CONFIG_KEYS.values():
+        section = out[key]
         section["Observation_Config"] = copy.deepcopy(observation)
         _set_transport(section, namespace, transport, redis)
     return out
@@ -248,8 +248,8 @@ def _require_private_channels(redis: Mapping[str, Any], config: Mapping[str, Any
     """
     import redis as redis_module
     topics = sorted({p["property"]["topic"]
-                     for role in ROLES for direction in ("eventIn", "eventOut")
-                     for p in (config[f"{role}_Config"][direction].get("properties") or [])})
+                     for key in ROLE_CONFIG_KEYS.values() for direction in ("eventIn", "eventOut")
+                     for p in (config[key][direction].get("properties") or [])})
     client = redis_module.Redis(host=redis["host"], port=redis["port"], db=redis["db"])
     try:
         busy = [(name, count) for name, count in client.pubsub_numsub(*topics) if count]

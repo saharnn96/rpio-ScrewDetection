@@ -27,6 +27,7 @@ from detection.adapters.lightbox import (
     LightboxCamera, LightboxRTDE, build_lightbox_detector,
 )
 from maplek.bindings import events
+from maplek.bindings.roles import ADAPTATION_CONFIG_KEY
 from maplek.messages import ActiveModel, RunningAvgEntropy
 from screw_app.config import load_config
 from screw_app.deployment import start_deployment
@@ -55,7 +56,7 @@ def main(num_ticks=None, interval=2.0, detection_type="pc_screen"):
         # --- MANAGING system: MAPLE-K nodes + tick source --------------------
         config = load_config()
         # A short window reacts fast to hand-driven lighting changes.
-        config.setdefault("Adaptation_Config", {})["entropy_window_size"] = 8
+        config.setdefault(ADAPTATION_CONFIG_KEY, {})["entropy_window_size"] = 8
         sensor = start_deployment(resources, core, config)
 
         print(f"\nPumping {events.SENSOR_DATA_RECEIVED} ticks from the light box.")

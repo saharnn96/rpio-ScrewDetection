@@ -108,7 +108,7 @@ def render_runtime(packages):
         guards.extend(decisions(machine, guard_names))
         bindings.extend([
             f'        if only in (None, "{role}"):',
-            f'            node = {role}(section("{role}_Config"), **node_options)',
+            f'            node = {role}(section(ROLE_CONFIG_KEYS["{role}"]), **node_options)',
             "            nodes.append(node)",
         ])
         for event, (_, method) in dispatch.items():
@@ -124,6 +124,8 @@ def render_runtime(packages):
         header, "", *(f'{event.upper()} = "{event}"' for event in sorted(events)), "",
     ])
     platform = by_name["Managed_Platform"]
+    hardware = platform.public_implementations["Managed_Platform.impl"]
+    bridge = hardware.subcomponents["bridge"].component_type
     core = platform.public_types["ScrewDetectionCore"]
     operations = sorted(name for name, feature in core.features.items()
                         if isinstance(feature, SubprogramAccess) and feature.direction == "provides")
@@ -143,7 +145,10 @@ def render_runtime(packages):
         "from maplek.runtime import shutdown_nodes, subscribe",
         "",
         f"ROLES = {tuple(roles)!r}",
-        f'INPUT_CONFIG_KEY = "{input_role}_Config"',
+        'ROLE_CONFIG_KEYS = {role: f"{role}_Config" for role in ROLES}',
+        f'INPUT_CONFIG_KEY = ROLE_CONFIG_KEYS["{input_role}"]',
+        f'BRIDGE_CONFIG_KEY = "{bridge}_Config"',
+        f'ADAPTATION_CONFIG_KEY = "{process.type_name}_Config"',
         "", "",
         "def build_roles(config, *, only=None, run_id=None, **node_options):",
         '    """Construct and wire the roles configured for this process, in model order."""',
@@ -151,7 +156,7 @@ def render_runtime(packages):
         "    def section(key):",
         '        config[key] = {**(config.get(key) or {}), "run_id": run_id}',
         "        return config[key]", "",
-        '    section("RobotBridge_Config")',
+        "    section(BRIDGE_CONFIG_KEY)",
         "    nodes = []", "    try:",
         *bindings,
         "    except BaseException:",

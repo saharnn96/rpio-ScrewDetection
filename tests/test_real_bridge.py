@@ -143,6 +143,7 @@ def _get_ctx():
         return _ctx
     flush_redis()  # raises SkipCheck when no redis server is reachable
 
+    from maplek.bindings.roles import INPUT_CONFIG_KEY
     from maplek.nodes import build_nodes
     from screw_app.config import load_config
     from screw_app.bridge import RobotBridge, build_server
@@ -156,9 +157,9 @@ def _get_ctx():
 
     # Real rpclpy nodes need the full per-node wiring config from config.yaml.
     config = load_config()
-    track_nodes([CoreServer(config["Monitor_Config"], core).start()])
+    track_nodes([CoreServer(config[INPUT_CONFIG_KEY], core).start()])
     track_nodes(build_nodes(config))
-    bridge = RobotBridge(config.get("RobotBridge_Config"))
+    bridge = RobotBridge(config[RobotBridge.CONFIG_KEY])
     # A failed cycle only surfaces to the pendant as a timeout (see
     # rpc_fault_correlation); keep that wait short. Healthy cycles take <1s.
     bridge.CYCLE_TIMEOUT_S = 10

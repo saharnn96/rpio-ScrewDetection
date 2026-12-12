@@ -35,6 +35,7 @@ from xmlrpc.server import SimpleXMLRPCServer
 
 from detection.core import DetectionClasses
 from maplek.bindings import events, services
+from maplek.bindings.roles import BRIDGE_CONFIG_KEY
 from rpclpy.node import Node
 from maplek.runtime import ServiceClient, subscribe
 from maplek.messages import Detections, FrameRef
@@ -132,7 +133,7 @@ _SCREEN_OBJ_TYPES = frozenset(
 class RobotBridge(Node):
     """Bridges the synchronous UR XMLRPC contract to the async event bus."""
 
-    CONFIG_KEY = "RobotBridge_Config"
+    CONFIG_KEY = BRIDGE_CONFIG_KEY
     CYCLE_TIMEOUT_S = 120.0  # UQ over T=10 forward passes can be slow on CPU
 
     def __init__(self, config=None, verbose=True):

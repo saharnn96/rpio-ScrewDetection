@@ -33,6 +33,7 @@ from detection.adapters.sim import (
 )
 from maplek.policy import DEFAULT_ADAPTATION
 from maplek.bindings import events
+from maplek.bindings.roles import ADAPTATION_CONFIG_KEY
 from maplek.messages import ActionCommand, ActiveModel
 from screw_app.config import load_config
 from screw_app.deployment import start_core, start_deployment
@@ -41,7 +42,7 @@ from screw_app.sensor import SensorPublisher
 
 def validate_simulation_profile(config, core):
     """Reject accidental policy/profile drift rather than monitor wrong constants."""
-    effective = {**DEFAULT_ADAPTATION, **(config.get("Adaptation_Config") or {})}
+    effective = {**DEFAULT_ADAPTATION, **(config.get(ADAPTATION_CONFIG_KEY) or {})}
     expected = {"entropy_window_size": 10, "entropy_threshold": 0.35,
                 "candidate_model_id": 2, "max_replans": 3}
     if effective != expected or tuple(core.adaptive_model_ids()) != (1, 2):

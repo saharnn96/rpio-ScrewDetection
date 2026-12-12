@@ -1,124 +1,135 @@
 """Generated from the screw-detection AADL bundle by docs/tools/check_robochart.py."""
 from maplek.bindings import events
 
+# Each port holds (type, name, message class, topic).
 _PORTS = {
     "Monitor_Config": {
         "knowledgeIn": (),
         "knowledgeOut": (
-            ('FrameRef', '/frame_ref'),
-            ('ActiveModel', '/active_model'),
-            ('EntropyHistory', '/entropy_history'),
-            ('RunningAvgEntropy', '/running_avg_entropy'),
-            ('InPlanning', '/in_planning'),
-            ('ReplanningCounter', '/replanning_counter'),
+            ('data', 'FrameRef', 'FrameRef', '/frame_ref'),
+            ('data', 'ActiveModel', 'ActiveModel', '/active_model'),
+            ('data', 'EntropyHistory', 'EntropyHistory', '/entropy_history'),
+            ('data', 'RunningAvgEntropy', 'RunningAvgEntropy', '/running_avg_entropy'),
+            ('data', 'InPlanning', 'InPlanning', '/in_planning'),
+            ('data', 'ReplanningCounter', 'ReplanningCounter', '/replanning_counter'),
         ),
-        "eventIn": (events.SENSOR_DATA_RECEIVED,),
-        "eventOut": (events.OBSERVATION_RECORDED,),
+        "eventIn": (
+            ('event', events.SENSOR_DATA_RECEIVED, '-', events.SENSOR_DATA_RECEIVED),
+        ),
+        "eventOut": (
+            ('event', events.OBSERVATION_RECORDED, '-', events.OBSERVATION_RECORDED),
+        ),
     },
     "Analysis_Config": {
         "knowledgeIn": (
-            ('FrameRef', '/frame_ref'),
-            ('ActiveModel', '/active_model'),
-            ('EntropyHistory', '/entropy_history'),
-            ('InPlanning', '/in_planning'),
+            ('data', 'FrameRef', 'FrameRef', '/frame_ref'),
+            ('data', 'ActiveModel', 'ActiveModel', '/active_model'),
+            ('data', 'EntropyHistory', 'EntropyHistory', '/entropy_history'),
+            ('data', 'InPlanning', 'InPlanning', '/in_planning'),
         ),
         "knowledgeOut": (
-            ('Detections', '/detections'),
-            ('EntropyHistory', '/entropy_history'),
-            ('RunningAvgEntropy', '/running_avg_entropy'),
-            ('InPlanning', '/in_planning'),
-            ('ReplanningCounter', '/replanning_counter'),
+            ('data', 'Detections', 'Detections', '/detections'),
+            ('data', 'EntropyHistory', 'EntropyHistory', '/entropy_history'),
+            ('data', 'RunningAvgEntropy', 'RunningAvgEntropy', '/running_avg_entropy'),
+            ('data', 'InPlanning', 'InPlanning', '/in_planning'),
+            ('data', 'ReplanningCounter', 'ReplanningCounter', '/replanning_counter'),
         ),
-        "eventIn": (events.OBSERVATION_RECORDED,),
+        "eventIn": (
+            ('event', events.OBSERVATION_RECORDED, '-', events.OBSERVATION_RECORDED),
+        ),
         "eventOut": (
-            events.DETECTION_COMPLETED,
-            events.ANOMALY_DETECTED,
-            events.CYCLE_COMPLETED,
+            ('event', events.DETECTION_COMPLETED, '-', events.DETECTION_COMPLETED),
+            ('event', events.ANOMALY_DETECTED, '-', events.ANOMALY_DETECTED),
+            ('event', events.CYCLE_COMPLETED, '-', events.CYCLE_COMPLETED),
         ),
     },
     "Plan_Config": {
         "knowledgeIn": (
-            ('ActiveModel', '/active_model'),
-            ('ReplanningCounter', '/replanning_counter'),
-            ('InPlanning', '/in_planning'),
+            ('data', 'ActiveModel', 'ActiveModel', '/active_model'),
+            ('data', 'ReplanningCounter', 'ReplanningCounter', '/replanning_counter'),
+            ('data', 'InPlanning', 'InPlanning', '/in_planning'),
         ),
         "knowledgeOut": (
-            ('InPlanning', '/in_planning'),
-            ('CandidateModel', '/candidate_model'),
+            ('data', 'InPlanning', 'InPlanning', '/in_planning'),
+            ('data', 'CandidateModel', 'CandidateModel', '/candidate_model'),
         ),
         "eventIn": (
-            events.ANOMALY_DETECTED,
-            events.PLAN_REJECTED,
+            ('event', events.ANOMALY_DETECTED, '-', events.ANOMALY_DETECTED),
+            ('event', events.PLAN_REJECTED, '-', events.PLAN_REJECTED),
         ),
         "eventOut": (
-            events.PLAN_GENERATED,
-            events.ADAPTATION_ABORTED,
+            ('event', events.PLAN_GENERATED, '-', events.PLAN_GENERATED),
+            ('event', events.ADAPTATION_ABORTED, '-', events.ADAPTATION_ABORTED),
         ),
     },
     "Legitimate_Config": {
         "knowledgeIn": (
-            ('CandidateModel', '/candidate_model'),
-            ('RunningAvgEntropy', '/running_avg_entropy'),
-            ('ReplanningCounter', '/replanning_counter'),
-            ('EntropyHistory', '/entropy_history'),
-            ('InPlanning', '/in_planning'),
+            ('data', 'CandidateModel', 'CandidateModel', '/candidate_model'),
+            ('data', 'RunningAvgEntropy', 'RunningAvgEntropy', '/running_avg_entropy'),
+            ('data', 'ReplanningCounter', 'ReplanningCounter', '/replanning_counter'),
+            ('data', 'EntropyHistory', 'EntropyHistory', '/entropy_history'),
+            ('data', 'InPlanning', 'InPlanning', '/in_planning'),
         ),
         "knowledgeOut": (
-            ('LegitResult', '/legit_result'),
-            ('ReplanningCounter', '/replanning_counter'),
-            ('InPlanning', '/in_planning'),
+            ('data', 'LegitResult', 'LegitResult', '/legit_result'),
+            ('data', 'ReplanningCounter', 'ReplanningCounter', '/replanning_counter'),
+            ('data', 'InPlanning', 'InPlanning', '/in_planning'),
         ),
-        "eventIn": (events.PLAN_GENERATED,),
+        "eventIn": (
+            ('event', events.PLAN_GENERATED, '-', events.PLAN_GENERATED),
+        ),
         "eventOut": (
-            events.PLAN_VALIDATED,
-            events.PLAN_REJECTED,
-            events.ADAPTATION_ABORTED,
+            ('event', events.PLAN_VALIDATED, '-', events.PLAN_VALIDATED),
+            ('event', events.PLAN_REJECTED, '-', events.PLAN_REJECTED),
+            ('event', events.ADAPTATION_ABORTED, '-', events.ADAPTATION_ABORTED),
         ),
     },
     "Execute_Config": {
         "knowledgeIn": (
-            ('LegitResult', '/legit_result'),
-            ('CandidateModel', '/candidate_model'),
-            ('ActionCommand', '/action_command'),
-            ('FrameRef', '/frame_ref'),
-            ('Detections', '/detections'),
+            ('data', 'LegitResult', 'LegitResult', '/legit_result'),
+            ('data', 'CandidateModel', 'CandidateModel', '/candidate_model'),
+            ('data', 'ActionCommand', 'ActionCommand', '/action_command'),
+            ('data', 'FrameRef', 'FrameRef', '/frame_ref'),
+            ('data', 'Detections', 'Detections', '/detections'),
         ),
         "knowledgeOut": (
-            ('ActiveModel', '/active_model'),
-            ('ActionCommand', '/action_command'),
-            ('EntropyHistory', '/entropy_history'),
-            ('RunningAvgEntropy', '/running_avg_entropy'),
-            ('InPlanning', '/in_planning'),
+            ('data', 'ActiveModel', 'ActiveModel', '/active_model'),
+            ('data', 'ActionCommand', 'ActionCommand', '/action_command'),
+            ('data', 'EntropyHistory', 'EntropyHistory', '/entropy_history'),
+            ('data', 'RunningAvgEntropy', 'RunningAvgEntropy', '/running_avg_entropy'),
+            ('data', 'InPlanning', 'InPlanning', '/in_planning'),
         ),
-        "eventIn": (events.PLAN_VALIDATED,),
-        "eventOut": (events.PLAN_EXECUTED,),
+        "eventIn": (
+            ('event', events.PLAN_VALIDATED, '-', events.PLAN_VALIDATED),
+        ),
+        "eventOut": (
+            ('event', events.PLAN_EXECUTED, '-', events.PLAN_EXECUTED),
+        ),
     },
     "RobotBridge_Config": {
         "knowledgeIn": (
-            ('Detections', '/detections'),
-            ('FrameRef', '/frame_ref'),
+            ('data', 'Detections', 'Detections', '/detections'),
+            ('data', 'FrameRef', 'FrameRef', '/frame_ref'),
         ),
         "knowledgeOut": (),
-        "eventIn": (events.DETECTION_COMPLETED,),
-        "eventOut": (events.SENSOR_DATA_RECEIVED,),
+        "eventIn": (
+            ('event', events.DETECTION_COMPLETED, '-', events.DETECTION_COMPLETED),
+        ),
+        "eventOut": (
+            ('event', events.SENSOR_DATA_RECEIVED, '-', events.SENSOR_DATA_RECEIVED),
+        ),
     },
 }
 
 
 def _group(ports, overrides, default):
-    """Expand event names and Knowledge (name, topic) pairs into rpclpy properties."""
-    entries = []
-    for port in ports:
-        if isinstance(port, str):
-            name = topic = port
-            kind, message_class = "event", "-"
-        else:
-            name, topic = port
-            kind, message_class = "data", name
-        entries.append({"property": {
+    entries = [
+        {"property": {
             "type": kind, "name": name, "class": message_class, "topic": topic,
             "QoS": overrides.get(name, default),
-        }})
+        }}
+        for kind, name, message_class, topic in ports
+    ]
     return {"properties": entries or None}
 
 

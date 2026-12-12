@@ -124,7 +124,7 @@ def decisions(machine, guard_names):
 
 
 def port_wiring(features):
-    """Group generated event references and Knowledge names and topics by direction."""
+    """Resolve rpclpy port metadata from the AADL features."""
     groups = {"knowledgeIn": [], "knowledgeOut": [], "eventIn": [], "eventOut": []}
     for port in features.values():
         if not isinstance(port, Port):
@@ -132,10 +132,11 @@ def port_wiring(features):
         if port.port_category == "data":
             prefix = "knowledge"
             name = str(port.data_type).split("::")[-1]
-            entry = repr((name, "/" + snake_case(name)))
+            entry = repr(("data", name, name, "/" + snake_case(name)))
         elif port.port_category == "event":
             prefix = "event"
-            entry = f"events.{port.name.upper()}"
+            event = f"events.{port.name.upper()}"
+            entry = f"('event', {event}, '-', {event})"
         else:
             raise ValueError(f"Unsupported port category: {port.port_category}")
         groups[prefix + port.direction.title()].append(entry)
@@ -145,14 +146,13 @@ def port_wiring(features):
 def render_wiring(header, wiring):
     lines = [header, '''from maplek.bindings import events
 
+# Each port holds (type, name, message class, topic).
 _PORTS = {''']
     for role, groups in wiring.items():
         lines.append(f'    "{role}_Config": {{')
         for group, entries in groups.items():
             if not entries:
                 lines.append(f'        "{group}": (),')
-            elif len(entries) == 1:
-                lines.append(f'        "{group}": ({entries[0]},),')
             else:
                 lines.append(f'        "{group}": (')
                 lines.extend(f"            {entry}," for entry in entries)
@@ -162,19 +162,13 @@ _PORTS = {''']
 
 
 def _group(ports, overrides, default):
-    """Expand event names and Knowledge (name, topic) pairs into rpclpy properties."""
-    entries = []
-    for port in ports:
-        if isinstance(port, str):
-            name = topic = port
-            kind, message_class = "event", "-"
-        else:
-            name, topic = port
-            kind, message_class = "data", name
-        entries.append({"property": {
+    entries = [
+        {"property": {
             "type": kind, "name": name, "class": message_class, "topic": topic,
             "QoS": overrides.get(name, default),
-        }})
+        }}
+        for kind, name, message_class, topic in ports
+    ]
     return {"properties": entries or None}
 
 

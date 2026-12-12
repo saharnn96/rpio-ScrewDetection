@@ -24,6 +24,33 @@ _RUNNING_AVG_ENTROPY = {'type': 'data', 'name': 'RunningAvgEntropy', 'class': 'R
 _SENSOR_DATA_RECEIVED = {'type': 'event', 'name': events.SENSOR_DATA_RECEIVED, 'class': '-', 'topic': events.SENSOR_DATA_RECEIVED}
 
 
+def _ports_1(port, t1):
+    return [port(t1)]
+
+
+def _ports_2(port, t1, t2):
+    return [port(t1), port(t2)]
+
+
+def _ports_3(port, t1, t2, t3):
+    return [port(t1), port(t2), port(t3)]
+
+
+def _ports_4(port, t1, t2, t3, t4):
+    return [port(t1), port(t2), port(t3), port(t4)]
+
+
+def _ports_5(port, t1, t2, t3, t4, t5):
+    return [port(t1), port(t2), port(t3), port(t4), port(t5)]
+
+
+def _ports_6(port, t1, t2, t3, t4, t5, t6):
+    return [port(t1), port(t2), port(t3), port(t4), port(t5), port(t6)]
+
+
+_BUILDERS = (None, _ports_1, _ports_2, _ports_3, _ports_4, _ports_5, _ports_6,)
+
+
 class _Ports:
     def __init__(self, settings, default):
         self.settings = settings
@@ -32,24 +59,16 @@ class _Ports:
 
     def group(self, name, *templates):
         count = len(templates)
-        if count > 6:
-            raise ValueError(f"{name} has {count} ports, expected at most 6")
+        if count >= len(_BUILDERS):
+            raise ValueError(f"{name} has {count} ports, expected at most {len(_BUILDERS) - 1}")
         overrides = self.settings.get(name) or {}
-        properties = []
 
-        def bind(index):
-            if index < count:
-                template = templates[index]
-                level = overrides.get(template["name"], self.default)
-                properties.append({"property": {**template, "QoS": level}})
+        def port(template):
+            level = overrides.get(template["name"], self.default)
+            return {"property": {**template, "QoS": level}}
 
-        bind(0)
-        bind(1)
-        bind(2)
-        bind(3)
-        bind(4)
-        bind(5)
-        self.groups[name] = {"properties": properties or None}
+        properties = _BUILDERS[count](port, *templates) if count else None
+        self.groups[name] = {"properties": properties}
         return self
 
 

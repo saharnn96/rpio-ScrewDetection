@@ -75,18 +75,22 @@ def test_event_and_knowledge_ports_match_deployment_configuration():
             ports = [f for f in features if f["$type"] == "Port" and f["direction"] == direction]
             events = section["event" + direction.title()]["properties"] or []
             knowledge = section["knowledge" + direction.title()]["properties"] or []
-            actual = []
+            actual = {"event": [], "data": []}
             for entry in events:
                 prop = entry["property"]
                 assert prop["name"] == prop["topic"] and prop["class"] == "-"
-                actual.append((prop["type"], prop["name"], None))
+                assert prop["type"] == "event"
+                actual["event"].append((prop["name"], None))
             for entry in knowledge:
                 prop = entry["property"]
                 assert prop["name"] == prop["class"]
                 assert prop["topic"] == "/" + "_".join(re.findall("[A-Z][a-z]*", prop["name"])).lower()
-                actual.append((prop["type"], access + prop["name"], "messages::" + prop["class"]))
-            expected = [(p["port_category"], p["name"], p["data_type"]) for p in ports]
-            assert sorted(actual) == sorted(expected), (role, direction)
+                assert prop["type"] == "data"
+                actual["data"].append((access + prop["name"], "messages::" + prop["class"]))
+            expected = {"event": [], "data": []}
+            for port in ports:
+                expected[port["port_category"]].append((port["name"], port["data_type"]))
+            assert actual == expected, (role, direction)
 
 
 def test_deployment_settings_and_generated_wiring_are_separate():

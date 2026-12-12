@@ -151,6 +151,22 @@ def port_wiring(features, definitions):
     return groups
 
 
+def property_builders(max_ports):
+    """Emit straight-line constructors so a group visits only its own ports."""
+    builders = []
+    for size in range(1, max_ports + 1):
+        name = f"_ports_{size}"
+        builders.append(name)
+        args = [f"t{i + 1}" for i in range(size)]
+        yield ""
+        yield ""
+        yield f'def {name}(port, {", ".join(args)}):'
+        yield '    return [' + ", ".join(f"port({arg})" for arg in args) + "]"
+    yield ""
+    yield ""
+    yield f'_BUILDERS = ({", ".join(["None", *builders])},)'
+
+
 def render_wiring(header, wiring):
     """Emit the complete rpclpy layout with deployment-specific QoS lookups."""
     definitions = {}
@@ -175,6 +191,7 @@ def render_wiring(header, wiring):
         header, "from maplek.bindings import events", "",
         "# Shared rpclpy properties. Each deployment adds QoS to a fresh copy.",
         *(f"{symbol} = {entry}" for symbol, entry in sorted(definitions.items())),
+        *property_builders(max_ports),
         "", "",
         "class _Ports:",
         "    def __init__(self, settings, default):",
@@ -184,19 +201,16 @@ def render_wiring(header, wiring):
         "",
         "    def group(self, name, *templates):",
         "        count = len(templates)",
-        f"        if count > {max_ports}:",
-        f'            raise ValueError(f"{{name}} has {{count}} ports, expected at most {max_ports}")',
+        "        if count >= len(_BUILDERS):",
+        '            raise ValueError(f"{name} has {count} ports, expected at most {len(_BUILDERS) - 1}")',
         "        overrides = self.settings.get(name) or {}",
-        "        properties = []",
         "",
-        "        def bind(index):",
-        "            if index < count:",
-        "                template = templates[index]",
-        '                level = overrides.get(template["name"], self.default)',
-        '                properties.append({"property": {**template, "QoS": level}})',
+        "        def port(template):",
+        '            level = overrides.get(template["name"], self.default)',
+        '            return {"property": {**template, "QoS": level}}',
         "",
-        *(f"        bind({index})" for index in range(max_ports)),
-        '        self.groups[name] = {"properties": properties or None}',
+        "        properties = _BUILDERS[count](port, *templates) if count else None",
+        '        self.groups[name] = {"properties": properties}',
         "        return self",
         "", "",
         "def build_wiring(qos=None):",

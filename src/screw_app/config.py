@@ -4,6 +4,8 @@ from importlib.resources import files
 import yaml
 from mergedeep import merge
 
+from maplek.bindings.wiring import build_wiring
+
 SafeLoader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
 
 
@@ -21,11 +23,10 @@ def load_config(package="maplek"):
     if package != "maplek":
         return config
 
-    wiring = files("maplek.bindings").joinpath("wiring.yaml")
     defaults = config.pop("Node_Defaults", {})
     qos = config.pop("QoS_Config", {})
     default_qos = qos.get("default", 10)
-    for node, groups in yaml.load(wiring.read_text(encoding="utf-8"), Loader=SafeLoader).items():
+    for node, groups in build_wiring().items():
         settings = merge({}, defaults, config.get(node, {}))
         redis = settings.get("Logger_Config", {}).get("redis", {})
         if "channel" in redis:

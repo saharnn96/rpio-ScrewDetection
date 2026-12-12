@@ -40,7 +40,7 @@ The event profile below describes the JSON contract of the TC driver.
 ### Events → pub/sub input streams
 
 rpclpy publishes each event to the **bare event-key pub/sub channel**
-listed in `src/maplek/bindings/wiring.yaml` (for example,
+defined in `src/maplek/bindings/events.py` (for example,
 `anomaly_detected`) with a JSON
 `{uid, timestamp}` payload. The spec declares each as
 `Struct<uid: Str, timestamp: Str, ...>` and derives a "fired this tick"

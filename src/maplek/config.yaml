@@ -1,7 +1,7 @@
 # ============================================================
 # MANAGING SYSTEM config - MAPLE-K deployment settings.
 #
-# The model supplies event and Knowledge ports in bindings/wiring.yaml.
+# The model supplies event and Knowledge ports in bindings/wiring.py.
 #
 # All hosts are 127.0.0.1 on purpose: "localhost" resolves to ::1 first on
 # Windows and stalls ~21s per connection when redis only listens on IPv4.
@@ -37,7 +37,7 @@ Adaptation_Config:
 Observation_Config:
   loop: [screw_detection]
 
-# All nodes in bindings/wiring.yaml inherit these settings.
+# All nodes in bindings/wiring.py inherit these settings.
 # Override individual values at the top level, for example
 # Monitor_Config:
 #   Logger_Config:

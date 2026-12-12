@@ -177,7 +177,7 @@ def main():
     parser.add_argument("--robochart", type=Path, default=MODELS / "robochart",
                         help="Directory holding the logical and hardware RoboChart models")
     parser.add_argument("--write-python", action="store_true",
-                        help="Update callback traces, Python bindings and YAML wiring after validating the AADL")
+                        help="Update callback traces, Python bindings and port wiring after validating the AADL")
     args = parser.parse_args()
     output = args.output.resolve()
     if output.is_relative_to(MODELS) or MODELS.is_relative_to(output):

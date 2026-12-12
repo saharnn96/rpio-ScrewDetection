@@ -1,10 +1,9 @@
-"""Generate rpclpy callback bindings and YAML wiring from the AADL deployment."""
+"""Generate Python bindings and rpclpy wiring from the AADL deployment."""
 import ast
 from collections import defaultdict
 import json
 import re
 
-import yaml
 from robotransform.aadl.model import ElseGuard, Port, Send, SubprogramAccess
 from trace_journal import model_digest
 
@@ -124,32 +123,57 @@ def decisions(machine, guard_names):
     return lines
 
 
-class WiringDumper(yaml.SafeDumper):
-    """Keep property lists indented under their YAML keys."""
-
-    def increase_indent(self, flow=False, indentless=False):
-        return super().increase_indent(flow, indentless=False)
-
-
 def port_wiring(features):
-    """Translate node-side AADL ports to rpclpy properties."""
+    """Group generated event references and Knowledge names and topics by direction."""
     groups = {"knowledgeIn": [], "knowledgeOut": [], "eventIn": [], "eventOut": []}
     for port in features.values():
         if not isinstance(port, Port):
             continue
         if port.port_category == "data":
             prefix = "knowledge"
-            name = cls = str(port.data_type).split("::")[-1]
-            topic = "/" + snake_case(name)
+            name = str(port.data_type).split("::")[-1]
+            entry = repr((name, "/" + snake_case(name)))
         elif port.port_category == "event":
-            prefix, cls = "event", "-"
-            name = topic = port.name
+            prefix = "event"
+            entry = f"events.{port.name.upper()}"
         else:
             raise ValueError(f"Unsupported port category: {port.port_category}")
-        groups[prefix + port.direction.title()].append({"property": {
-            "type": port.port_category, "name": name, "class": cls, "topic": topic,
-        }})
-    return {key: {"properties": entries or None} for key, entries in groups.items()}
+        groups[prefix + port.direction.title()].append(entry)
+    return groups
+
+
+def render_wiring(header, wiring):
+    lines = [header, '''from maplek.bindings import events
+
+
+def _knowledge(*ports):
+    entries = [{"property": {"type": "data", "name": name, "class": name, "topic": topic}}
+               for name, topic in ports]
+    return {"properties": entries or None}
+
+
+def _events(*names):
+    entries = [{"property": {"type": "event", "name": name, "class": "-", "topic": name}}
+               for name in names]
+    return {"properties": entries or None}
+
+
+def build_wiring():
+    """Build fresh rpclpy port groups for each deployment."""
+    return {''']
+    for role, groups in wiring.items():
+        lines.append(f'        "{role}_Config": {{')
+        for key, entries in groups.items():
+            helper = "_events" if key.startswith("event") else "_knowledge"
+            start = f'            "{key}": {helper}('
+            if len(entries) <= 1:
+                lines.append(start + "".join(entries) + "),")
+            else:
+                lines.append(start)
+                lines.extend(f"                {entry}," for entry in entries)
+                lines.append("            ),")
+        lines.append("        },")
+    return "\n".join([*lines, "    }", ""])
 
 
 def render_runtime(packages):
@@ -245,6 +269,5 @@ def render_runtime(packages):
         "        shutdown_nodes(nodes)", "        raise", "    return nodes", "",
     ])
     wiring[bridge] = port_wiring(platform.public_types[bridge].features)
-    files["wiring.yaml"] = "# Generated from AADL by docs/tools/check_robochart.py.\n" + yaml.dump(
-        {f"{role}_Config": ports for role, ports in wiring.items()}, Dumper=WiringDumper, sort_keys=False)
+    files["wiring.py"] = render_wiring(header, wiring)
     return files, traces

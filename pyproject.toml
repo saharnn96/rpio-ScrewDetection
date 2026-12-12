@@ -35,7 +35,6 @@ namespaces = false
 detection = ["config.yaml", "record_configuration.xml"]
 "detection.adapters" = ["lightbox_models/*.pt"]
 maplek = ["config.yaml", "observation_schema.json"]
-"maplek.bindings" = ["wiring.yaml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

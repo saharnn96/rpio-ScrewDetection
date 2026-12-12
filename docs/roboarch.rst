@@ -49,7 +49,7 @@ possible to check the downstream path against those freshly generated files::
    ../turtlebot-validation/.venv/bin/python docs/tools/check_robochart.py --robochart build/roboarch/robochart
 
 This second command checks the AADL declarations, Behavior Annexes,
-JSON model, transition traces, packaged Python bindings and YAML wiring.
+JSON model, transition traces, packaged Python bindings and port wiring.
 Add ``--write-python`` to refresh the traces, bindings and wiring as
 described in :doc:`robochart`.
 

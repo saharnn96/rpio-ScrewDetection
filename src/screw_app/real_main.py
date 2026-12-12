@@ -4,7 +4,7 @@ Wires the MANAGED system (real adapters + core) to the MANAGING system
 (MAPLE-K nodes) and serves the UR pendant through the XML-RPC bridge:
 
     maplek/   the five MAPLE-K Nodes + adaptation policy
-                       (maplek/config.yaml and maplek/bindings/wiring.yaml)
+                       (maplek/config.yaml and maplek/bindings/wiring.py)
     detection/    ScrewDetectionCore + RealCamera/RealRTDE/RealDetector
                        (detection/config.yaml: robot IP, ports, models)
     bridge.py          pendant XML-RPC contract on port 50000, mapping the

@@ -7,6 +7,7 @@ from pathlib import Path
 import yaml
 
 from maplek.bindings import events, guards, services
+from maplek.bindings.wiring import build_wiring
 from screw_app.config import load_config
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -90,7 +91,7 @@ def test_event_and_knowledge_ports_match_deployment_configuration():
 
 def test_deployment_settings_and_generated_wiring_are_separate():
     settings = yaml.safe_load((ROOT / "src/maplek/config.yaml").read_text())
-    wiring = yaml.safe_load((ROOT / "src/maplek/bindings/wiring.yaml").read_text())
+    wiring = build_wiring()
     assert set(wiring) == {role + "_Config" for role, _ in node_interfaces(model_packages())}
     for node, groups in wiring.items():
         assert set(groups) == {"knowledgeIn", "knowledgeOut", "eventIn", "eventOut"}
@@ -113,6 +114,10 @@ def test_nodes_have_independent_deployment_settings():
     expected = load_config()
     config["Monitor_Config"]["Knowledge_Config"]["db"] = 123
     config["Monitor_Config"]["Logger_Config"]["redis"]["channel"] = "custom"
+    config["Monitor_Config"]["eventIn"]["properties"][0]["property"].pop("QoS")
+    config["Monitor_Config"]["knowledgeOut"]["properties"].clear()
+    assert config["Monitor_Config"]["eventIn"] != expected["Monitor_Config"]["eventIn"]
+    assert expected["Monitor_Config"]["knowledgeOut"]["properties"]
     for role, _ in node_interfaces(model_packages()):
         if role != "Monitor":
             assert config[role + "_Config"] == expected[role + "_Config"]
@@ -129,8 +134,8 @@ def test_deployment_overrides_apply_only_to_selected_nodes_and_ports(tmp_path, m
     settings["Monitor_Config"] = {"Message_Manager_Config": {"port": 6789}}
     settings["RobotBridge_Config"] = {"Logger_Config": {"redis": {"channel": "pendant"}}}
     (tmp_path / "config.yaml").write_text(yaml.safe_dump(settings))
-    monkeypatch.setattr("screw_app.config.files", lambda pkg: tmp_path if pkg == "maplek"
-                        else ROOT / "src/maplek/bindings")
+    # Only deployment settings are available as resources. Ports come from Python.
+    monkeypatch.setattr("screw_app.config.files", lambda package: tmp_path)
     config = load_config()
     defaults = settings["Node_Defaults"]
     assert config["Monitor_Config"]["Message_Manager_Config"] == {

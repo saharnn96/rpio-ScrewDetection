@@ -209,7 +209,7 @@ budget) come from `Adaptation_Config` in `src/maplek/config.yaml`,
 applied by `build_nodes()`.
 
 The model generates event and Knowledge ports in
-`src/maplek/bindings/wiring.yaml`. At startup, `load_config()` combines
+`src/maplek/bindings/wiring.py`. At startup, `load_config()` combines
 them with deployment settings and QoS from `src/maplek/config.yaml`.
 
 ---

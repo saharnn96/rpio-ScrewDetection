@@ -15,7 +15,7 @@ views import their shared records and service interfaces from ``Types.rct``.
 Generate and compare
 --------------------
 
-Use a Python environment containing RoboTransform 0.1.8 and PyYAML. From this checkout,
+Use a Python environment containing RoboTransform 0.1.8. From this checkout,
 the sibling TurtleBot validation environment can run the check directly::
 
    ../turtlebot-validation/.venv/bin/python docs/tools/check_robochart.py
@@ -47,9 +47,9 @@ From the repository root, run::
    ../turtlebot-validation/.venv/bin/python docs/tools/check_robochart.py --write-python
 
 This command transforms both RoboChart models, reloads the refined AADL,
-checks it against the reference, and writes the Python bindings and
-``wiring.yaml`` to ``src/maplek/bindings/``. Omit ``--write-python`` to check
-both outputs for drift without changing them.
+checks it against the reference, and writes the Python bindings to
+``src/maplek/bindings/``. Omit ``--write-python`` to check the generated
+files for drift without changing them.
 
 The same command generates the five ``models/aadl/*.trace.json`` files and
 the model fingerprint in ``roles.py``. See :doc:`roboarch` to match a trial
@@ -58,8 +58,10 @@ to these transitions and the tests that cover them.
 The five MAPLE-K roles and RobotBridge get their event and Knowledge inputs
 and outputs from their AADL ports. Edit the model to change these ports.
 Edit ``src/maplek/config.yaml`` for transport, logging, observation, adaptation
-and QoS settings. Generation leaves this file untouched. At startup,
-``screw_app.config.load_config()`` combines these settings with the wiring.
+and QoS settings. Generation leaves this file untouched.
+``screw_app.config.load_config()`` reads the settings and calls the generated
+``build_wiring()`` in ``bindings/wiring.py``. Each call creates fresh port
+groups so per-port QoS changes stay local to that deployment.
 
 ``Node_Defaults`` applies to every MAPLE-K role and RobotBridge. The loader
 replaces ``{node}`` in the Redis channel with the node name. To change one

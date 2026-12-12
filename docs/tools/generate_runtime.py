@@ -145,6 +145,21 @@ def port_wiring(features):
 def render_wiring(header, wiring):
     lines = [header, '''from maplek.bindings import events
 
+_PORTS = {''']
+    for role, groups in wiring.items():
+        lines.append(f'    "{role}_Config": {{')
+        for group, entries in groups.items():
+            if not entries:
+                continue
+            if len(entries) == 1:
+                lines.append(f'        "{group}": ({entries[0]},),')
+            else:
+                lines.append(f'        "{group}": (')
+                lines.extend(f"            {entry}," for entry in entries)
+                lines.append("        ),")
+        lines.append("    },")
+    lines.append('''}
+
 
 def _knowledge(ports, overrides, default):
     entries = [{"property": {"type": "data", "name": name, "class": name, "topic": topic,
@@ -160,35 +175,29 @@ def _events(names, overrides, default):
     return {"properties": entries or None}
 
 
+_GROUPS = {
+    "knowledgeIn": _knowledge,
+    "knowledgeOut": _knowledge,
+    "eventIn": _events,
+    "eventOut": _events,
+}
+
+
 def build_wiring(qos=None):
     """Build fresh rpclpy port groups with this deployment's QoS settings."""
     qos = qos or {}
     default = qos.get("default", 10)
     wiring = {}
 
-    def add(node, *, knowledge_in=(), knowledge_out=(), event_in=(), event_out=()):
+    for node, ports in _PORTS.items():
         overrides = qos.get(node, {})
         wiring[node] = {
-            "knowledgeIn": _knowledge(knowledge_in, overrides.get("knowledgeIn", {}), default),
-            "knowledgeOut": _knowledge(knowledge_out, overrides.get("knowledgeOut", {}), default),
-            "eventIn": _events(event_in, overrides.get("eventIn", {}), default),
-            "eventOut": _events(event_out, overrides.get("eventOut", {}), default),
+            group: build(ports.get(group, ()), overrides.get(group, {}), default)
+            for group, build in _GROUPS.items()
         }
-''']
-    for role, groups in wiring.items():
-        lines.extend(["    add(", f'        "{role}_Config",'])
-        for key, entries in groups.items():
-            if not entries:
-                continue
-            start = f"        {snake_case(key)}=("
-            if len(entries) == 1:
-                lines.append(f"{start}{entries[0]},),")
-            else:
-                lines.append(start)
-                lines.extend(f"            {entry}," for entry in entries)
-                lines.append("        ),")
-        lines.append("    )")
-    return "\n".join([*lines, "    return wiring", ""])
+    return wiring
+''')
+    return "\n".join(lines)
 
 
 def render_runtime(packages):

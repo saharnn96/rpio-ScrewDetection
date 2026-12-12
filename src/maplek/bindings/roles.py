@@ -8,23 +8,34 @@ from maplek.legitimate import Legitimate
 from maplek.execute import Execute
 from maplek.runtime import shutdown_nodes, subscribe
 
+
+def _subscribe_monitor(node: Monitor):
+    subscribe("sensor_data_received", node.monitor)
+
+
+def _subscribe_analysis(node: Analysis):
+    subscribe("observation_recorded", node.analysis)
+
+
+def _subscribe_plan(node: Plan):
+    subscribe("anomaly_detected", node.planner)
+    subscribe("plan_rejected", node.planner)
+
+
+def _subscribe_legitimate(node: Legitimate):
+    subscribe("plan_generated", node.legitimizer)
+
+
+def _subscribe_execute(node: Execute):
+    subscribe("plan_validated", node.executer)
+
+
 SUBSCRIPTIONS = {
-    Monitor: (
-        ("sensor_data_received", Monitor.monitor.__get__),
-    ),
-    Analysis: (
-        ("observation_recorded", Analysis.analysis.__get__),
-    ),
-    Plan: (
-        ("anomaly_detected", Plan.planner.__get__),
-        ("plan_rejected", Plan.planner.__get__),
-    ),
-    Legitimate: (
-        ("plan_generated", Legitimate.legitimizer.__get__),
-    ),
-    Execute: (
-        ("plan_validated", Execute.executer.__get__),
-    ),
+    Monitor: _subscribe_monitor,
+    Analysis: _subscribe_analysis,
+    Plan: _subscribe_plan,
+    Legitimate: _subscribe_legitimate,
+    Execute: _subscribe_execute,
 }
 
 
@@ -40,13 +51,12 @@ def build_roles(config, *, only=None, run_id=None, **node_options):
     section("RobotBridge_Config")
     nodes = []
     try:
-        for role, subscriptions in SUBSCRIPTIONS.items():
+        for role, subscribe_node in SUBSCRIPTIONS.items():
             if only is not None and role.__name__ != only:
                 continue
             node = role(section(f"{role.__name__}_Config"), **node_options)
             nodes.append(node)
-            for event, bind_callback in subscriptions:
-                subscribe(event, bind_callback(node))
+            subscribe_node(node)
     except BaseException:
         shutdown_nodes(nodes)
         raise

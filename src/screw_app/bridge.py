@@ -132,6 +132,7 @@ _SCREEN_OBJ_TYPES = frozenset(
 class RobotBridge(Node):
     """Bridges the synchronous UR XMLRPC contract to the async event bus."""
 
+    CONFIG_KEY = "RobotBridge_Config"
     CYCLE_TIMEOUT_S = 120.0  # UQ over T=10 forward passes can be slow on CPU
 
     def __init__(self, config=None, verbose=True):
@@ -143,10 +144,11 @@ class RobotBridge(Node):
         self._lock = threading.Lock()
         self._done = threading.Event()
 
-    def register_callbacks(self):
+    def start(self):
         # Analysis publishes this on EVERY cycle right after the Detections
         # knowledge is written (plan_executed only fires on a model swap).
         subscribe("detection_completed", self._on_detection)
+        super().start()
 
     def _on_detection(self, message):
         data = json.loads(message) if isinstance(message, str) else message

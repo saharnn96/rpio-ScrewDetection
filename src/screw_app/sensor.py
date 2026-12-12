@@ -9,6 +9,8 @@ from maplek import correlation as corr
 
 
 class SensorPublisher(Node):
+    CONFIG_KEY = "Monitor_Config"
+
     def __init__(self, config=None, verbose=True):
         super().__init__(config=config, verbose=verbose)
         self._name = "Sensor"

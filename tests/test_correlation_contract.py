@@ -309,7 +309,6 @@ class ContractTests(UnobservedLoop):
 
     def test_pendant_ignores_foreign_completions_and_preserves_analysis_output(self):
         bridge = self.node(RobotBridge)
-        bridge.register_callbacks()
         bridge.CYCLE_TIMEOUT_S = 0.02
         previous = corr.stamp(m.Detections(), cycle_id="previous")
         self.analysis.write_knowledge(previous)

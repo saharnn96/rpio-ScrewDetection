@@ -162,7 +162,6 @@ def _get_ctx():
     # A failed cycle only surfaces to the pendant as a timeout (see
     # rpc_fault_correlation); keep that wait short. Healthy cycles take <1s.
     bridge.CYCLE_TIMEOUT_S = 10
-    bridge.register_callbacks()
     bridge.start()
     track_nodes([bridge])
 

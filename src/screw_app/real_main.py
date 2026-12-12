@@ -20,7 +20,7 @@ import logging
 import os
 
 from detection.core import ScrewDetectionCore
-from screw_app.bridge import build_server
+from screw_app.bridge import RobotBridge, build_server
 from screw_app.config import load_config
 from screw_app.deployment import start_deployment
 
@@ -68,7 +68,7 @@ def main():
         )
 
         # --- MANAGING system: MAPLE-K nodes + bridge ----------------------------
-        bridge = start_deployment(resources, core, managing_cfg, pendant=True)
+        bridge = start_deployment(resources, core, managing_cfg, driver_type=RobotBridge)
 
         # --- Serve the pendant ---------------------------------------------------
         xmlrpc_port = managed_cfg.get("xmlrpc_port", 50000)

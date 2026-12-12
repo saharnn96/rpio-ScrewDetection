@@ -159,8 +159,7 @@ def render_wiring(header, wiring):
         groups = port_wiring(features, definitions)
         body.extend(["", "    (", f'        add_node("{role}_Config")'])
         for group, ports in groups.items():
-            builder = snake_case(group)
-            body.extend(f"        .{builder}({port})" for port in ports)
+            body.extend(f'        .add("{group}", {port})' for port in ports)
         body.append("    )")
 
     return "\n".join([
@@ -172,23 +171,22 @@ def render_wiring(header, wiring):
         "    def __init__(self, settings, default):",
         "        self.default = default",
         "        self.groups = {}",
+        "        self._bindings = {}",
         "",
         "        def group(name):",
         '            target = {"properties": None}',
         "            self.groups[name] = target",
-        "            return target, settings.get(name)",
+        "            self._bindings[name] = target, settings.get(name)",
         "",
-        *(f'        self._{snake_case(group)} = group("{group}")' for group in PORT_GROUPS),
+        *(f'        group("{group}")' for group in PORT_GROUPS),
         "",
-        "    def _add(self, group, template):",
-        "        target, overrides = group",
+        "    def add(self, group, template):",
+        "        target, overrides = self._bindings[group]",
         '        if target["properties"] is None:',
         '            target["properties"] = []',
         '        level = overrides.get(template["name"], self.default) if overrides else self.default',
         '        target["properties"].append({"property": {**template, "QoS": level}})',
         "        return self",
-        *(f"\n    def {name}(self, template):\n        return self._add(self._{name}, template)"
-          for name in map(snake_case, PORT_GROUPS)),
         "", "",
         "def build_wiring(qos=None):",
         '    """Build fresh rpclpy port groups with this deployment\'s QoS settings."""',

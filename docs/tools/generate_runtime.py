@@ -99,13 +99,14 @@ def render_runtime(packages):
         lines = [header, "",
                  *service_constants(features), "",
                  *(f'{event.upper()} = "{event}"' for event in sorted(sends))]
-        bindings.append(f"                case {role}():")
+        subscriptions = []
         for event, (_, method) in dispatch.items():
             sources = {c.source.feature for c in process.connections if c.kind == "port"
                        and c.destination.component == instance and c.destination.feature == event}
             if sources != {event}:
                 raise ValueError(f"Expected a matching rpclpy topic for {instance}.{event}")
-            bindings.append(f'                    subscribe("{event}", node.{method})')
+            subscriptions.append((event, method))
+        bindings.append(f"    {role}: {tuple(subscriptions)!r},")
         lines.extend(decisions(machine))
         files[f"{role.lower()}.py"] = "\n".join(lines) + "\n"
     platform = by_name["Managed_Platform"]
@@ -122,7 +123,7 @@ def render_runtime(packages):
         header, "from uuid import uuid4", "",
         *(f"from maplek.{role.lower()} import {role}" for role in roles),
         "from maplek.runtime import shutdown_nodes, subscribe",
-        "", "",
+        "", "SUBSCRIPTIONS = {", *bindings, "}", "", "",
         "def build_roles(config, *, only=None, run_id=None, **node_options):",
         '    """Construct and wire the roles configured for this process, in model order."""',
         "    if run_id is None:", "        run_id = uuid4().hex", "",
@@ -131,12 +132,13 @@ def render_runtime(packages):
         "        return config[key]", "",
         '    section("RobotBridge_Config")',
         "    nodes = []", "    try:",
-        f"        for role in ({', '.join(roles)},):",
+        "        for role, subscriptions in SUBSCRIPTIONS.items():",
         "            if only is not None and role.__name__ != only:",
         "                continue",
         '            node = role(section(f"{role.__name__}_Config"), **node_options)',
         "            nodes.append(node)",
-        "            match node:", *bindings,
+        "            for event, method in subscriptions:",
+        "                subscribe(event, getattr(node, method))",
         "    except BaseException:",
         "        shutdown_nodes(nodes)", "        raise", "    return nodes", "",
     ])

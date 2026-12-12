@@ -8,6 +8,14 @@ from maplek.legitimate import Legitimate
 from maplek.execute import Execute
 from maplek.runtime import shutdown_nodes, subscribe
 
+SUBSCRIPTIONS = {
+    Monitor: (('sensor_data_received', 'monitor'),),
+    Analysis: (('observation_recorded', 'analysis'),),
+    Plan: (('anomaly_detected', 'planner'), ('plan_rejected', 'planner')),
+    Legitimate: (('plan_generated', 'legitimizer'),),
+    Execute: (('plan_validated', 'executer'),),
+}
+
 
 def build_roles(config, *, only=None, run_id=None, **node_options):
     """Construct and wire the roles configured for this process, in model order."""
@@ -21,23 +29,13 @@ def build_roles(config, *, only=None, run_id=None, **node_options):
     section("RobotBridge_Config")
     nodes = []
     try:
-        for role in (Monitor, Analysis, Plan, Legitimate, Execute,):
+        for role, subscriptions in SUBSCRIPTIONS.items():
             if only is not None and role.__name__ != only:
                 continue
             node = role(section(f"{role.__name__}_Config"), **node_options)
             nodes.append(node)
-            match node:
-                case Monitor():
-                    subscribe("sensor_data_received", node.monitor)
-                case Analysis():
-                    subscribe("observation_recorded", node.analysis)
-                case Plan():
-                    subscribe("anomaly_detected", node.planner)
-                    subscribe("plan_rejected", node.planner)
-                case Legitimate():
-                    subscribe("plan_generated", node.legitimizer)
-                case Execute():
-                    subscribe("plan_validated", node.executer)
+            for event, method in subscriptions:
+                subscribe(event, getattr(node, method))
     except BaseException:
         shutdown_nodes(nodes)
         raise

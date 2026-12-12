@@ -35,6 +35,7 @@ from xmlrpc.server import SimpleXMLRPCServer
 
 from detection.core import DetectionClasses
 from maplek.bindings import pendant as ports
+from maplek.bindings.analysis import DETECTION_COMPLETED
 from rpclpy.node import Node
 from maplek.runtime import ServiceClient, subscribe
 from maplek.messages import Detections, FrameRef
@@ -137,18 +138,19 @@ class RobotBridge(Node):
 
     def __init__(self, config=None, verbose=True):
         super().__init__(config=config, verbose=verbose)
-        self.services = ServiceClient(self)
         self._name = "RobotBridge"
         self.run_id = (config or {}).get("run_id") or uuid.uuid4().hex
         self._cycle = None
         self._lock = threading.Lock()
         self._done = threading.Event()
 
-    def start(self):
-        # Analysis publishes this on EVERY cycle right after the Detections
-        # knowledge is written (plan_executed only fires on a model swap).
-        subscribe("detection_completed", self._on_detection)
-        super().start()
+        try:
+            self.services = ServiceClient(self)
+            # Analysis signals every detection cycle, including those without a swap.
+            subscribe(DETECTION_COMPLETED, self._on_detection)
+        except BaseException:
+            self.shutdown()
+            raise
 
     def _on_detection(self, message):
         data = json.loads(message) if isinstance(message, str) else message

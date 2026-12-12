@@ -1,5 +1,6 @@
 """Generate rpclpy callback bindings and YAML wiring from the AADL deployment."""
 import ast
+from collections import defaultdict
 import json
 import re
 
@@ -41,17 +42,16 @@ def callbacks(machine, features, machine_name):
                and f.port_category == "event" and f.direction == "out"}
     if inputs != dispatch.keys() or outputs != sends:
         raise ValueError(f"Annex and event interface disagree for {machine_name}")
-    role, = {role for role, _ in dispatch.values()}
-    return role, dispatch, sends
-
-
-def decision_name(state):
-    return re.sub(r"(?<!^)(?=[A-Z])", "_", state).lower()
-
-
-def transition_trace(classifier, instance, machine, dispatch):
-    """Keep AADL transition identities alongside the callback chosen for dispatch."""
     (role, method), = set(dispatch.values())
+    return role, method, dispatch.keys(), sends
+
+
+def snake_case(name):
+    return re.sub(r"(?<!^)(?=[A-Z])", "_", name).lower()
+
+
+def transition_trace(classifier, instance, machine, role, method):
+    """Keep AADL transition identities alongside the callback chosen for dispatch."""
     elements = {}
     for i, t in enumerate(machine.transitions):
         entry = {"source": f"src/maplek/{role.lower()}.py", "callback": f"{role}.{method}",
@@ -60,7 +60,7 @@ def transition_trace(classifier, instance, machine, dispatch):
             entry["triggers"] = list(t.guard.dispatch_events)
         elif t.guard:
             entry["guard"] = "else" if isinstance(t.guard, ElseGuard) else t.guard.condition
-            entry["decision"] = decision_name(t.source)
+            entry["decision"] = snake_case(t.source)
         if t.actions:
             entry["publications"] = [action.port for action in t.actions]
         elements[f"{classifier}.impl.t{i}"] = entry
@@ -76,6 +76,16 @@ def transition_trace(classifier, instance, machine, dispatch):
     return json.dumps(trace, indent=2) + "\n"
 
 
+def remaining_condition(condition, failed):
+    """After an early return for P, a later 'not P and Q' only needs Q."""
+    if isinstance(condition, ast.BoolOp) and isinstance(condition.op, ast.And):
+        first, *rest = condition.values
+        if (isinstance(first, ast.UnaryOp) and isinstance(first.op, ast.Not)
+                and ast.dump(first.operand) in failed):
+            return rest[0] if len(rest) == 1 else ast.BoolOp(op=ast.And(), values=rest)
+    return condition
+
+
 def decisions(machine, guard_names):
     """Compile decision states into uniquely named functions in guards.py."""
     variables = [v.name for v in machine.variables]
@@ -85,11 +95,12 @@ def decisions(machine, guard_names):
     for state in states:
         exits = [t for t in machine.transitions if t.source == state]
         fallback, = [t for t in exits if isinstance(t.guard, ElseGuard)]
-        method = decision_name(state)
+        method = snake_case(state)
         if method in guard_names:
             raise ValueError(f"Duplicate generated guard: {method}")
         guard_names.add(method)
         lines.extend(["", "", f"def {method}(*, {', '.join(variables)}):"])
+        failed = set()
         for t in [*(t for t in exits if t is not fallback), fallback]:
             if t.actions:
                 result = f"events.{t.actions[0].port.upper()}"
@@ -107,7 +118,9 @@ def decisions(machine, guard_names):
                     raise ValueError(f"Unsupported guard in {state}: {expr}")
                 if isinstance(node, ast.Name) and node.id not in variables:
                     raise ValueError(f"Unknown guard input: {node.id}")
-            lines.extend([f"    if {ast.unparse(tree)}:", f"        return {result}"])
+            condition = remaining_condition(tree.body, failed)
+            lines.extend([f"    if {ast.unparse(condition)}:", f"        return {result}"])
+            failed.add(ast.dump(tree.body))
     return lines
 
 
@@ -120,25 +133,23 @@ class WiringDumper(yaml.SafeDumper):
 
 def port_wiring(features):
     """Translate node-side AADL ports to rpclpy properties."""
-    groups = {}
-    for category, prefix in (("data", "knowledge"), ("event", "event")):
-        for direction in ("in", "out"):
-            key = prefix + direction.title()
-            entries = []
-            for port in features.values():
-                if not isinstance(port, Port) or (port.port_category, port.direction) != (category, direction):
-                    continue
-                if category == "data":
-                    name = str(port.data_type).split("::")[-1]
-                    topic = "/" + re.sub(r"(?<!^)(?=[A-Z])", "_", name).lower()
-                else:
-                    name = topic = port.name
-                entries.append({"property": {
-                    "type": category, "name": name, "class": name if category == "data" else "-",
-                    "topic": topic,
-                }})
-            groups[key] = {"properties": entries or None}
-    return groups
+    groups = {"knowledgeIn": [], "knowledgeOut": [], "eventIn": [], "eventOut": []}
+    for port in features.values():
+        if not isinstance(port, Port):
+            continue
+        if port.port_category == "data":
+            prefix = "knowledge"
+            name = cls = str(port.data_type).split("::")[-1]
+            topic = "/" + snake_case(name)
+        elif port.port_category == "event":
+            prefix, cls = "event", "-"
+            name = topic = port.name
+        else:
+            raise ValueError(f"Unsupported port category: {port.port_category}")
+        groups[prefix + port.direction.title()].append({"property": {
+            "type": port.port_category, "name": name, "class": cls, "topic": topic,
+        }})
+    return {key: {"properties": entries or None} for key, entries in groups.items()}
 
 
 def render_runtime(packages):
@@ -155,6 +166,10 @@ def render_runtime(packages):
     system = by_name["ScrewDetection"].public_types["ScrewDetection"]
     events = {name for name, feature in system.features.items()
               if isinstance(feature, Port) and feature.port_category == "event"}
+    publishers = defaultdict(list)
+    for edge in process.connections:
+        if edge.kind == "port":
+            publishers[edge.destination.component, edge.destination.feature].append(edge.source)
     for instance, part in process.subcomponents.items():
         package_name, classifier = part.component_type.split("::")
         if part.component_implementation is None:
@@ -166,8 +181,8 @@ def render_runtime(packages):
             f"{classifier}.{part.component_implementation}"
         ].behavior
         features = package.public_types[classifier].features
-        role, dispatch, sends = callbacks(machine, features, classifier)
-        traces[f"{classifier}.trace.json"] = transition_trace(classifier, instance, machine, dispatch)
+        role, method, dispatch, sends = callbacks(machine, features, classifier)
+        traces[f"{classifier}.trace.json"] = transition_trace(classifier, instance, machine, role, method)
         wiring[role] = port_wiring(features)
         events.update(dispatch)
         events.update(sends)
@@ -177,9 +192,8 @@ def render_runtime(packages):
             f'            node = {role}(section(ROLE_CONFIG_KEYS["{role}"]), **node_options)',
             "            nodes.append(node)",
         ])
-        for event, (_, method) in dispatch.items():
-            sources = [c.source for c in process.connections if c.kind == "port"
-                       and c.destination.component == instance and c.destination.feature == event]
+        for event in dispatch:
+            sources = publishers[instance, event]
             if {source.feature for source in sources} != {event}:
                 raise ValueError(f"Expected a matching rpclpy topic for {instance}.{event}")
             if any(source.component is None for source in sources):
@@ -197,8 +211,8 @@ def render_runtime(packages):
                         if isinstance(feature, SubprogramAccess) and feature.direction == "provides")
     files["services.py"] = "\n".join([
         header, "", *(f'{name.upper()} = "{name}"' for name in operations),
-        "", "OPERATIONS = frozenset({", *(f"    {name.upper()}," for name in operations),
-        "})", "",
+        "", "OPERATIONS = frozenset((", *(f"    {name.upper()}," for name in operations),
+        "))", "",
     ])
     files["__init__.py"] = header + "\n"
     if len(input_roles) != 1:

@@ -101,6 +101,12 @@ def test_deployment_settings_and_generated_wiring_are_separate():
                 assert "QoS" not in entry["property"]
 
 
+def test_fast_and_portable_yaml_loaders_agree(monkeypatch):
+    config = load_config()
+    monkeypatch.setattr("screw_app.config.SafeLoader", yaml.SafeLoader)
+    assert load_config() == config
+
+
 def test_nodes_have_independent_deployment_settings():
     config = load_config()
     assert "Node_Defaults" not in config

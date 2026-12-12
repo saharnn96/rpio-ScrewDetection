@@ -1,4 +1,5 @@
 import json
+from itertools import product
 from pathlib import Path
 
 from maplek.bindings import guards
@@ -34,3 +35,27 @@ def test_only_fresh_authorized_candidates_can_swap():
     assert guards.check_authorization(**attempt) == "SwapModel"
     for change in (dict(authorized=False), dict(has_candidate=False), dict(acknowledged=True)):
         assert guards.check_authorization(**(attempt | change)) == fallback["to"]
+
+
+def test_retry_preserves_acceptance_priority_and_missing_scores():
+    values = (None, 0.34, 0.35, 0.36)
+    for score, current, retry in product(values, values, (3, 4)):
+        accepted = score is not None and (score < 0.35 or (current is not None and score < current))
+        expected = "plan_rejected" if retry <= 3 else "adaptation_aborted"
+        decision = guards.rescore_window(
+            has_score=score is not None, has_current=current is not None,
+            score=score, current=current, threshold=0.35, retry_count=retry, budget=3)
+        assert decision == ("plan_validated" if accepted else expected)
+
+
+def test_retry_does_not_repeat_the_score_comparisons():
+    comparisons = []
+
+    class Score(float):
+        def __lt__(self, other):
+            comparisons.append(other)
+            return super().__lt__(other)
+
+    assert guards.rescore_window(has_score=True, has_current=True, score=Score(0.4),
+                                 current=0.3, threshold=0.35, retry_count=1, budget=3) == "plan_rejected"
+    assert comparisons == [0.3, 0.35]

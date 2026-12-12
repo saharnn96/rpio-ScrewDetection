@@ -17,7 +17,7 @@ def select_candidate(*, candidates):
 def rescore_window(*, has_score, has_current, score, current, threshold, retry_count, budget):
     if has_score and (has_current and score < current or score < threshold):
         return events.PLAN_VALIDATED
-    if not (has_score and (has_current and score < current or score < threshold)) and retry_count <= budget:
+    if retry_count <= budget:
         return events.PLAN_REJECTED
     return events.ADAPTATION_ABORTED
 

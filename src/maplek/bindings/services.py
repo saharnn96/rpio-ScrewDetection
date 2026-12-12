@@ -15,7 +15,7 @@ SCREEN_COORDS = "screen_coords"
 SET_EXPOSURE = "set_exposure"
 SWAP_MODEL = "swap_model"
 
-OPERATIONS = frozenset({
+OPERATIONS = frozenset((
     ADAPTIVE_MODEL_IDS,
     CAPTURE,
     COORDINATES,
@@ -30,4 +30,4 @@ OPERATIONS = frozenset({
     SCREEN_COORDS,
     SET_EXPOSURE,
     SWAP_MODEL,
-})
+))

@@ -6,6 +6,7 @@ import time
 from rpclpy.node import Node
 
 from maplek import correlation as corr
+from maplek.bindings import events
 
 
 class SensorPublisher(Node):
@@ -19,8 +20,8 @@ class SensorPublisher(Node):
         self._terminals = {}
         self._lock = threading.Lock()
         self.active_model = 1
-        self.register_event_callback(event_key="cycle_completed", callback=self._finish)
-        for topic in ("plan_executed", "adaptation_aborted"):
+        self.register_event_callback(event_key=events.CYCLE_COMPLETED, callback=self._finish)
+        for topic in (events.PLAN_EXECUTED, events.ADAPTATION_ABORTED):
             self.register_event_callback(event_key=topic, callback=self._finish_episode)
 
     def _finish(self, msg):
@@ -39,7 +40,7 @@ class SensorPublisher(Node):
         payload = corr.identity(run_id=self.run_id, cycle_id=corr.uuid.uuid4().hex)
         with self._lock:
             self._cycles[payload["cycle_id"]] = None
-        corr.emit(self, "sensor_data_received", payload,
+        corr.emit(self, events.SENSOR_DATA_RECEIVED, payload,
                   detection_type=detection_type, tcp_pose=tcp_pose)
         return payload["cycle_id"]
 

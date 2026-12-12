@@ -112,6 +112,12 @@ def render_runtime(packages):
             bindings.append(f'            subscribe("{event}", node.{method})')
         lines.extend(decisions(machine))
         files[f"{role.lower()}.py"] = "\n".join(lines) + "\n"
+    system = by_name["ScrewDetection"].public_types["ScrewDetection"]
+    events = sorted(name for name, feature in system.features.items()
+                    if isinstance(feature, Port) and feature.port_category == "event")
+    files["events.py"] = "\n".join([
+        header, "", *(f'{event.upper()} = "{event}"' for event in events), "",
+    ])
     platform = by_name["Managed_Platform"]
     bridge = platform.public_types["RobotBridge"]
     lines = [header, "", *service_constants(bridge.features)]

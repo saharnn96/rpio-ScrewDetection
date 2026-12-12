@@ -34,8 +34,7 @@ import xmlrpc.client
 from xmlrpc.server import SimpleXMLRPCServer
 
 from detection.core import DetectionClasses
-from maplek.bindings import pendant as ports
-from maplek.bindings.analysis import DETECTION_COMPLETED
+from maplek.bindings import events, pendant as ports
 from rpclpy.node import Node
 from maplek.runtime import ServiceClient, subscribe
 from maplek.messages import Detections, FrameRef
@@ -147,7 +146,7 @@ class RobotBridge(Node):
         try:
             self.services = ServiceClient(self)
             # Analysis signals every detection cycle, including those without a swap.
-            subscribe(DETECTION_COMPLETED, self._on_detection)
+            subscribe(events.DETECTION_COMPLETED, self._on_detection)
         except BaseException:
             self.shutdown()
             raise
@@ -173,7 +172,7 @@ class RobotBridge(Node):
             "detection_type": detection_type_string,
             "tcp_pose": tcp_pose,
         }
-        self.publish_event(event_key="sensor_data_received", message=payload)
+        self.publish_event(event_key=events.SENSOR_DATA_RECEIVED, message=payload)
         if not self._done.wait(timeout=self.CYCLE_TIMEOUT_S):
             self._cycle = None
             raise TimeoutError(

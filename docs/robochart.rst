@@ -59,9 +59,9 @@ The five MAPLE-K roles and RobotBridge get their event and Knowledge inputs
 and outputs from their AADL ports. Edit the model to change these ports.
 Edit ``src/maplek/config.yaml`` for transport, logging, observation, adaptation
 and QoS settings. Generation leaves this file untouched.
-``screw_app.config.load_config()`` reads the settings and calls the generated
-``build_wiring()`` in ``bindings/wiring.py``. Each call creates fresh port
-groups so per-port QoS changes stay local to that deployment.
+``screw_app.config.load_config()`` passes ``QoS_Config`` to the generated
+``build_wiring(qos)`` in ``bindings/wiring.py``. Each call creates fresh ports
+and applies the deployment's default QoS or the override for that port.
 
 ``Node_Defaults`` applies to every MAPLE-K role and RobotBridge. The loader
 replaces ``{node}`` in the Redis channel with the node name. To change one

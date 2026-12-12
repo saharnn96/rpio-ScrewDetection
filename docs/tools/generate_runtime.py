@@ -146,34 +146,49 @@ def render_wiring(header, wiring):
     lines = [header, '''from maplek.bindings import events
 
 
-def _knowledge(*ports):
-    entries = [{"property": {"type": "data", "name": name, "class": name, "topic": topic}}
+def _knowledge(ports, overrides, default):
+    entries = [{"property": {"type": "data", "name": name, "class": name, "topic": topic,
+                             "QoS": overrides.get(name, default)}}
                for name, topic in ports]
     return {"properties": entries or None}
 
 
-def _events(*names):
-    entries = [{"property": {"type": "event", "name": name, "class": "-", "topic": name}}
+def _events(names, overrides, default):
+    entries = [{"property": {"type": "event", "name": name, "class": "-", "topic": name,
+                             "QoS": overrides.get(name, default)}}
                for name in names]
     return {"properties": entries or None}
 
 
-def build_wiring():
-    """Build fresh rpclpy port groups for each deployment."""
-    return {''']
+def build_wiring(qos=None):
+    """Build fresh rpclpy port groups with this deployment's QoS settings."""
+    qos = qos or {}
+    default = qos.get("default", 10)
+    wiring = {}
+
+    def add(node, *, knowledge_in=(), knowledge_out=(), event_in=(), event_out=()):
+        overrides = qos.get(node, {})
+        wiring[node] = {
+            "knowledgeIn": _knowledge(knowledge_in, overrides.get("knowledgeIn", {}), default),
+            "knowledgeOut": _knowledge(knowledge_out, overrides.get("knowledgeOut", {}), default),
+            "eventIn": _events(event_in, overrides.get("eventIn", {}), default),
+            "eventOut": _events(event_out, overrides.get("eventOut", {}), default),
+        }
+''']
     for role, groups in wiring.items():
-        lines.append(f'        "{role}_Config": {{')
+        lines.extend(["    add(", f'        "{role}_Config",'])
         for key, entries in groups.items():
-            helper = "_events" if key.startswith("event") else "_knowledge"
-            start = f'            "{key}": {helper}('
-            if len(entries) <= 1:
-                lines.append(start + "".join(entries) + "),")
+            if not entries:
+                continue
+            start = f"        {snake_case(key)}=("
+            if len(entries) == 1:
+                lines.append(f"{start}{entries[0]},),")
             else:
                 lines.append(start)
-                lines.extend(f"                {entry}," for entry in entries)
-                lines.append("            ),")
-        lines.append("        },")
-    return "\n".join([*lines, "    }", ""])
+                lines.extend(f"            {entry}," for entry in entries)
+                lines.append("        ),")
+        lines.append("    )")
+    return "\n".join([*lines, "    return wiring", ""])
 
 
 def render_runtime(packages):

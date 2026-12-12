@@ -24,18 +24,12 @@ def load_config(package="maplek"):
         return config
 
     defaults = config.pop("Node_Defaults", {})
-    qos = config.pop("QoS_Config", {})
-    default_qos = qos.get("default", 10)
-    for node, groups in build_wiring().items():
+    wiring = build_wiring(config.pop("QoS_Config", {}))
+    for node, groups in wiring.items():
         settings = merge({}, defaults, config.get(node, {}))
         redis = settings.get("Logger_Config", {}).get("redis", {})
         if "channel" in redis:
             redis["channel"] = redis["channel"].replace("{node}", node.removesuffix("_Config"))
 
-        for group, ports in groups.items():
-            overrides = qos.get(node, {}).get(group, {})
-            for entry in ports["properties"] or []:
-                port = entry["property"]
-                port["QoS"] = overrides.get(port["name"], default_qos)
         config[node] = settings | groups
     return config

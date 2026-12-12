@@ -99,7 +99,26 @@ def test_deployment_settings_and_generated_wiring_are_separate():
         assert groups.keys().isdisjoint(settings.get(node, {}))
         for group in groups.values():
             for entry in group["properties"] or []:
-                assert "QoS" not in entry["property"]
+                assert entry["property"]["QoS"] == 10
+
+
+def test_generated_qos_overrides_are_scoped_to_node_and_direction():
+    wiring = build_wiring({
+        "default": 3,
+        "Analysis_Config": {"knowledgeIn": {"EntropyHistory": 7}},
+        "Monitor_Config": {"eventOut": {events.OBSERVATION_RECORDED: 5}},
+    })
+
+    def levels(node, group):
+        ports = wiring[node][group]["properties"]
+        return {entry["property"]["name"]: entry["property"]["QoS"] for entry in ports}
+
+    assert levels("Analysis_Config", "knowledgeIn")["EntropyHistory"] == 7
+    assert levels("Analysis_Config", "knowledgeOut")["EntropyHistory"] == 3
+    assert levels("Legitimate_Config", "knowledgeIn")["EntropyHistory"] == 3
+    assert levels("Monitor_Config", "eventOut")[events.OBSERVATION_RECORDED] == 5
+    assert levels("Analysis_Config", "eventIn")[events.OBSERVATION_RECORDED] == 3
+    assert wiring["Monitor_Config"]["knowledgeIn"]["properties"] is None
 
 
 def test_fast_and_portable_yaml_loaders_agree(monkeypatch):

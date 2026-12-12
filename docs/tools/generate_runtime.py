@@ -123,8 +123,8 @@ def decisions(machine, guard_names):
     return lines
 
 
-def port_wiring(features):
-    """Resolve rpclpy port metadata from the AADL features."""
+def port_wiring(features, definitions):
+    """Group a node's ports and share identical definitions across nodes."""
     groups = {"knowledgeIn": [], "knowledgeOut": [], "eventIn": [], "eventOut": []}
     for port in features.values():
         if not isinstance(port, Port):
@@ -132,32 +132,38 @@ def port_wiring(features):
         if port.port_category == "data":
             prefix = "knowledge"
             name = str(port.data_type).split("::")[-1]
-            entry = repr(("data", name, name, "/" + snake_case(name)))
+            topic = snake_case(name)
+            symbol = "_" + topic.upper()
+            entry = repr(("data", name, name, "/" + topic))
         elif port.port_category == "event":
             prefix = "event"
+            symbol = "_" + port.name.upper()
             event = f"events.{port.name.upper()}"
             entry = f"('event', {event}, '-', {event})"
         else:
             raise ValueError(f"Unsupported port category: {port.port_category}")
-        groups[prefix + port.direction.title()].append(entry)
+        if definitions.setdefault(symbol, entry) != entry:
+            raise ValueError(f"Conflicting port definitions for {symbol}")
+        groups[prefix + port.direction.title()].append(symbol)
     return groups
 
 
 def render_wiring(header, wiring):
-    lines = [header, '''from maplek.bindings import events
+    definitions = {}
+    nodes = []
+    for role, features in wiring.items():
+        nodes.append(f'    "{role}_Config": {{')
+        for group, entries in port_wiring(features, definitions).items():
+            ports = ", ".join(entries) + ("," if len(entries) == 1 else "")
+            nodes.append(f'        "{group}": ({ports}),')
+        nodes.append("    },")
 
-# Each port holds (type, name, message class, topic).
-_PORTS = {''']
-    for role, groups in wiring.items():
-        lines.append(f'    "{role}_Config": {{')
-        for group, entries in groups.items():
-            if not entries:
-                lines.append(f'        "{group}": (),')
-            else:
-                lines.append(f'        "{group}": (')
-                lines.extend(f"            {entry}," for entry in entries)
-                lines.append("        ),")
-        lines.append("    },")
+    lines = [
+        header, "from maplek.bindings import events", "",
+        "# Each port holds (type, name, message class, topic).",
+        *(f"{symbol} = {entry}" for symbol, entry in sorted(definitions.items())),
+        "", "_PORTS = {", *nodes,
+    ]
     lines.append('''}
 
 
@@ -216,7 +222,7 @@ def render_runtime(packages):
         features = package.public_types[classifier].features
         role, method, dispatch, sends = callbacks(machine, features, classifier)
         traces[f"{classifier}.trace.json"] = transition_trace(classifier, instance, machine, role, method)
-        wiring[role] = port_wiring(features)
+        wiring[role] = features
         events.update(dispatch)
         events.update(sends)
         guards.extend(decisions(machine, guard_names))
@@ -278,6 +284,6 @@ def render_runtime(packages):
         "    except BaseException:",
         "        shutdown_nodes(nodes)", "        raise", "    return nodes", "",
     ])
-    wiring[bridge] = port_wiring(platform.public_types[bridge].features)
+    wiring[bridge] = platform.public_types[bridge].features
     files["wiring.py"] = render_wiring(header, wiring)
     return files, traces

@@ -11,7 +11,6 @@ otherwise.
 Run: python -m pytest tests/test_observation_trials.py
 """
 import collections
-from contextlib import ExitStack
 import copy
 import json
 import os
@@ -26,6 +25,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from detection.services import CoreServer
+from docs.tools.simulator_coverage import run_case
 from docs.tools.trace_journal import trace_records, trace_trial
 from maplek import messages as m  # noqa: E402
 from maplek.observation_trial import (  # noqa: E402
@@ -127,6 +127,7 @@ def violations(records):
     epoch = records[0]["payload"]["version"]["ref"]["store_epoch"]
     last_time, last_write = 0.0, 0
     starts, ends, emissions, published = {}, set(), collections.defaultdict(int), set()
+    applied = set()
     def key(ref):
         return tuple(ref[f] for f in ("store_epoch", "global_write_sequence", "key"))
     for n, r in enumerate(records, 1):
@@ -167,7 +168,16 @@ def violations(records):
             bad.append(f"{n}: step outside its activation")
         if s["$tag"] == "End":
             ends.add(aid)
-            if "Failed" in json.dumps(s["payload"]["outcome"]):
+            outcome = s["payload"]["outcome"]
+            cause = activation["caused_by"].get("payload", {})
+            delivery = (activation["run_id"], cause.get("activation_id"), cause.get("ordinal"))
+            if outcome_path(outcome) == "Executed/Applied" and cause:
+                applied.add(delivery)
+            # The journal encodes every string reason as Failed, including NotApplied.
+            duplicate = (delivery in applied and outcome_path(outcome) == "Executed/NotApplied"
+                         and outcome["payload"]["payload"]["reason"] ==
+                         {"$tag": "Failed", "payload": "duplicate acknowledged attempt"})
+            if "Failed" in json.dumps(outcome) and not duplicate:
                 bad.append(f"{n}: failed outcome")
         for ref in references(r):
             if key(ref) not in versions:
@@ -356,44 +366,47 @@ class RedisTrialTests(unittest.TestCase):
             self.assertEqual(len(remote), record.record_count)
 
 
-class AbortTrialTests(unittest.TestCase):
-    def abort_trace(self, variants):
-        """One dim frame and either no alternative or a worse alternative."""
+class ScenarioTests(unittest.TestCase):
+    def run_scenario(self, case):
         with tempfile.TemporaryDirectory() as directory:
-            core = simulation._simulated_core(directory)
-            core.camera.drift_after = 0
-            core.detector.ADAPTIVE_MODEL_IDS = variants
-            core.detector.OPTIMAL_BRIGHTNESS = {1: 150.0, 2: 200.0}
-            config = trial_config(load_config(), namespace=fresh_namespace("abort"))
-            config["Adaptation_Config"].update(entropy_window_size=1, max_replans=1)
-            trial = ObservedTrial.open(config, directory, "abort")
-            try:
-                with ExitStack() as stack:
-                    simulation.start_core(stack, core, config)
-                    trial.build()
-                    sensor = simulation.SensorPublisher(driver_config(config), verbose=False)
-                    stack.callback(sensor.shutdown)
-                    sensor.start()
-                    sensor.emit(detection_type="pc_screen", tcp_pose=None)
-                    sensor.wait_idle(timeout=10, failed=trial.failures)
-            except BaseException:
-                trial.abandon()
-                raise
-            trial.finish()
-            self.assertEqual(violations(load(pathlib.Path(directory) / "abort.jsonl")), [])
-            return trace_trial(pathlib.Path(directory) / "abort.trial.json")["coverage"]
+            path = pathlib.Path(directory)
+            trial = run_case(path, case)
+            records = load(path / trial.journal_file)
+            report = trace_trial(path / f"{case}.trial.json")
+            self.assertEqual(violations(records), [])
+            return trial, records, report
 
     def test_no_candidate_transition(self):
-        hits = self.abort_trace((1,))
+        _, _, report = self.run_scenario("no_candidate")
+        hits = report["coverage"]
         self.assertEqual(hits["Adaptation_Plan.impl.t3"], 1)
         self.assertEqual(hits["Adaptation_Execute.impl.t0"], 0)
 
     def test_rejection_retry_and_budget_transitions(self):
-        hits = self.abort_trace((1, 2))
+        _, _, report = self.run_scenario("retry")
+        hits = report["coverage"]
         self.assertEqual(hits["Adaptation_Legitimate.impl.t2"], 1)
         self.assertEqual(hits["Adaptation_Plan.impl.t1"], 1)
         self.assertEqual(hits["Adaptation_Legitimate.impl.t3"], 1)
         self.assertEqual(hits["Adaptation_Execute.impl.t0"], 0)
+
+    def test_acknowledged_validation_is_not_applied_twice(self):
+        trial, records, report = self.run_scenario("redelivery")
+        self.assertEqual(trial.scenario["final_model"], 2)
+        hits = report["coverage"]
+        self.assertEqual([hits[f"Adaptation_Execute.impl.t{i}"] for i in range(4)], [2, 1, 1, 1])
+        activations = report["activations"]
+        replay, = [a for a in activations.values() if "redelivery_of" in a]
+        self.assertEqual(activations[replay["redelivery_of"]]["outcome"], "Executed/Applied")
+        self.assertEqual(replay["outcome"], "Executed/NotApplied")
+        self.assertEqual(replay["publications"], [])
+        self.assertEqual(replay["services"], [])
+        with self.assertRaisesRegex(ValueError, "duplicate cause"):
+            trace_records(records, trial.epoch)
+        trigger = step(records[replay["lines"][0] - 1])["payload"]["trigger"]
+        trigger["payload"]["message"]["attempt_id"]["payload"] = "unrelated"
+        with self.assertRaisesRegex(ValueError, "same validation"):
+            trace_records(records, trial.epoch, redelivery=trial.scenario["redelivery"])
 
 
 class Failing:

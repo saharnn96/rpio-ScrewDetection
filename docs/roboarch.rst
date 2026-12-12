@@ -76,8 +76,24 @@ shows ``anomaly_detected`` followed by ``cycle_completed``. The checker infers
 paths from triggers and ordered events and rejects ambiguous matches.
 Guard inputs are tested separately.
 
-Run ``uv run --locked pytest tests`` to check the links. The following tests
-identify which paths each scenario exercises.
+Simulator coverage
+------------------
+
+Run all four scenarios in a fresh directory to check all 18 transitions::
+
+   uv run --locked python -m docs.tools.simulator_coverage build/coverage
+
+``coverage.json`` lists the combined counts. Each scenario keeps its own
+journal, trial record and trace. The command fails if a transition is missing.
+
+The standard run uses 24 ticks. The other scenarios use one dim frame,
+a one-frame window and one retry. In the redelivery scenario the simulator
+captures ``plan_validated`` on the local rpclpy bus. After the swap completes,
+it sends the same envelope again. Execute reads the acknowledged command
+and returns ``Executed/NotApplied``. The trace links this activation to the
+first with ``redelivery_of``. Ordinary trials still reject duplicate causes.
+
+Run ``uv run --locked pytest tests`` to check the links.
 
 .. list-table::
    :header-rows: 1
@@ -91,8 +107,8 @@ identify which paths each scenario exercises.
      - Plan t3
    * - ``test_rejection_retry_and_budget_transitions``
      - Legitimate t2 and t3, Plan t1
-   * - ``test_only_fresh_authorized_candidates_can_swap``
-     - Execute t1, checked by the guard test only
+   * - ``test_acknowledged_validation_is_not_applied_twice``
+     - Execute t1 after a successful swap
 
 The simulator tests live in ``tests/test_observation_trials.py``.
 ``tests/test_callback_guards.py`` exercises decision boundaries.

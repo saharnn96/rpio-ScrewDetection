@@ -63,7 +63,29 @@ def event_routes(process, roles):
     return routes
 
 
-def trace_records(records, epoch):
+def check_redelivery(records, original, replay):
+    """Prove that the second delivery read the first swap's acknowledgement and did no work."""
+    first = [records[n - 1]["payload"] for n in original["lines"]]
+    second = [records[n - 1]["payload"] for n in replay["lines"]]
+    if (original["outcome"] != "Executed/Applied" or replay["outcome"] != "Executed/NotApplied"
+            or first[0]["step"] != second[0]["step"]):
+        raise ValueError("Expected the same validation after a successful swap")
+    if [p.get("step", {}).get("$tag") for p in second] != ["Start", "Read", "Read", "Read", "End"]:
+        raise ValueError("Unexpected activity on validation redelivery")
+    reads = {p["step"]["payload"]["key"]: p["knowledge"]["payload"] for p in second[1:-1]}
+    verdict = next(p["knowledge"]["payload"] for p in first
+                   if p.get("step", {}).get("$tag") == "Read" and p["step"]["payload"]["key"] == "LegitResult")
+    applied = first[-1]["step"]["payload"]["outcome"]["payload"]["payload"]
+    command, = [p["version"] for p in first if p.get("version", {}).get("ref") == applied["effect"]]
+    acknowledgement = command["value"]["payload"]
+    attempt = first[0]["step"]["payload"]["trigger"]["payload"]["message"]["attempt_id"]
+    if (reads != {"LegitResult": verdict, "CandidateModel": applied["plan"], "ActionCommand": applied["effect"]}
+            or not acknowledgement["effect_acknowledged"] or not acknowledgement["attempt_id"]
+            or attempt != {"$tag": "Some", "payload": acknowledgement["attempt_id"]}):
+        raise ValueError("Redelivery did not read the acknowledged attempt")
+
+
+def trace_records(records, epoch, *, redelivery=None):
     """Match interleaved activations by identity, never by adjacency or wall time."""
     packages = {p["name"]: p for p in json.loads((AADL / "model.aadl.json").read_text())["packages"]}
     paths, features, callbacks, traces, roles = {}, {}, {}, {}, {}
@@ -82,6 +104,7 @@ def trace_records(records, epoch):
 
     coverage = Counter({t: 0 for choices in paths.values() for path in choices.values() for t in path})
     pending, activations, setup = {}, {}, {}
+    original = replay = None
     routes = event_routes(packages["Adaptation"]["public_implementations"]["Adaptation.impl"], roles)
 
     for line, record in enumerate(records, 1):
@@ -122,9 +145,17 @@ def trace_records(records, epoch):
             if cause["$tag"] == "Some":
                 emission = cause["payload"]
                 key = (emission["activation_id"], emission["ordinal"], role)
-                if key not in pending:
+                if key in pending:
+                    topic = pending.pop(key)
+                    if emission == redelivery:
+                        original = aid
+                elif (emission == redelivery and original and not replay
+                      and activations[original]["role"] == role
+                      and activations[original].get("outcome") == "Executed/Applied"):
+                    topic = activations[original]["trigger"]
+                    replay = aid
+                else:
                     raise ValueError(f"Line {line}: missing or duplicate cause for {role}")
-                topic = pending.pop(key)
             elif cause["$tag"] == "None":
                 topic, = [name for (sender, name), targets in routes.items() if not sender and role in targets]
             else:
@@ -169,6 +200,11 @@ def trace_records(records, epoch):
             raise ValueError(f"Line {line}: unknown phase {kind}")
     if pending or not activations or any("transitions" not in a for a in activations.values()):
         raise ValueError("Incomplete callback trace or undelivered internal publication")
+    if redelivery is not None:
+        if not replay:
+            raise ValueError("Missing validation redelivery")
+        check_redelivery(records, activations[original], activations[replay])
+        activations[replay]["redelivery_of"] = original
     return {"traces": traces, "coverage": dict(coverage), "setup_lines": setup, "activations": activations}
 
 
@@ -183,8 +219,10 @@ def trace_trial(path):
     records = [json.loads(line) for line in journal.splitlines()]
     if len(records) != trial["record_count"]:
         raise ValueError("Journal record count mismatch")
+    scenario = trial["scenario"]
+    redelivery = scenario["redelivery"] if scenario.get("name") == "redelivery" else None
     return {"trial": path.name, "sha256": trial["sha256"], "model_sha256": fingerprint,
-            **trace_records(records, trial["epoch"])}
+            **trace_records(records, trial["epoch"], redelivery=redelivery)}
 
 
 if __name__ == "__main__":

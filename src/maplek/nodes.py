@@ -27,7 +27,6 @@ a reachable redis server (127.0.0.1:6379 - see config.yaml; never use
 "localhost", which stalls ~21s per connection on Windows).
 """
 
-import contextlib
 import logging
 import os
 import threading
@@ -48,7 +47,8 @@ from maplek.plan import Plan
 from maplek.legitimate import Legitimate
 from maplek.execute import Execute
 from maplek.policy import DEFAULT_ADAPTATION
-from maplek.bindings.roles import build_roles
+from maplek.bindings.roles import ROLE_NAMES, build_roles
+from maplek.runtime import shutdown_nodes
 from maplek import correlation as corr
 
 
@@ -107,25 +107,15 @@ def build_nodes(config, **node_options):
         return config[key]
 
     section("RobotBridge")
-    nodes = []
-
-    def create(cls):
-        node = cls(section(cls.__name__), **node_options)
-        nodes.append(node)
-        for param, value in adaptation.items():
-            if hasattr(cls, param):
-                setattr(node, param, value)
-        return node
-
+    nodes = build_roles({name: section(name) for name in ROLE_NAMES}, **node_options)
     try:
-        build_roles(create)
+        for node in nodes:
+            for param, value in adaptation.items():
+                if hasattr(type(node), param):
+                    setattr(node, param, value)
         for node in nodes:
             node.start()
     except BaseException:
-        # A partial build must not leave constructed nodes listening or
-        # holding their clients.
-        for node in reversed(nodes):
-            with contextlib.suppress(Exception):
-                node.shutdown()
+        shutdown_nodes(nodes)
         raise
     return nodes

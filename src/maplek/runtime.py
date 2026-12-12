@@ -1,6 +1,7 @@
 """On failure, unobserved callbacks log and return so the listener keeps running.
 Observed callbacks re-raise so rpclpy records the failure in the journal.
 """
+import contextlib
 import functools
 import json
 from concurrent.futures import Future
@@ -24,6 +25,13 @@ def safe_callback(fn):
             if self._observation is not None:
                 raise
     return wrapper
+
+
+def shutdown_nodes(nodes):
+    """Release every constructed node while preserving the original startup error."""
+    for node in reversed(nodes):
+        with contextlib.suppress(Exception):
+            node.shutdown()
 
 
 def subscribe(event_key, callback):

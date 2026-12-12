@@ -23,27 +23,17 @@ def serve_core(bus, directory, ready, stop):
 
 
 def serve_role(role, config, policy, ready, stop):
-    node = None
-
-    def create(cls):
-        nonlocal node
-        if cls.__name__ != role:
-            return None
-        node = cls(config)
+    node, = build_roles({role: config})
+    try:
         for name, value in policy.items():
             if hasattr(type(node), name):
                 setattr(node, name, value)
-        return node
-
-    try:
-        build_roles(create)
         node.start()
         ready.set()
         if not stop.wait(90):
             raise TimeoutError(f"{role} did not receive shutdown")
     finally:
-        if node is not None:
-            node.shutdown()
+        node.shutdown()
 
 
 class ProcessBoundaryTests(unittest.TestCase):

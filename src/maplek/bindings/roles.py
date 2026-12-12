@@ -6,21 +6,42 @@ from maplek.legitimate import Legitimate
 from maplek.execute import Execute
 from maplek.runtime import subscribe
 
-ROLE_TYPES = (Monitor, Analysis, Plan, Legitimate, Execute,)
+
+def build_monitor(create):
+    node = create(Monitor)
+    subscribe("sensor_data_received", node.monitor)
+    return node
 
 
-def register_subscriptions(node):
-    match node:
-        case Monitor():
-            subscribe("sensor_data_received", node.monitor)
-        case Analysis():
-            subscribe("observation_recorded", node.analysis)
-        case Plan():
-            subscribe("anomaly_detected", node.planner)
-            subscribe("plan_rejected", node.planner)
-        case Legitimate():
-            subscribe("plan_generated", node.legitimizer)
-        case Execute():
-            subscribe("plan_validated", node.executer)
-        case _:
-            raise TypeError(f"Unknown MAPLE-K role: {type(node).__name__}")
+def build_analysis(create):
+    node = create(Analysis)
+    subscribe("observation_recorded", node.analysis)
+    return node
+
+
+def build_plan(create):
+    node = create(Plan)
+    subscribe("anomaly_detected", node.planner)
+    subscribe("plan_rejected", node.planner)
+    return node
+
+
+def build_legitimate(create):
+    node = create(Legitimate)
+    subscribe("plan_generated", node.legitimizer)
+    return node
+
+
+def build_execute(create):
+    node = create(Execute)
+    subscribe("plan_validated", node.executer)
+    return node
+
+
+ROLE_BUILDERS = {
+    Monitor: build_monitor,
+    Analysis: build_analysis,
+    Plan: build_plan,
+    Legitimate: build_legitimate,
+    Execute: build_execute,
+}

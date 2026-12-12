@@ -99,13 +99,14 @@ def render_runtime(packages):
         lines = [header, "",
                  *service_constants(features), "",
                  *(f'{event.upper()} = "{event}"' for event in sorted(sends))]
-        bindings.append(f"        case {role}():")
+        bindings.extend(["", "", f"def build_{role.lower()}(create):", f"    node = create({role})"])
         for event, (_, method) in dispatch.items():
             sources = {c.source.feature for c in process.connections if c.kind == "port"
                        and c.destination.component == instance and c.destination.feature == event}
             if sources != {event}:
                 raise ValueError(f"Expected a matching rpclpy topic for {instance}.{event}")
-            bindings.append(f'            subscribe("{event}", node.{method})')
+            bindings.append(f'    subscribe("{event}", node.{method})')
+        bindings.append("    return node")
         lines.extend(decisions(machine))
         files[f"{role.lower()}.py"] = "\n".join(lines) + "\n"
     platform = by_name["Managed_Platform"]
@@ -122,8 +123,7 @@ def render_runtime(packages):
         header,
         *(f"from maplek.{role.lower()} import {role}" for role in roles),
         "from maplek.runtime import subscribe",
-        "", "ROLE_TYPES = (" + ", ".join(roles) + ",)", "", "",
-        "def register_subscriptions(node):", "    match node:", *bindings,
-        "        case _:", '            raise TypeError(f"Unknown MAPLE-K role: {type(node).__name__}")', "",
+        *bindings, "", "", "ROLE_BUILDERS = {",
+        *(f"    {role}: build_{role.lower()}," for role in roles), "}", "",
     ])
     return files

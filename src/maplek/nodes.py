@@ -48,7 +48,7 @@ from maplek.plan import Plan
 from maplek.legitimate import Legitimate
 from maplek.execute import Execute
 from maplek.policy import DEFAULT_ADAPTATION
-from maplek.bindings.roles import ROLE_TYPES, register_subscriptions
+from maplek.bindings.roles import ROLE_BUILDERS
 from maplek import correlation as corr
 
 
@@ -100,18 +100,22 @@ def build_nodes(config, **node_options):
                          f"valid: {sorted(DEFAULT_ADAPTATION)}")
 
     run_id = corr.uuid.uuid4().hex
-    for name in [*(role.__name__ for role in ROLE_TYPES), "RobotBridge"]:
+    for name in [*(role.__name__ for role in ROLE_BUILDERS), "RobotBridge"]:
         key = f"{name}_Config"
         config[key] = {**(config.get(key) or {}), "run_id": run_id}
     nodes = []
+
+    def create(cls):
+        node = cls(config[f"{cls.__name__}_Config"], **node_options)
+        nodes.append(node)
+        for param, value in adaptation.items():
+            if hasattr(cls, param):
+                setattr(node, param, value)
+        return node
+
     try:
-        for cls in ROLE_TYPES:
-            node = cls(config.get(f"{cls.__name__}_Config"), **node_options)
-            nodes.append(node)
-            for param in DEFAULT_ADAPTATION:
-                if hasattr(type(node), param):
-                    setattr(node, param, adaptation[param])
-            register_subscriptions(node)
+        for build in ROLE_BUILDERS.values():
+            build(create)
         for node in nodes:
             node.start()
     except BaseException:

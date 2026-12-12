@@ -24,7 +24,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
 from rpclpy.node import Node  # noqa: E402
 
-from maplek.bindings.roles import register_subscriptions
+from maplek.bindings.roles import ROLE_BUILDERS
 from maplek import correlation as corr  # noqa: E402
 from maplek import messages as m  # noqa: E402
 from maplek.nodes import (  # noqa: E402
@@ -120,15 +120,12 @@ class UnobservedLoop(unittest.TestCase):
         server = CoreServer(self.section, self.core).start()
         self.addCleanup(server.shutdown)
         self.recorder = self.node(Recorder)
-        self.monitor = self.node(Monitor)
-        self.analysis = self.node(Analysis)
+        roles = {cls: build(self.node) for cls, build in ROLE_BUILDERS.items()}
+        self.monitor, self.analysis = roles[Monitor], roles[Analysis]
+        self.plan, self.legit, self.execute = roles[Plan], roles[Legitimate], roles[Execute]
         self.analysis.entropy_window_size = 1
         self.analysis.entropy_threshold = 0.5
-        self.plan, self.legit, self.execute = (self.node(Plan), self.node(Legitimate),
-                                               self.node(Execute))
-
-        for role in (self.monitor, self.analysis, self.plan, self.legit, self.execute):
-            register_subscriptions(role)
+        for role in roles.values():
             role.event_manager.stop()
 
     def node(self, cls):

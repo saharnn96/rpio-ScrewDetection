@@ -5,7 +5,7 @@ import tempfile
 import unittest
 
 from detection.services import CoreServer
-from maplek.bindings.roles import ROLE_TYPES, register_subscriptions
+from maplek.bindings.roles import ROLE_BUILDERS
 from maplek.observation_trial import ObservedTrial, driver_config, fresh_namespace, trial_config
 from screw_app.simulation import SensorPublisher, _load_managing_config, _simulated_core
 
@@ -23,18 +23,25 @@ def serve_core(bus, directory, ready, stop):
 
 
 def serve_role(role, config, policy, ready, stop):
-    node = role(config)
-    try:
+    node = None
+
+    def create(cls):
+        nonlocal node
+        node = cls(config)
         for name, value in policy.items():
             if hasattr(type(node), name):
                 setattr(node, name, value)
-        register_subscriptions(node)
+        return node
+
+    try:
+        ROLE_BUILDERS[role](create)
         node.start()
         ready.set()
         if not stop.wait(90):
             raise TimeoutError(f"{role.__name__} did not receive shutdown")
     finally:
-        node.shutdown()
+        if node is not None:
+            node.shutdown()
 
 
 class ProcessBoundaryTests(unittest.TestCase):
@@ -53,7 +60,7 @@ class ProcessBoundaryTests(unittest.TestCase):
                    "Observation_Config": {"namespace": trial.namespace}}
             workers = []
             resources = [(serve_core, (bus, str(Path(directory) / "frames")))]
-            for role in ROLE_TYPES:
+            for role in ROLE_BUILDERS:
                 section = config[f"{role.__name__}_Config"]
                 section["run_id"] = trial.namespace
                 resources.append((serve_role, (role, section, config["Adaptation_Config"])))

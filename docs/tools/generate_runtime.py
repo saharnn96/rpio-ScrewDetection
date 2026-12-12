@@ -154,20 +154,19 @@ def render_wiring(header, wiring):
     body = []
     for role, features in wiring.items():
         groups = port_wiring(features, definitions)
-        body.extend(["", f'    node_qos = qos.get("{role}_Config", {{}})'])
-        for group, ports in groups.items():
-            if ports:
-                body.append(f'    {snake_case(group)} = node_qos.get("{group}")')
-        body.append(f'    wiring["{role}_Config"] = {{')
+        body.extend([
+            "",
+            f'    node_qos = qos.get("{role}_Config", {{}})',
+            f'    node = wiring["{role}_Config"] = {{}}',
+        ])
         for group, ports in groups.items():
             if not ports:
-                body.append(f'        "{group}": {{"properties": None}},')
+                body.append(f'    node["{group}"] = {{"properties": None}}')
                 continue
-            body.append(f'        "{group}": {{"properties": [')
-            overrides = snake_case(group)
-            body.extend(f"            _port({port}, {overrides})," for port in ports)
-            body.append("        ]},")
-        body.append("    }")
+            body.append(f'    overrides = node_qos.get("{group}")')
+            body.append(f'    node["{group}"] = {{"properties": [')
+            body.extend(f"        _port({port})," for port in ports)
+            body.append("    ]}")
 
     return "\n".join([
         header, "from maplek.bindings import events", "",
@@ -180,7 +179,7 @@ def render_wiring(header, wiring):
         '    default = qos.get("default", 10)',
         "    wiring = {}",
         "",
-        "    def _port(template, overrides):",
+        "    def _port(template):",
         '        level = overrides.get(template["name"], default) if overrides else default',
         '        return {"property": {**template, "QoS": level}}',
         *body, "    return wiring", "",

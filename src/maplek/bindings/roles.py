@@ -1,5 +1,4 @@
 """Generated from the screw-detection AADL bundle by docs/tools/check_robochart.py."""
-from operator import attrgetter
 from uuid import uuid4
 
 from maplek.monitor import Monitor
@@ -11,20 +10,20 @@ from maplek.runtime import shutdown_nodes, subscribe
 
 SUBSCRIPTIONS = {
     Monitor: (
-        ("sensor_data_received", attrgetter(Monitor.monitor.__name__)),
+        ("sensor_data_received", Monitor.monitor.__get__),
     ),
     Analysis: (
-        ("observation_recorded", attrgetter(Analysis.analysis.__name__)),
+        ("observation_recorded", Analysis.analysis.__get__),
     ),
     Plan: (
-        ("anomaly_detected", attrgetter(Plan.planner.__name__)),
-        ("plan_rejected", attrgetter(Plan.planner.__name__)),
+        ("anomaly_detected", Plan.planner.__get__),
+        ("plan_rejected", Plan.planner.__get__),
     ),
     Legitimate: (
-        ("plan_generated", attrgetter(Legitimate.legitimizer.__name__)),
+        ("plan_generated", Legitimate.legitimizer.__get__),
     ),
     Execute: (
-        ("plan_validated", attrgetter(Execute.executer.__name__)),
+        ("plan_validated", Execute.executer.__get__),
     ),
 }
 
@@ -46,8 +45,8 @@ def build_roles(config, *, only=None, run_id=None, **node_options):
                 continue
             node = role(section(f"{role.__name__}_Config"), **node_options)
             nodes.append(node)
-            for event, bound_callback in subscriptions:
-                subscribe(event, bound_callback(node))
+            for event, bind_callback in subscriptions:
+                subscribe(event, bind_callback(node))
     except BaseException:
         shutdown_nodes(nodes)
         raise

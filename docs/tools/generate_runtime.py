@@ -165,7 +165,7 @@ def render_wiring(header, wiring):
                 continue
             body.append(f'        "{group}": {{"properties": [')
             overrides = snake_case(group)
-            body.extend(f"            _port({port}, {overrides}, default)," for port in ports)
+            body.extend(f"            _port({port}, {overrides})," for port in ports)
             body.append("        ]},")
         body.append("    }")
 
@@ -174,15 +174,15 @@ def render_wiring(header, wiring):
         "# Shared rpclpy properties. Each deployment adds QoS to a fresh copy.",
         *(f"{symbol} = {entry}" for symbol, entry in sorted(definitions.items())),
         "", "",
-        "def _port(template, overrides, default):",
-        '    level = overrides.get(template["name"], default) if overrides else default',
-        '    return {"property": {**template, "QoS": level}}',
-        "", "",
         "def build_wiring(qos=None):",
         '    """Build fresh rpclpy port groups with this deployment\'s QoS settings."""',
         "    qos = qos or {}",
         '    default = qos.get("default", 10)',
         "    wiring = {}",
+        "",
+        "    def _port(template, overrides):",
+        '        level = overrides.get(template["name"], default) if overrides else default',
+        '        return {"property": {**template, "QoS": level}}',
         *body, "    return wiring", "",
     ])
 

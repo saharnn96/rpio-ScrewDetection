@@ -24,16 +24,15 @@ _RUNNING_AVG_ENTROPY = {'type': 'data', 'name': 'RunningAvgEntropy', 'class': 'R
 _SENSOR_DATA_RECEIVED = {'type': 'event', 'name': events.SENSOR_DATA_RECEIVED, 'class': '-', 'topic': events.SENSOR_DATA_RECEIVED}
 
 
-def _port(template, overrides, default):
-    level = overrides.get(template["name"], default) if overrides else default
-    return {"property": {**template, "QoS": level}}
-
-
 def build_wiring(qos=None):
     """Build fresh rpclpy port groups with this deployment's QoS settings."""
     qos = qos or {}
     default = qos.get("default", 10)
     wiring = {}
+
+    def _port(template, overrides):
+        level = overrides.get(template["name"], default) if overrides else default
+        return {"property": {**template, "QoS": level}}
 
     node_qos = qos.get("Monitor_Config", {})
     knowledge_out = node_qos.get("knowledgeOut")
@@ -42,18 +41,18 @@ def build_wiring(qos=None):
     wiring["Monitor_Config"] = {
         "knowledgeIn": {"properties": None},
         "knowledgeOut": {"properties": [
-            _port(_FRAME_REF, knowledge_out, default),
-            _port(_ACTIVE_MODEL, knowledge_out, default),
-            _port(_ENTROPY_HISTORY, knowledge_out, default),
-            _port(_RUNNING_AVG_ENTROPY, knowledge_out, default),
-            _port(_IN_PLANNING, knowledge_out, default),
-            _port(_REPLANNING_COUNTER, knowledge_out, default),
+            _port(_FRAME_REF, knowledge_out),
+            _port(_ACTIVE_MODEL, knowledge_out),
+            _port(_ENTROPY_HISTORY, knowledge_out),
+            _port(_RUNNING_AVG_ENTROPY, knowledge_out),
+            _port(_IN_PLANNING, knowledge_out),
+            _port(_REPLANNING_COUNTER, knowledge_out),
         ]},
         "eventIn": {"properties": [
-            _port(_SENSOR_DATA_RECEIVED, event_in, default),
+            _port(_SENSOR_DATA_RECEIVED, event_in),
         ]},
         "eventOut": {"properties": [
-            _port(_OBSERVATION_RECORDED, event_out, default),
+            _port(_OBSERVATION_RECORDED, event_out),
         ]},
     }
 
@@ -64,25 +63,25 @@ def build_wiring(qos=None):
     event_out = node_qos.get("eventOut")
     wiring["Analysis_Config"] = {
         "knowledgeIn": {"properties": [
-            _port(_FRAME_REF, knowledge_in, default),
-            _port(_ACTIVE_MODEL, knowledge_in, default),
-            _port(_ENTROPY_HISTORY, knowledge_in, default),
-            _port(_IN_PLANNING, knowledge_in, default),
+            _port(_FRAME_REF, knowledge_in),
+            _port(_ACTIVE_MODEL, knowledge_in),
+            _port(_ENTROPY_HISTORY, knowledge_in),
+            _port(_IN_PLANNING, knowledge_in),
         ]},
         "knowledgeOut": {"properties": [
-            _port(_DETECTIONS, knowledge_out, default),
-            _port(_ENTROPY_HISTORY, knowledge_out, default),
-            _port(_RUNNING_AVG_ENTROPY, knowledge_out, default),
-            _port(_IN_PLANNING, knowledge_out, default),
-            _port(_REPLANNING_COUNTER, knowledge_out, default),
+            _port(_DETECTIONS, knowledge_out),
+            _port(_ENTROPY_HISTORY, knowledge_out),
+            _port(_RUNNING_AVG_ENTROPY, knowledge_out),
+            _port(_IN_PLANNING, knowledge_out),
+            _port(_REPLANNING_COUNTER, knowledge_out),
         ]},
         "eventIn": {"properties": [
-            _port(_OBSERVATION_RECORDED, event_in, default),
+            _port(_OBSERVATION_RECORDED, event_in),
         ]},
         "eventOut": {"properties": [
-            _port(_DETECTION_COMPLETED, event_out, default),
-            _port(_ANOMALY_DETECTED, event_out, default),
-            _port(_CYCLE_COMPLETED, event_out, default),
+            _port(_DETECTION_COMPLETED, event_out),
+            _port(_ANOMALY_DETECTED, event_out),
+            _port(_CYCLE_COMPLETED, event_out),
         ]},
     }
 
@@ -93,21 +92,21 @@ def build_wiring(qos=None):
     event_out = node_qos.get("eventOut")
     wiring["Plan_Config"] = {
         "knowledgeIn": {"properties": [
-            _port(_ACTIVE_MODEL, knowledge_in, default),
-            _port(_REPLANNING_COUNTER, knowledge_in, default),
-            _port(_IN_PLANNING, knowledge_in, default),
+            _port(_ACTIVE_MODEL, knowledge_in),
+            _port(_REPLANNING_COUNTER, knowledge_in),
+            _port(_IN_PLANNING, knowledge_in),
         ]},
         "knowledgeOut": {"properties": [
-            _port(_IN_PLANNING, knowledge_out, default),
-            _port(_CANDIDATE_MODEL, knowledge_out, default),
+            _port(_IN_PLANNING, knowledge_out),
+            _port(_CANDIDATE_MODEL, knowledge_out),
         ]},
         "eventIn": {"properties": [
-            _port(_ANOMALY_DETECTED, event_in, default),
-            _port(_PLAN_REJECTED, event_in, default),
+            _port(_ANOMALY_DETECTED, event_in),
+            _port(_PLAN_REJECTED, event_in),
         ]},
         "eventOut": {"properties": [
-            _port(_PLAN_GENERATED, event_out, default),
-            _port(_ADAPTATION_ABORTED, event_out, default),
+            _port(_PLAN_GENERATED, event_out),
+            _port(_ADAPTATION_ABORTED, event_out),
         ]},
     }
 
@@ -118,24 +117,24 @@ def build_wiring(qos=None):
     event_out = node_qos.get("eventOut")
     wiring["Legitimate_Config"] = {
         "knowledgeIn": {"properties": [
-            _port(_CANDIDATE_MODEL, knowledge_in, default),
-            _port(_RUNNING_AVG_ENTROPY, knowledge_in, default),
-            _port(_REPLANNING_COUNTER, knowledge_in, default),
-            _port(_ENTROPY_HISTORY, knowledge_in, default),
-            _port(_IN_PLANNING, knowledge_in, default),
+            _port(_CANDIDATE_MODEL, knowledge_in),
+            _port(_RUNNING_AVG_ENTROPY, knowledge_in),
+            _port(_REPLANNING_COUNTER, knowledge_in),
+            _port(_ENTROPY_HISTORY, knowledge_in),
+            _port(_IN_PLANNING, knowledge_in),
         ]},
         "knowledgeOut": {"properties": [
-            _port(_LEGIT_RESULT, knowledge_out, default),
-            _port(_REPLANNING_COUNTER, knowledge_out, default),
-            _port(_IN_PLANNING, knowledge_out, default),
+            _port(_LEGIT_RESULT, knowledge_out),
+            _port(_REPLANNING_COUNTER, knowledge_out),
+            _port(_IN_PLANNING, knowledge_out),
         ]},
         "eventIn": {"properties": [
-            _port(_PLAN_GENERATED, event_in, default),
+            _port(_PLAN_GENERATED, event_in),
         ]},
         "eventOut": {"properties": [
-            _port(_PLAN_VALIDATED, event_out, default),
-            _port(_PLAN_REJECTED, event_out, default),
-            _port(_ADAPTATION_ABORTED, event_out, default),
+            _port(_PLAN_VALIDATED, event_out),
+            _port(_PLAN_REJECTED, event_out),
+            _port(_ADAPTATION_ABORTED, event_out),
         ]},
     }
 
@@ -146,24 +145,24 @@ def build_wiring(qos=None):
     event_out = node_qos.get("eventOut")
     wiring["Execute_Config"] = {
         "knowledgeIn": {"properties": [
-            _port(_LEGIT_RESULT, knowledge_in, default),
-            _port(_CANDIDATE_MODEL, knowledge_in, default),
-            _port(_ACTION_COMMAND, knowledge_in, default),
-            _port(_FRAME_REF, knowledge_in, default),
-            _port(_DETECTIONS, knowledge_in, default),
+            _port(_LEGIT_RESULT, knowledge_in),
+            _port(_CANDIDATE_MODEL, knowledge_in),
+            _port(_ACTION_COMMAND, knowledge_in),
+            _port(_FRAME_REF, knowledge_in),
+            _port(_DETECTIONS, knowledge_in),
         ]},
         "knowledgeOut": {"properties": [
-            _port(_ACTIVE_MODEL, knowledge_out, default),
-            _port(_ACTION_COMMAND, knowledge_out, default),
-            _port(_ENTROPY_HISTORY, knowledge_out, default),
-            _port(_RUNNING_AVG_ENTROPY, knowledge_out, default),
-            _port(_IN_PLANNING, knowledge_out, default),
+            _port(_ACTIVE_MODEL, knowledge_out),
+            _port(_ACTION_COMMAND, knowledge_out),
+            _port(_ENTROPY_HISTORY, knowledge_out),
+            _port(_RUNNING_AVG_ENTROPY, knowledge_out),
+            _port(_IN_PLANNING, knowledge_out),
         ]},
         "eventIn": {"properties": [
-            _port(_PLAN_VALIDATED, event_in, default),
+            _port(_PLAN_VALIDATED, event_in),
         ]},
         "eventOut": {"properties": [
-            _port(_PLAN_EXECUTED, event_out, default),
+            _port(_PLAN_EXECUTED, event_out),
         ]},
     }
 
@@ -173,15 +172,15 @@ def build_wiring(qos=None):
     event_out = node_qos.get("eventOut")
     wiring["RobotBridge_Config"] = {
         "knowledgeIn": {"properties": [
-            _port(_DETECTIONS, knowledge_in, default),
-            _port(_FRAME_REF, knowledge_in, default),
+            _port(_DETECTIONS, knowledge_in),
+            _port(_FRAME_REF, knowledge_in),
         ]},
         "knowledgeOut": {"properties": None},
         "eventIn": {"properties": [
-            _port(_DETECTION_COMPLETED, event_in, default),
+            _port(_DETECTION_COMPLETED, event_in),
         ]},
         "eventOut": {"properties": [
-            _port(_SENSOR_DATA_RECEIVED, event_out, default),
+            _port(_SENSOR_DATA_RECEIVED, event_out),
         ]},
     }
     return wiring

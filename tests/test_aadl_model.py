@@ -142,6 +142,8 @@ def test_shared_event_has_independent_properties_per_node_and_deployment():
     output = wiring["Monitor_Config"]["eventOut"]["properties"][0]["property"]
     receiver = wiring["Analysis_Config"]["eventIn"]["properties"][0]["property"]
     expected = output.copy()
+    custom = build_wiring({"default": 0})
+    assert custom["Monitor_Config"]["eventOut"]["properties"][0]["property"] == expected | {"QoS": 0}
     output.update(topic="custom", QoS=0)
     assert receiver == expected
     assert build_wiring()["Monitor_Config"]["eventOut"]["properties"][0]["property"] == expected

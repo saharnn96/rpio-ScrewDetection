@@ -57,6 +57,15 @@ Edit ``src/maplek/config.yaml`` for transport, logging, observation, adaptation
 and QoS settings. Generation leaves this file untouched. At startup,
 ``screw_app.config.load_config()`` combines these settings with the wiring.
 
+``Node_Defaults`` applies to every MAPLE-K role and RobotBridge. The loader
+replaces ``{node}`` in the Redis channel with the node name. To change one
+setting, add a top-level section for that node. For example, this changes
+only Monitor's log level and keeps all other logging settings::
+
+   Monitor_Config:
+     Logger_Config:
+       log_level: DEBUG
+
 To override the default QoS of 10 for one port, specify its node, port
 group and name in ``config.yaml``::
 

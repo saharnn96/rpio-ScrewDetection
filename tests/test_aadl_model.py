@@ -52,27 +52,46 @@ def test_deployment_settings_and_generated_wiring_are_separate():
     assert set(wiring) == {role + "_Config" for role, _ in node_interfaces(model_packages())}
     for node, groups in wiring.items():
         assert set(groups) == {"knowledgeIn", "knowledgeOut", "eventIn", "eventOut"}
-        assert groups.keys().isdisjoint(settings[node])
+        assert groups.keys().isdisjoint(settings["Node_Defaults"])
+        assert groups.keys().isdisjoint(settings.get(node, {}))
         for group in groups.values():
             for entry in group["properties"] or []:
                 assert "QoS" not in entry["property"]
 
 
-def test_deployment_overrides_apply_only_to_the_selected_ports(tmp_path, monkeypatch):
+def test_nodes_have_independent_deployment_settings():
+    config = load_config()
+    assert "Node_Defaults" not in config
+    expected = load_config()
+    config["Monitor_Config"]["Knowledge_Config"]["db"] = 123
+    config["Monitor_Config"]["Logger_Config"]["redis"]["channel"] = "custom"
+    for role, _ in node_interfaces(model_packages()):
+        if role != "Monitor":
+            assert config[role + "_Config"] == expected[role + "_Config"]
+    assert load_config() == expected
+
+
+def test_deployment_overrides_apply_only_to_selected_nodes_and_ports(tmp_path, monkeypatch):
     settings = yaml.safe_load((ROOT / "src/maplek/config.yaml").read_text())
     settings["QoS_Config"] = {
         "default": 5,
         "Monitor_Config": {"eventIn": {"sensor_data_received": 7}},
         "RobotBridge_Config": {"knowledgeIn": {"FrameRef": 9}},
     }
-    settings["Monitor_Config"]["Message_Manager_Config"]["port"] = 6789
+    settings["Monitor_Config"] = {"Message_Manager_Config": {"port": 6789}}
+    settings["RobotBridge_Config"] = {"Logger_Config": {"redis": {"channel": "pendant"}}}
     (tmp_path / "config.yaml").write_text(yaml.safe_dump(settings))
     monkeypatch.setattr("screw_app.config.files", lambda pkg: tmp_path if pkg == "maplek"
                         else ROOT / "src/maplek/bindings")
     config = load_config()
-    assert config["Monitor_Config"]["Message_Manager_Config"]["port"] == 6789
+    defaults = settings["Node_Defaults"]
+    assert config["Monitor_Config"]["Message_Manager_Config"] == {
+        **defaults["Message_Manager_Config"], "port": 6789}
     assert config["Monitor_Config"]["eventIn"]["properties"][0]["property"]["QoS"] == 7
     bridge = config["RobotBridge_Config"]
+    assert bridge["Message_Manager_Config"] == defaults["Message_Manager_Config"]
+    assert bridge["Logger_Config"]["redis"] == {**defaults["Logger_Config"]["redis"], "channel": "pendant"}
+    assert config["Monitor_Config"]["Logger_Config"]["redis"]["channel"] == "Monitor:logs"
     assert bridge["eventOut"]["properties"][0]["property"]["QoS"] == 5
     assert {p["property"]["name"]: p["property"]["QoS"] for p in bridge["knowledgeIn"]["properties"]} == {
         "Detections": 5, "FrameRef": 9}

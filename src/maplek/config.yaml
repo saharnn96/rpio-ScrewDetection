@@ -37,7 +37,12 @@ Adaptation_Config:
 Observation_Config:
   loop: [screw_detection]
 
-Monitor_Config:
+# All nodes in bindings/wiring.yaml inherit these settings.
+# Override individual values at the top level, for example
+# Monitor_Config:
+#   Logger_Config:
+#     log_level: DEBUG
+Node_Defaults:
   Logger_Config:
     log_level: INFO
     logger_type: redis
@@ -46,150 +51,19 @@ Monitor_Config:
     file:
       filename: MAPLE.log
     redis:
-      host: 127.0.0.1
-      port: 6379
-      channel: Monitor:logs
+      host: &redis_host 127.0.0.1
+      port: &redis_port 6379
+      channel: "{node}:logs"
   Event_Manager_Config:
     protocol: redis
-    host: 127.0.0.1
-    port: 6379
+    host: *redis_host
+    port: *redis_port
   Message_Manager_Config:
     protocol: redis
-    host: 127.0.0.1
-    port: 6379
+    host: *redis_host
+    port: *redis_port
   Knowledge_Config:
     knowledge_type: redis
-    host: 127.0.0.1
-    port: 6379
-    db: 0
-
-Analysis_Config:
-  Logger_Config:
-    log_level: INFO
-    logger_type: redis
-    format: "%(asctime)s [%(levelname)s] %(name)s: %(message)s"
-    terminal: {}
-    file:
-      filename: MAPLE.log
-    redis:
-      host: 127.0.0.1
-      port: 6379
-      channel: Analysis:logs
-  Event_Manager_Config:
-    protocol: redis
-    host: 127.0.0.1
-    port: 6379
-  Message_Manager_Config:
-    protocol: redis
-    host: 127.0.0.1
-    port: 6379
-  Knowledge_Config:
-    knowledge_type: redis
-    host: 127.0.0.1
-    port: 6379
-    db: 0
-
-Plan_Config:
-  Logger_Config:
-    log_level: INFO
-    logger_type: redis
-    format: "%(asctime)s [%(levelname)s] %(name)s: %(message)s"
-    terminal: {}
-    file:
-      filename: MAPLE.log
-    redis:
-      host: 127.0.0.1
-      port: 6379
-      channel: Plan:logs
-  Event_Manager_Config:
-    protocol: redis
-    host: 127.0.0.1
-    port: 6379
-  Message_Manager_Config:
-    protocol: redis
-    host: 127.0.0.1
-    port: 6379
-  Knowledge_Config:
-    knowledge_type: redis
-    host: 127.0.0.1
-    port: 6379
-    db: 0
-
-Legitimate_Config:
-  Logger_Config:
-    log_level: INFO
-    logger_type: redis
-    format: "%(asctime)s [%(levelname)s] %(name)s: %(message)s"
-    terminal: {}
-    file:
-      filename: MAPLE.log
-    redis:
-      host: 127.0.0.1
-      port: 6379
-      channel: Legitimate:logs
-  Event_Manager_Config:
-    protocol: redis
-    host: 127.0.0.1
-    port: 6379
-  Message_Manager_Config:
-    protocol: redis
-    host: 127.0.0.1
-    port: 6379
-  Knowledge_Config:
-    knowledge_type: redis
-    host: 127.0.0.1
-    port: 6379
-    db: 0
-
-Execute_Config:
-  Logger_Config:
-    log_level: INFO
-    logger_type: redis
-    format: "%(asctime)s [%(levelname)s] %(name)s: %(message)s"
-    terminal: {}
-    file:
-      filename: MAPLE.log
-    redis:
-      host: 127.0.0.1
-      port: 6379
-      channel: Execute:logs
-  Event_Manager_Config:
-    protocol: redis
-    host: 127.0.0.1
-    port: 6379
-  Message_Manager_Config:
-    protocol: redis
-    host: 127.0.0.1
-    port: 6379
-  Knowledge_Config:
-    knowledge_type: redis
-    host: 127.0.0.1
-    port: 6379
-    db: 0
-
-# The UR-pendant XML-RPC bridge (bridge.py) - only wired by real_main.py.
-RobotBridge_Config:
-  Logger_Config:
-    log_level: INFO
-    logger_type: redis
-    format: "%(asctime)s [%(levelname)s] %(name)s: %(message)s"
-    terminal: {}
-    file:
-      filename: MAPLE.log
-    redis:
-      host: 127.0.0.1
-      port: 6379
-      channel: RobotBridge:logs
-  Event_Manager_Config:
-    protocol: redis
-    host: 127.0.0.1
-    port: 6379
-  Message_Manager_Config:
-    protocol: redis
-    host: 127.0.0.1
-    port: 6379
-  Knowledge_Config:
-    knowledge_type: redis
-    host: 127.0.0.1
-    port: 6379
+    host: *redis_host
+    port: *redis_port
     db: 0

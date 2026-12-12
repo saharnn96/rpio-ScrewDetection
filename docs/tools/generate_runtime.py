@@ -157,16 +157,15 @@ def render_wiring(header, wiring):
         body.extend(["", f'    node_qos = qos.get("{role}_Config", {{}})'])
         for group, ports in groups.items():
             if ports:
-                body.append(f'    {snake_case(group)} = node_qos.get("{group}", {{}})')
+                body.append(f'    {snake_case(group)} = node_qos.get("{group}")')
         body.append(f'    wiring["{role}_Config"] = {{')
         for group, ports in groups.items():
             if not ports:
                 body.append(f'        "{group}": {{"properties": None}},')
                 continue
             body.append(f'        "{group}": {{"properties": [')
-            for port in ports:
-                level = f'{snake_case(group)}.get({port}["name"], default)'
-                body.append(f'            {{"property": {{**{port}, "QoS": {level}}}}},')
+            overrides = snake_case(group)
+            body.extend(f"            _port({port}, {overrides}, default)," for port in ports)
             body.append("        ]},")
         body.append("    }")
 
@@ -174,6 +173,10 @@ def render_wiring(header, wiring):
         header, "from maplek.bindings import events", "",
         "# Shared rpclpy properties. Each deployment adds QoS to a fresh copy.",
         *(f"{symbol} = {entry}" for symbol, entry in sorted(definitions.items())),
+        "", "",
+        "def _port(template, overrides, default):",
+        '    level = overrides.get(template["name"], default) if overrides else default',
+        '    return {"property": {**template, "QoS": level}}',
         "", "",
         "def build_wiring(qos=None):",
         '    """Build fresh rpclpy port groups with this deployment\'s QoS settings."""',

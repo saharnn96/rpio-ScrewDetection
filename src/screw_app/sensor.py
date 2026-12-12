@@ -2,6 +2,7 @@
 import json
 import threading
 import time
+from uuid import uuid4
 
 from rpclpy.node import Node
 
@@ -16,7 +17,7 @@ class SensorPublisher(Node):
     def __init__(self, config=None, verbose=True):
         super().__init__(config=config, verbose=verbose)
         self._name = "Sensor"
-        self.run_id = (config or {}).get("run_id") or corr.uuid.uuid4().hex
+        self.run_id = (config or {}).get("run_id") or uuid4().hex
         self._cycles = {}
         self._terminals = {}
         self._lock = threading.Lock()
@@ -38,7 +39,7 @@ class SensorPublisher(Node):
                 self._terminals[(data["cycle_id"], data["episode_id"])] = data.get("model_id")
 
     def emit(self, detection_type, tcp_pose):
-        payload = corr.identity(run_id=self.run_id, cycle_id=corr.uuid.uuid4().hex)
+        payload = corr.identity(run_id=self.run_id, cycle_id=uuid4().hex)
         with self._lock:
             self._cycles[payload["cycle_id"]] = None
         corr.emit(self, events.SENSOR_DATA_RECEIVED, payload,

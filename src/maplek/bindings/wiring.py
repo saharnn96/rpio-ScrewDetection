@@ -1,4 +1,4 @@
-"""Generated from the screw-detection AADL bundle by docs/tools/check_robochart.py."""
+"""Generated from AADL by docs/tools/check_robochart.py --write-python. Do not edit."""
 from maplek.bindings import events
 
 # Each port holds (type, name, message class, topic).
@@ -122,17 +122,6 @@ _PORTS = {
 }
 
 
-def _group(ports, overrides, default):
-    entries = [
-        {"property": {
-            "type": kind, "name": name, "class": message_class, "topic": topic,
-            "QoS": overrides.get(name, default),
-        }}
-        for kind, name, message_class, topic in ports
-    ]
-    return {"properties": entries or None}
-
-
 def build_wiring(qos=None):
     """Build fresh rpclpy port groups with this deployment's QoS settings."""
     qos = qos or {}
@@ -140,9 +129,16 @@ def build_wiring(qos=None):
     wiring = {}
 
     for node, groups in _PORTS.items():
-        overrides = qos.get(node, {})
-        wiring[node] = {
-            group: _group(ports, overrides.get(group, {}), default)
-            for group, ports in groups.items()
-        }
+        node_qos = qos.get(node, {})
+        wiring[node] = {}
+        for group, ports in groups.items():
+            overrides = node_qos.get(group, {})
+            entries = [
+                {"property": {
+                    "type": kind, "name": name, "class": message_class, "topic": topic,
+                    "QoS": overrides.get(name, default),
+                }}
+                for kind, name, message_class, topic in ports
+            ]
+            wiring[node][group] = {"properties": entries or None}
     return wiring

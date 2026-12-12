@@ -1,12 +1,18 @@
-"""Analysis callback for the screw-detection MAPLE-K loop."""
-from rpclpy.utils import timeit_callback
-from maplek.messages import FrameRef, Detections, EntropyHistory, RunningAvgEntropy, ActiveModel, InPlanning, ReplanningCounter
-from maplek import correlation as corr
+"""Handwritten Analysis callback for the screw-detection MAPLE-K loop."""
+from uuid import uuid4
+
 from rpio_observation.outcomes import Anomaly, Nominal
 from rpclpy.node import Node
-from maplek.runtime import ServiceClient, safe_callback
+from rpclpy.utils import timeit_callback
+
+from maplek import correlation as corr
 from maplek.bindings import events, guards, services
+from maplek.messages import (
+    ActiveModel, Detections, EntropyHistory, FrameRef, InPlanning, ReplanningCounter,
+    RunningAvgEntropy,
+)
 from maplek.policy import DEFAULT_ADAPTATION
+from maplek.runtime import ServiceClient, safe_callback
 
 
 class Analysis(Node):
@@ -68,7 +74,7 @@ class Analysis(Node):
         episode_id = ""
         if anomaly:
             self.service_started("SV-04")
-            episode_id = corr.uuid.uuid4().hex
+            episode_id = uuid4().hex
             corr.stamp(in_planning, frame_ref, episode_id=episode_id)
             # A terminal rejection may retain R+1. Only a NEW episode resets it.
             counter = corr.stamp(ReplanningCounter(), in_planning)
@@ -81,7 +87,7 @@ class Analysis(Node):
                       evidence={"history": hist, "average": run_avg, "counter": counter})
             self.service_completed("SV-04")
         corr.emit(self, events.CYCLE_COMPLETED, det_msg, evidence={"result": det_msg},
-                             episode_id=episode_id)
+                  episode_id=episode_id)
         return Anomaly(run_avg) if anomaly else Nominal()
 
     def update_window(self, frame_ref, model_id, screw_entropy):

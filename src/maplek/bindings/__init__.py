@@ -1,1 +1,1 @@
-"""Generated from the screw-detection AADL bundle by docs/tools/check_robochart.py."""
+"""Generated from AADL by docs/tools/check_robochart.py --write-python. Do not edit."""

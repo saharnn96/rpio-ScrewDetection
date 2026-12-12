@@ -15,24 +15,22 @@ import copy
 import json
 import logging
 import pathlib
-import sys
 import types
 import unittest
 import uuid
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+from rpclpy.node import Node
 
-from rpclpy.node import Node  # noqa: E402
-
-from maplek.bindings.roles import build_roles
-from maplek import correlation as corr  # noqa: E402
-from maplek import messages as m  # noqa: E402
-from maplek.nodes import (  # noqa: E402
-    Analysis, Execute, Legitimate, Monitor, Plan, build_nodes)
+from detection.core import ScrewDetectionCore
 from detection.services import CoreServer
-from detection.core import ScrewDetectionCore  # noqa: E402
+from maplek import correlation as corr
+from maplek import messages as m
+from maplek.bindings.roles import ADAPTATION_CONFIG_KEY, INPUT_CONFIG_KEY, ROLE_CONFIG_KEYS
+from maplek.nodes import Analysis, Execute, Legitimate, Monitor, Plan, build_nodes
 from screw_app.bridge import RobotBridge
-from screw_app.simulation import SensorPublisher, validate_simulation_profile  # noqa: E402
+from screw_app.config import load_config
+from screw_app.sensor import SensorPublisher
+from screw_app.simulation import validate_simulation_profile
 
 TOPICS = ("sensor_data_received", "observation_recorded", "detection_completed",
           "anomaly_detected", "cycle_completed", "plan_generated", "plan_rejected",
@@ -120,19 +118,22 @@ class UnobservedLoop(unittest.TestCase):
         server = CoreServer(self.section, self.core).start()
         self.addCleanup(server.shutdown)
         self.recorder = self.node(Recorder)
-        config = {f"{role.__name__}_Config": copy.deepcopy(self.section)
-                  for role in (Monitor, Analysis, Plan, Legitimate, Execute)}
-        nodes = build_roles(config, run_id=self.section["run_id"])
-        for node in nodes:
+        config = self.local_config()
+        config[ADAPTATION_CONFIG_KEY] = {"entropy_window_size": 1, "entropy_threshold": 0.5}
+        self.nodes = build_nodes(config, run_id=self.section["run_id"])
+        for node in self.nodes:
             self.addCleanup(node.shutdown)
-            node.start()
-        roles = {type(node): node for node in nodes}
+            node.event_manager.stop()
+        roles = {type(node): node for node in self.nodes}
         self.monitor, self.analysis = roles[Monitor], roles[Analysis]
         self.plan, self.legit, self.execute = roles[Plan], roles[Legitimate], roles[Execute]
-        self.analysis.entropy_window_size = 1
-        self.analysis.entropy_threshold = 0.5
-        for role in roles.values():
-            role.event_manager.stop()
+
+    def local_config(self):
+        """Keep the generated ports and use the recorder's private rpclpy transport."""
+        config = load_config()
+        for key in ROLE_CONFIG_KEYS.values():
+            config[key].update(copy.deepcopy(self.section))
+        return config
 
     def node(self, cls):
         node = cls(copy.deepcopy(self.section))
@@ -155,7 +156,7 @@ class UnobservedLoop(unittest.TestCase):
             role.event_manager.stop()
 
     def knowledge(self, cls):
-        return self.monitor.read_knowledge(cls)
+        return self.recorder.read_knowledge(cls)
 
     def begin(self, cycle="cycle-1"):
         context = corr.identity(cycle_id=cycle)
@@ -166,15 +167,29 @@ class UnobservedLoop(unittest.TestCase):
 
 class ContractTests(UnobservedLoop):
     def test_nodes_are_unobserved(self):
-        for node in (self.monitor, self.analysis, self.plan, self.legit, self.execute):
+        for node in self.nodes:
             self.assertIsNone(node._observation)
             self.assertIs(node.observation_failed, False)
             self.assertIsNone(node.service_started("SV-01"))
 
+    def test_rpclpy_subscriptions_match_aadl_dispatch(self):
+        aadl = pathlib.Path(__file__).resolve().parents[1] / "models/aadl"
+        expected = []
+        for path in aadl.glob("*.trace.json"):
+            for edge in json.loads(path.read_text())["elements"].values():
+                expected.extend((topic, edge["callback"]) for topic in edge.get("triggers", []))
+
+        registered = []
+        for node in self.nodes:
+            callbacks = node.event_manager.event_callbacks
+            inputs = node.config["eventIn"]["properties"] or []
+            self.assertCountEqual(callbacks, [entry["property"]["topic"] for entry in inputs])
+            for topic, callback in callbacks.items():
+                self.assertIs(callback.__self__, node)
+                registered.append((topic, callback.__qualname__))
+        self.assertCountEqual(registered, expected)
+
     def test_full_causal_chain_and_effect(self):
-        # rpclpy's unobserved read of a key nobody wrote raises, so seed the
-        # "previous command" Execute looks up (an observed read returns None).
-        self.monitor.write_knowledge(m.ActionCommand())
         anomaly = self.begin()
         self.deliver(self.plan, "anomaly_detected", anomaly)
         proposal = self.event("plan_generated")
@@ -204,7 +219,7 @@ class ContractTests(UnobservedLoop):
     def test_distinct_candidate_after_model_two(self):
         active = m.ActiveModel()
         active.model_id = 2
-        self.monitor.write_knowledge(active)
+        self.recorder.write_knowledge(active)
         self.core.entropies[2] = 0.9
         self.begin()
         self.deliver(self.plan, "anomaly_detected", self.event("anomaly_detected"))
@@ -237,7 +252,7 @@ class ContractTests(UnobservedLoop):
         self.assertTrue(self.knowledge(m.LegitResult).is_legit)
         current = self.knowledge(m.RunningAvgEntropy)
         current.value = 0.05
-        self.monitor.write_knowledge(current)
+        self.recorder.write_knowledge(current)
         self.core.entropies[2] = 0.1
         self.deliver(self.legit, "plan_generated", self.event("plan_generated"))
         self.assertTrue(self.knowledge(m.LegitResult).is_legit)
@@ -276,19 +291,18 @@ class ContractTests(UnobservedLoop):
 
     def test_run_and_request_identity(self):
         old_run = self.section["run_id"]
-        config = {"Adaptation_Config": {}}
-        for role in ("Monitor", "Analysis", "Plan", "Legitimate", "Execute"):
-            config[f"{role}_Config"] = copy.deepcopy(self.section)
-        built = build_nodes(config)
-        self.addCleanup(lambda: [node.shutdown() for node in built])
-        self.assertNotEqual(old_run, config["Monitor_Config"]["run_id"])
-        sensor = self.node(lambda _: SensorPublisher(config["Monitor_Config"], verbose=False))
+        config = self.local_config()
+        for node in build_nodes(config):
+            self.addCleanup(node.shutdown)
+        section = config[INPUT_CONFIG_KEY]
+        self.assertNotEqual(old_run, section["run_id"])
+        sensor = self.node(lambda _: SensorPublisher(section, verbose=False))
         one = sensor.emit("pc_screen", {})
         two = sensor.emit("pc_screen", {})
         self.assertNotEqual(one, two)
         sensed = [p for k, p in self.events if k == "sensor_data_received"]
         self.assertEqual([p["cycle_id"] for p in sensed], [one, two])
-        self.assertEqual({p["run_id"] for p in sensed}, {config["Monitor_Config"]["run_id"]})
+        self.assertEqual({p["run_id"] for p in sensed}, {section["run_id"]})
 
     def test_sensor_waits_for_the_matching_terminal_in_either_order(self):
         sensor = self.node(SensorPublisher)
@@ -311,7 +325,7 @@ class ContractTests(UnobservedLoop):
         bridge = self.node(RobotBridge)
         bridge.CYCLE_TIMEOUT_S = 0.02
         previous = corr.stamp(m.Detections(), cycle_id="previous")
-        self.analysis.write_knowledge(previous)
+        self.recorder.write_knowledge(previous)
 
         def reply(message):
             request = json.loads(message)

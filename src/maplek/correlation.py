@@ -9,9 +9,10 @@ provenance fields to the message; :func:`emit` only builds the business
 payload and names the publication's evidence objects.
 """
 import json
-import uuid
 
 FIELDS = ("run_id", "cycle_id", "episode_id", "attempt_id")
+
+
 def identity(source=None, **changes):
     if isinstance(source, str):
         source = json.loads(source)

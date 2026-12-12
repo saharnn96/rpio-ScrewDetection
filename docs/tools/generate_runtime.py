@@ -7,8 +7,8 @@ import re
 from robotransform.aadl.model import ElseGuard, Port, Send, SubprogramAccess
 from trace_journal import model_digest
 
-# Implementation bindings for the five entry states. The model supplies
-# the dispatch ports, publications, component instances and their order.
+# AADL entry state -> handwritten rpclpy node and callback in src/maplek/.
+# The model supplies the triggers, publications, instances and their order.
 CALLBACKS = {
     "CaptureFrame": ("Monitor", "monitor"),
     "DetectFrame": ("Analysis", "analysis"),
@@ -161,17 +161,6 @@ _PORTS = {''']
     lines.append('''}
 
 
-def _group(ports, overrides, default):
-    entries = [
-        {"property": {
-            "type": kind, "name": name, "class": message_class, "topic": topic,
-            "QoS": overrides.get(name, default),
-        }}
-        for kind, name, message_class, topic in ports
-    ]
-    return {"properties": entries or None}
-
-
 def build_wiring(qos=None):
     """Build fresh rpclpy port groups with this deployment's QoS settings."""
     qos = qos or {}
@@ -179,11 +168,18 @@ def build_wiring(qos=None):
     wiring = {}
 
     for node, groups in _PORTS.items():
-        overrides = qos.get(node, {})
-        wiring[node] = {
-            group: _group(ports, overrides.get(group, {}), default)
-            for group, ports in groups.items()
-        }
+        node_qos = qos.get(node, {})
+        wiring[node] = {}
+        for group, ports in groups.items():
+            overrides = node_qos.get(group, {})
+            entries = [
+                {"property": {
+                    "type": kind, "name": name, "class": message_class, "topic": topic,
+                    "QoS": overrides.get(name, default),
+                }}
+                for kind, name, message_class, topic in ports
+            ]
+            wiring[node][group] = {"properties": entries or None}
     return wiring
 ''')
     return "\n".join(lines)
@@ -192,7 +188,7 @@ def build_wiring(qos=None):
 def render_runtime(packages):
     by_name = {package.name: package for package in packages}
     process = by_name["Adaptation"].public_implementations["Adaptation.impl"]
-    header = '"""Generated from the screw-detection AADL bundle by docs/tools/check_robochart.py."""'
+    header = '"""Generated from AADL by docs/tools/check_robochart.py --write-python. Do not edit."""'
     files = {}
     traces = {}
     wiring = {}
@@ -259,8 +255,9 @@ def render_runtime(packages):
     files["roles.py"] = "\n".join([
         header, "from uuid import uuid4", "",
         "from maplek.bindings import events",
-        *(f"from maplek.{role.lower()} import {role}" for role in roles),
         "from maplek.runtime import shutdown_nodes, subscribe",
+        "", "# Handwritten rpclpy nodes in model order.",
+        *(f"from maplek.{role.lower()} import {role}" for role in roles),
         "",
         f"ROLES = {roles!r}",
         f'MODEL_SHA256 = "{model_digest(traces)}"',
@@ -270,7 +267,7 @@ def render_runtime(packages):
         f'ADAPTATION_CONFIG_KEY = "{process.type_name}_Config"',
         "", "",
         "def build_roles(config, *, only=None, run_id=None, **node_options):",
-        '    """Construct and wire the roles configured for this process, in model order."""',
+        '    """Bind the selected nodes to their modelled triggers before build_nodes starts them."""',
         "    if run_id is None:", "        run_id = uuid4().hex", "",
         "    def section(key):",
         '        config[key] = {**(config.get(key) or {}), "run_id": run_id}',

@@ -8,61 +8,46 @@ watches and adapts it. The same MAPLE-K logic runs against a fake
 camera/robot/model (laptop), the light box (real camera, mocked robot), or
 the full field deployment — only the composition root changes.
 
-The original code under `screw_detection/` is kept as a read-only parity
-reference and is not modified.
+The original code under `screw_detection/` serves as a read-only parity
+reference.
 
 ---
 
-## Architecture
+## Where to make changes
 
-```
-   ┌──────────────────────────────────────────────────────┐
-   │  MANAGING SYSTEM              src/maplek/       │
-   │  The five rpclpy Nodes: Monitor, Analysis, Plan,     │  one module per node
-   │  Legitimate, Execute. Knowledge classes (the K).     │  messages.py
-   │  Adaptation policy (thresholds, window, candidate).  │  config.yaml
-   │  Events/knowledge ride on rpclpy + redis (127.0.0.1).│
-   └───────────────┬───────────────────▲──────────────────┘
-                   │ probes: capture(), detect(),
-                   │         score_window(), log_knowledge()
-                   │ effectors: swap_model()
-   ┌───────────────▼───────────────────┴──────────────────┐
-   │  MANAGED SYSTEM               src/detection/        │
-   │  ScrewDetectionCore (application primitives +        │  core.py
-   │  coordinate transforms + the probe/effector surface).│
-   │  Hardware adapters:                                  │  adapters/sim.py
-   │    Simulated / Real / Lightbox                       │  adapters/real.py
-   │  Deployment facts (robot IP, ports, model paths).    │  adapters/lightbox.py
-   │                                                      │  config.yaml
-   └──────────────────────────────────────────────────────┘
+[RoboArch](roboarch.rst) → [RoboChart](robochart.rst) → [AADL](aadl.rst)
+→ **generated Python** in `src/maplek/bindings/`. Regenerating replaces
+the files in this directory. The handwritten callbacks live one level up.
 
-   Composition roots wire the two systems together:
-     simulation.py     sim adapters, timed ticks           (no hardware)
-     lightbox_main.py  real camera + mocked robot, ticks   (light box)
-     real_main.py      real adapters + bridge.py           (field)
+| Change | Edit |
+|---|---|
+| Components, ports and connections | `models/roboarch/` |
+| Triggers, guards and publications | The callback refinements in `models/roboarch/components/*.rct` |
+| What a callback does with its inputs | The role module in `src/maplek/` |
+| Shared Knowledge records | `src/maplek/messages.py` and the corresponding model types |
+| Transport, logging, QoS and policy values | `src/maplek/config.yaml` |
+| Detection, coordinates or hardware access | `src/detection/core.py` and `src/detection/adapters/` |
+| Sensor ticks or pendant XML-RPC calls | `src/screw_app/sensor.py` or `src/screw_app/bridge.py` |
 
-   bridge.py sits at the boundary: the UR pendant's synchronous XML-RPC
-   contract (port 50000, same method surface as the original server) mapped
-   onto the async event bus. It is neither an adapter (it is inbound, not
-   outbound) nor a node of the loop (it exists only for the pendant).
-```
+For example, the generated `build_roles()` subscribes `Analysis.analysis`
+to `observation_recorded`. The handwritten callback requests detection
+through rpclpy, writes `Detections` to Knowledge and publishes
+`detection_completed`. It passes the window statistics and policy values
+to the generated `evaluate_window()` guard to decide whether to start planning.
 
-**Debug rule of thumb:** adaptation logic bug → the corresponding node module in `src/maplek/`.
-Wrong detection or coordinate math → `src/detection/core.py` or an adapter.
-Camera / robot / model not talking → `src/detection/adapters/` only.
-Pendant call failing → `bridge.py` (grep `xmlrpc_errors.log` for the
-`[rpc:xxxxxxxx]` id shown on the pendant).
+The three entry points in `src/screw_app/` select the adapters.
+`simulation.py` uses simulated hardware, `lightbox_main.py` uses a real camera
+with a simulated robot, and `real_main.py` serves the robot pendant.
+For a pendant error, look up its `[rpc:xxxxxxxx]` ID in `xmlrpc_errors.log`.
 
 ---
 
-## Prerequisites (all modes)
+## Prerequisites
 
-1. Python 3.11 or later and `uv sync --locked` (see [installation](installation.rst) for the Adaptive Platform prerequisite).
-2. A **redis server on `127.0.0.1:6379`** — the MAPLE-K nodes, knowledge
-   store and dashboard all run over it. Any recent redis works with zero
-   configuration (`sudo apt install redis-server`, or
-   `docker run -d -p 6379:6379 redis`). Keep every host set to `127.0.0.1`,
-   not `localhost` — on Windows the IPv6 fallback adds ~21 s per connection.
+Use Python 3.11 or later and `uv sync --locked` (see [installation](installation.rst)).
+The dashboard deployments use Redis at `127.0.0.1:6379` by default.
+For a local run without Redis, use `uv run screw-detection-sim --observe OUT`
+with a fresh output directory.
 
 ---
 
@@ -186,31 +171,31 @@ rolling frames is consistent with what Analyze measured live — mirroring how
 the real LEGITIMATE region works — and after the drift model 2 strictly
 beats model 1, so the swap is accepted.
 
-The bus is never simulated: events and knowledge go through rpclpy + redis
-in every mode. Event dispatch is asynchronous (pub/sub listener threads),
-which is why the loop tests wait for events instead of assuming one emit
-runs the whole chain inline.
+Every mode uses rpclpy for events, shared Knowledge and service messages.
+Observed simulation uses the synchronous LocalBus and in-memory Knowledge
+by default. With `--redis HOST:PORT` it uses Redis and asynchronous event
+delivery. The sensor waits for the matching cycle and adaptation events.
 
 ---
 
 ## What the MAPLE-K loop does per cycle
 
-| Phase | Node | Reads (knowledge) | Writes (knowledge) | Publishes |
-|---|---|---|---|---|
-| **M** Monitor | `Monitor.monitor` | `ActiveModel` | `FrameRef` | `observation_recorded` |
-| **A** Analyze | `Analysis.analysis` | `FrameRef`, `ActiveModel`, `EntropyHistory`, `InPlanning` | `Detections`, `EntropyHistory`, `RunningAvgEntropy`, `InPlanning` | `detection_completed` (every cycle), `anomaly_detected` (only if avg > threshold + not already adapting) |
-| **P** Plan | `Plan.planner` | `ActiveModel`, `ReplanningCounter` | `CandidateModel` | `plan_generated` |
-| **L** Legitimate | `Legitimate.legitimizer` | `CandidateModel`, `RunningAvgEntropy`, frame references in `EntropyHistory` | `LegitResult`, `ReplanningCounter` | `plan_validated` on accept, `plan_rejected` on reject (with `max_replans` guard) |
-| **E** Execute | `Execute.executer` | `LegitResult`, `FrameRef`, `Detections` | `ActionCommand`, `ActiveModel`, `EntropyHistory` (reset), `InPlanning=False` | `plan_executed` |
-| **K** Knowledge | (shared) | — | `knowledge_log.csv` appended per swap | — |
+| Role | Handwritten callback | Responsibility |
+|---|---|---|
+| Monitor | `Monitor.monitor` | Ask the core to capture a frame and store its reference. |
+| Analysis | `Analysis.analysis` | Report detections, update the entropy window and signal anomalies. |
+| Plan | `Plan.planner` | Propose another model or abort if none is available. |
+| Legitimate | `Legitimate.legitimizer` | Rescore the same frames, then accept, retry or abort. |
+| Execute | `Execute.executer` | Apply an authorised swap once, record the acknowledgement and reset the window. |
+
+Knowledge is the shared rpclpy store. Monitor seeds it at startup. The
+five nodes use `read_knowledge()` and `write_knowledge()` for records such
+as `FrameRef`, `CandidateModel` and `ActionCommand`. The generated port
+table in `src/maplek/bindings/wiring.py` lists each role's inputs and outputs.
 
 The adaptation parameters each node uses (window, threshold, candidate id,
 budget) come from `Adaptation_Config` in `src/maplek/config.yaml`,
 applied by `build_nodes()`.
-
-The model generates event and Knowledge ports in
-`src/maplek/bindings/wiring.py`. At startup, `load_config()` combines
-them with deployment settings and QoS from `src/maplek/config.yaml`.
 
 ---
 

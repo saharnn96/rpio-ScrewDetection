@@ -1,12 +1,15 @@
-"""Legitimate callback for the screw-detection MAPLE-K loop."""
-from rpclpy.utils import timeit_callback
-from maplek.messages import EntropyHistory, RunningAvgEntropy, CandidateModel, InPlanning, ReplanningCounter, LegitResult
-from maplek import correlation as corr
+"""Handwritten Legitimate callback for the screw-detection MAPLE-K loop."""
 from rpio_observation.outcomes import Aborted, Accepted, BudgetExhausted, Rejected
 from rpclpy.node import Node
-from maplek.runtime import ServiceClient, safe_callback
+from rpclpy.utils import timeit_callback
+
+from maplek import correlation as corr
 from maplek.bindings import events, guards, services
+from maplek.messages import (
+    CandidateModel, EntropyHistory, InPlanning, LegitResult, ReplanningCounter, RunningAvgEntropy,
+)
 from maplek.policy import DEFAULT_ADAPTATION
+from maplek.runtime import ServiceClient, safe_callback
 
 
 class Legitimate(Node):

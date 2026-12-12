@@ -1,11 +1,10 @@
-"""MANAGING SYSTEM - the MAPLE-K self-adaptation loop.
+"""MAPLE-K managing system for screw detection.
 
-    nodes.py      Monitor / Analysis / Plan / Legitimate / Execute (rpclpy
-                  nodes; require a redis server on 127.0.0.1:6379)
-    messages.py   the K: knowledge classes flowing through the store
-    config.yaml   deployment settings and adaptation policy
-    bindings/wiring.py   generated event and Knowledge ports
+The model generates ``maplek.bindings``. Its role builder connects the
+handwritten callbacks in monitor, analysis, plan, legitimate and execute.
+The callbacks use generated guards, events and service names.
 
-This package adapts the managed system (`detection/`) exclusively through
-the rpclpy services provided by ScrewDetectionCore.
+Each role is an rpclpy Node. The roles exchange events and share the
+Knowledge records in ``maplek.messages`` through rpclpy. They request
+managed operations through ``maplek.runtime.ServiceClient``.
 """

@@ -51,9 +51,38 @@ checks it against the reference, and writes the Python bindings to
 ``src/maplek/bindings/``. Omit ``--write-python`` to check the generated
 files for drift without changing them.
 
+The deployment refinement connects the required operations to their
+providers. The project generates the bindings from this refined AADL
+because RoboTransform 0.1.8's general Python backend cannot resolve
+these subprogram access connections.
+
 The same command generates the five ``models/aadl/*.trace.json`` files and
 the model fingerprint in ``roles.py``. See :doc:`roboarch` to match a trial
 to these transitions and the tests that cover them.
+
+How handwritten callbacks plug in
+----------------------------------
+
+Each role in ``src/maplek/`` inherits directly from ``rpclpy.node.Node``.
+The ``CALLBACKS`` mapping in ``docs/tools/generate_runtime.py`` connects an
+AADL entry state to its Python class and method. For example, ``DetectFrame``
+maps to ``Analysis.analysis`` in ``src/maplek/analysis.py``. The model supplies
+the triggers. Keep subscription registration in the generated builder.
+
+1. Generated ``roles.build_roles()`` constructs the nodes in model order and
+   subscribes their bound callbacks through ``maplek.runtime.subscribe()``.
+2. Handwritten ``maplek.nodes.build_nodes()`` applies the configured policy
+   and starts the nodes once all subscriptions are ready.
+3. Each callback reads and writes Knowledge through rpclpy, supplies inputs
+   to the generated functions in ``guards.py`` and publishes the selected
+   events using the names in ``events.py``. The callback supplies the payload,
+   evidence and observation outcome.
+4. For a managed operation, the node's ``ServiceClient`` sends an rpclpy
+   message to ``detection.services.CoreServer``. Both use the operation names
+   in the generated ``services.py``. The core calls the selected adapters.
+
+Deployment settings
+-------------------
 
 The five MAPLE-K roles and RobotBridge get their event and Knowledge inputs
 and outputs from their AADL ports. Edit the model to change these ports.
@@ -81,28 +110,12 @@ group and name in ``config.yaml``::
        eventIn:
          sensor_data_received: 5
 
-Each MAPLE-K role inherits directly from ``rpclpy.node.Node``. Each has its own service
-client that receives correlated rpclpy replies while an event callback waits. The generated ``build_roles(config, **node_options)``
-function in ``src/maplek/bindings/roles.py`` creates the five roles in model order
-and subscribes their bound methods to the modelled events through rpclpy. ``build_nodes`` supplies the configuration
-and starts the nodes after all subscriptions are registered. For a split deployment,
-each process calls ``build_nodes(config, only=role, run_id=run_id)`` with the same run ID.
+For a split deployment, each process calls
+``build_nodes(config, only=role, run_id=run_id)`` with the same run ID.
 Observed trials use the generated ``ROLES`` tuple and take their transport settings
 from the role that receives the external sensor event.
 The generator derives the YAML section keys in ``roles.py`` from the MAPLE-K
 roles, the adaptation process and the bridge component in the hardware model.
-
-The generator writes event names to ``events.py`` and the services provided by
-``ScrewDetectionCore`` to ``services.py``. The callbacks, pendant bridge and core
-server use the same service constants. The generator compiles the model's
-branch conditions into functions in ``guards.py``.
-
-The role implementations in ``src/maplek/`` supply guard inputs, payloads and
-evidence. Shared Knowledge records live in ``messages.py``. For example,
-Legitimate requests scores for the ordered frame references in EntropyHistory.
-The binding generator handles the screw-detection deployment;
-RoboTransform 0.1.8's general Python backend cannot resolve its subprogram
-access connections.
 
 To exercise the generated runtime with a simulated camera and an in-process
 journal, choose a fresh output directory and run::

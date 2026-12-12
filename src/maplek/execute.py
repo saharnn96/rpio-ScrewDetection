@@ -1,12 +1,17 @@
-"""Execute callback for the screw-detection MAPLE-K loop."""
+"""Handwritten Execute callback for the screw-detection MAPLE-K loop."""
 import time
-from rpclpy.utils import timeit_callback
-from maplek.messages import FrameRef, Detections, EntropyHistory, RunningAvgEntropy, ActiveModel, CandidateModel, InPlanning, LegitResult, ActionCommand
-from maplek import correlation as corr
+
 from rpio_observation.outcomes import Aborted, Applied, NotApplied
 from rpclpy.node import Node
-from maplek.runtime import ServiceClient, safe_callback
+from rpclpy.utils import timeit_callback
+
+from maplek import correlation as corr
 from maplek.bindings import events, guards, services
+from maplek.messages import (
+    ActionCommand, ActiveModel, CandidateModel, Detections, EntropyHistory, FrameRef,
+    InPlanning, LegitResult, RunningAvgEntropy,
+)
+from maplek.runtime import ServiceClient, safe_callback
 
 
 class Execute(Node):

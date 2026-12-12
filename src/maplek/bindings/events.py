@@ -1,4 +1,4 @@
-"""Generated from the screw-detection AADL bundle by docs/tools/check_robochart.py."""
+"""Generated from AADL by docs/tools/check_robochart.py --write-python. Do not edit."""
 
 ADAPTATION_ABORTED = "adaptation_aborted"
 ANOMALY_DETECTED = "anomaly_detected"

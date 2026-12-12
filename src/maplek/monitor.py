@@ -1,22 +1,28 @@
-"""Monitor callback for the screw-detection MAPLE-K loop."""
+"""Handwritten Monitor callback for the screw-detection MAPLE-K loop."""
+import json
 import os
-from rpclpy.utils import timeit_callback
-from maplek.messages import FrameRef, EntropyHistory, RunningAvgEntropy, ActiveModel, InPlanning, ReplanningCounter
-from maplek import correlation as corr
+from uuid import uuid4
+
 from rpio_observation.outcomes import Monitored
 from rpclpy.node import Node
-from maplek.runtime import ServiceClient, safe_callback
+from rpclpy.utils import timeit_callback
+
+from maplek import correlation as corr
 from maplek.bindings import events, services
+from maplek.messages import (
+    ActiveModel, EntropyHistory, FrameRef, InPlanning, ReplanningCounter, RunningAvgEntropy,
+)
+from maplek.runtime import ServiceClient, safe_callback
 
 
 class Monitor(Node):
-    """MONITOR: capture a frame from the injected camera and announce new data."""
+    """Request a frame from the managed core and publish its Knowledge reference."""
 
     def __init__(self, config=None, verbose=True, **options):
         super().__init__(config=config, verbose=verbose, **options)
         self.services = ServiceClient(self)
         self._name = "Monitor"
-        self.run_id = (config or {}).get("run_id") or corr.uuid.uuid4().hex
+        self.run_id = (config or {}).get("run_id") or uuid4().hex
         self.logger.info("Monitor instantiated")
         # Seed shared knowledge with default instances.
         self.write_knowledge(corr.stamp(ActiveModel(), run_id=self.run_id))
@@ -28,11 +34,10 @@ class Monitor(Node):
     @timeit_callback
     @safe_callback
     def monitor(self, msg):
-        import json
         self.service_started("SV-01")
         data = json.loads(msg) if isinstance(msg, str) else (msg or {})
         context = corr.identity(data, run_id=data.get("run_id") or self.run_id,
-                                cycle_id=data.get("cycle_id") or corr.uuid.uuid4().hex)
+                                cycle_id=data.get("cycle_id") or uuid4().hex)
         detection_type = data.get("detection_type", "pc_screen")
         tcp_pose = data.get("tcp_pose") or self.services.call(services.GET_TCP_POSE)
 

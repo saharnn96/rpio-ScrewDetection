@@ -1,13 +1,15 @@
-"""Generated from the screw-detection AADL bundle by docs/tools/check_robochart.py."""
+"""Generated from AADL by docs/tools/check_robochart.py --write-python. Do not edit."""
 from uuid import uuid4
 
 from maplek.bindings import events
+from maplek.runtime import shutdown_nodes, subscribe
+
+# Handwritten rpclpy nodes in model order.
 from maplek.monitor import Monitor
 from maplek.analysis import Analysis
 from maplek.plan import Plan
 from maplek.legitimate import Legitimate
 from maplek.execute import Execute
-from maplek.runtime import shutdown_nodes, subscribe
 
 ROLES = ('Monitor', 'Analysis', 'Plan', 'Legitimate', 'Execute')
 MODEL_SHA256 = "688b2a1d68b52f71783c523c6c2031d6b4a7fad48d7b2ae0081621793b368f7a"
@@ -18,7 +20,7 @@ ADAPTATION_CONFIG_KEY = "Adaptation_Config"
 
 
 def build_roles(config, *, only=None, run_id=None, **node_options):
-    """Construct and wire the roles configured for this process, in model order."""
+    """Bind the selected nodes to their modelled triggers before build_nodes starts them."""
     if run_id is None:
         run_id = uuid4().hex
 

@@ -1,30 +1,8 @@
-"""MANAGING SYSTEM - the five MAPLE-K rpclpy nodes.
+"""Start the MAPLE-K nodes with the deployment's adaptation policy.
 
-Monitor / Analysis / Plan / Legitimate / Execute adapt the managed system
-(`detection/`). Nodes never talk to hardware. They only:
-  * read/write knowledge objects (messages.py),
-  * publish/subscribe events,
-  * request the managed system's probe and effector services through rpclpy.
-
-Adaptation POLICY (entropy threshold, window size, candidate model, replan
-budget) lives in `maplek/config.yaml` under `Adaptation_Config`;
-`build_nodes()` applies it on top of the DEFAULT_ADAPTATION class attributes.
-
-Each callback returns what it decided (an `rpio_observation.outcomes` object
-naming the Knowledge objects the decision rests on), names, for every event it
-publishes, the Knowledge objects the event is about, and marks the provider
-boundaries of services SV-01..SV-10 (budgets MF-03-01..10; SV-10 is the
-terminal provider: Execute on success, Plan or Legitimate on abort). Nothing
-here depends on observation: when a node's configuration carries
-`Observation_Config`, rpclpy journals its callbacks, Knowledge access, service
-boundaries and publications (classic reference journal, `observation_schema.json`
-describes the values); otherwise those calls do nothing and the outcomes are
-ignored.
-
-`Node`, `timeit_callback` and `run_dashboard` are re-exported so downstream
-files (`simulation.py`, `real_main.py`) import them from here. rpclpy requires
-a reachable redis server (127.0.0.1:6379 - see config.yaml; never use
-"localhost", which stalls ~21s per connection on Windows).
+The generated ``maplek.bindings.roles.build_roles`` constructs the nodes
+and subscribes their handwritten callbacks. This module starts them only
+after every subscription and policy setting is in place.
 """
 
 import logging
@@ -37,18 +15,16 @@ import threading
 # 127.0.0.1 for the same reason).
 os.environ.setdefault("REDIS_HOST", "127.0.0.1")
 
-from rpclpy.node import Node
-from rpclpy.utils import timeit_callback
 from rpclpy.DashboardApp import run_dashboard
 
-from maplek.monitor import Monitor
-from maplek.analysis import Analysis
-from maplek.plan import Plan
-from maplek.legitimate import Legitimate
-from maplek.execute import Execute
-from maplek.policy import DEFAULT_ADAPTATION
 from maplek.bindings.roles import ADAPTATION_CONFIG_KEY, build_roles
+from maplek.policy import DEFAULT_ADAPTATION
 from maplek.runtime import shutdown_nodes
+
+# Preserve the original public imports for callers of maplek.nodes.
+from maplek.bindings.roles import Analysis, Execute, Legitimate, Monitor, Plan
+from rpclpy.node import Node
+from rpclpy.utils import timeit_callback
 
 
 def start_dashboard(**kwargs):
@@ -76,8 +52,7 @@ def start_dashboard(**kwargs):
     t.start()
     return t
 
-# Wiring helper - used by both simulation.py and real_main.py.
-# ===========================================================================
+
 def build_nodes(config, *, only=None, run_id=None, **node_options):
     """Build and start all MAPLE-K roles or just the role named by `only`.
 

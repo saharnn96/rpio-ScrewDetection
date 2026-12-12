@@ -1,12 +1,15 @@
-"""Plan callback for the screw-detection MAPLE-K loop."""
-from rpclpy.utils import timeit_callback
-from maplek.messages import ActiveModel, CandidateModel, InPlanning, ReplanningCounter
-from maplek import correlation as corr
+"""Handwritten Plan callback for the screw-detection MAPLE-K loop."""
+from uuid import uuid4
+
 from rpio_observation.outcomes import Generated, NoPlan
 from rpclpy.node import Node
-from maplek.runtime import ServiceClient, safe_callback
+from rpclpy.utils import timeit_callback
+
+from maplek import correlation as corr
 from maplek.bindings import events, guards, services
+from maplek.messages import ActiveModel, CandidateModel, InPlanning, ReplanningCounter
 from maplek.policy import DEFAULT_ADAPTATION
+from maplek.runtime import ServiceClient, safe_callback
 
 
 class Plan(Node):
@@ -41,7 +44,7 @@ class Plan(Node):
             self.service_completed("SV-10")
             return NoPlan()
         candidate = corr.stamp(CandidateModel(), corr.caused_by(msg, planning),
-                               attempt_id=corr.uuid.uuid4().hex)
+                               attempt_id=uuid4().hex)
         candidate.model_id = (self.candidate_model_id
                               if self.candidate_model_id in alternatives
                               else alternatives[0])

@@ -123,9 +123,12 @@ def decisions(machine, guard_names):
     return lines
 
 
+PORT_GROUPS = ("knowledgeIn", "knowledgeOut", "eventIn", "eventOut")
+
+
 def port_wiring(features, definitions):
     """Group a node's ports and share identical definitions across nodes."""
-    groups = {"knowledgeIn": [], "knowledgeOut": [], "eventIn": [], "eventOut": []}
+    groups = {group: [] for group in PORT_GROUPS}
     for port in features.values():
         if not isinstance(port, Port):
             continue
@@ -152,21 +155,23 @@ def render_wiring(header, wiring):
     """Emit the complete rpclpy layout with deployment-specific QoS lookups."""
     definitions = {}
     body = []
+    builders = ", ".join(snake_case(group) for group in PORT_GROUPS)
     for role, features in wiring.items():
         groups = port_wiring(features, definitions)
         body.extend([
             "",
-            f'    node_qos = qos.get("{role}_Config", {{}})',
-            f'    node = wiring["{role}_Config"] = {{}}',
+            f'    {builders} = node_ports("{role}_Config")',
+            f'    wiring["{role}_Config"] = {{',
         ])
         for group, ports in groups.items():
             if not ports:
-                body.append(f'    node["{group}"] = {{"properties": None}}')
+                body.append(f'        "{group}": {{"properties": None}},')
                 continue
-            body.append(f'    overrides = node_qos.get("{group}")')
-            body.append(f'    node["{group}"] = {{"properties": [')
-            body.extend(f"        _port({port})," for port in ports)
-            body.append("    ]}")
+            body.append(f'        "{group}": {{"properties": [')
+            builder = snake_case(group)
+            body.extend(f"            {builder}({port})," for port in ports)
+            body.append("        ]},")
+        body.append("    }")
 
     return "\n".join([
         header, "from maplek.bindings import events", "",
@@ -179,9 +184,17 @@ def render_wiring(header, wiring):
         '    default = qos.get("default", 10)',
         "    wiring = {}",
         "",
-        "    def _port(template):",
-        '        level = overrides.get(template["name"], default) if overrides else default',
-        '        return {"property": {**template, "QoS": level}}',
+        "    def with_qos(overrides):",
+        "        def _port(template):",
+        '            level = overrides.get(template["name"], default) if overrides else default',
+        '            return {"property": {**template, "QoS": level}}',
+        "        return _port",
+        "",
+        "    def node_ports(key):",
+        "        settings = qos.get(key, {})",
+        "        return (",
+        *(f'            with_qos(settings.get("{group}")),' for group in PORT_GROUPS),
+        "        )",
         *body, "    return wiring", "",
     ])
 

@@ -30,151 +30,146 @@ def build_wiring(qos=None):
     default = qos.get("default", 10)
     wiring = {}
 
-    def _port(template):
-        level = overrides.get(template["name"], default) if overrides else default
-        return {"property": {**template, "QoS": level}}
+    def with_qos(overrides):
+        def _port(template):
+            level = overrides.get(template["name"], default) if overrides else default
+            return {"property": {**template, "QoS": level}}
+        return _port
 
-    node_qos = qos.get("Monitor_Config", {})
-    node = wiring["Monitor_Config"] = {}
-    node["knowledgeIn"] = {"properties": None}
-    overrides = node_qos.get("knowledgeOut")
-    node["knowledgeOut"] = {"properties": [
-        _port(_FRAME_REF),
-        _port(_ACTIVE_MODEL),
-        _port(_ENTROPY_HISTORY),
-        _port(_RUNNING_AVG_ENTROPY),
-        _port(_IN_PLANNING),
-        _port(_REPLANNING_COUNTER),
-    ]}
-    overrides = node_qos.get("eventIn")
-    node["eventIn"] = {"properties": [
-        _port(_SENSOR_DATA_RECEIVED),
-    ]}
-    overrides = node_qos.get("eventOut")
-    node["eventOut"] = {"properties": [
-        _port(_OBSERVATION_RECORDED),
-    ]}
+    def node_ports(key):
+        settings = qos.get(key, {})
+        return (
+            with_qos(settings.get("knowledgeIn")),
+            with_qos(settings.get("knowledgeOut")),
+            with_qos(settings.get("eventIn")),
+            with_qos(settings.get("eventOut")),
+        )
 
-    node_qos = qos.get("Analysis_Config", {})
-    node = wiring["Analysis_Config"] = {}
-    overrides = node_qos.get("knowledgeIn")
-    node["knowledgeIn"] = {"properties": [
-        _port(_FRAME_REF),
-        _port(_ACTIVE_MODEL),
-        _port(_ENTROPY_HISTORY),
-        _port(_IN_PLANNING),
-    ]}
-    overrides = node_qos.get("knowledgeOut")
-    node["knowledgeOut"] = {"properties": [
-        _port(_DETECTIONS),
-        _port(_ENTROPY_HISTORY),
-        _port(_RUNNING_AVG_ENTROPY),
-        _port(_IN_PLANNING),
-        _port(_REPLANNING_COUNTER),
-    ]}
-    overrides = node_qos.get("eventIn")
-    node["eventIn"] = {"properties": [
-        _port(_OBSERVATION_RECORDED),
-    ]}
-    overrides = node_qos.get("eventOut")
-    node["eventOut"] = {"properties": [
-        _port(_DETECTION_COMPLETED),
-        _port(_ANOMALY_DETECTED),
-        _port(_CYCLE_COMPLETED),
-    ]}
+    knowledge_in, knowledge_out, event_in, event_out = node_ports("Monitor_Config")
+    wiring["Monitor_Config"] = {
+        "knowledgeIn": {"properties": None},
+        "knowledgeOut": {"properties": [
+            knowledge_out(_FRAME_REF),
+            knowledge_out(_ACTIVE_MODEL),
+            knowledge_out(_ENTROPY_HISTORY),
+            knowledge_out(_RUNNING_AVG_ENTROPY),
+            knowledge_out(_IN_PLANNING),
+            knowledge_out(_REPLANNING_COUNTER),
+        ]},
+        "eventIn": {"properties": [
+            event_in(_SENSOR_DATA_RECEIVED),
+        ]},
+        "eventOut": {"properties": [
+            event_out(_OBSERVATION_RECORDED),
+        ]},
+    }
 
-    node_qos = qos.get("Plan_Config", {})
-    node = wiring["Plan_Config"] = {}
-    overrides = node_qos.get("knowledgeIn")
-    node["knowledgeIn"] = {"properties": [
-        _port(_ACTIVE_MODEL),
-        _port(_REPLANNING_COUNTER),
-        _port(_IN_PLANNING),
-    ]}
-    overrides = node_qos.get("knowledgeOut")
-    node["knowledgeOut"] = {"properties": [
-        _port(_IN_PLANNING),
-        _port(_CANDIDATE_MODEL),
-    ]}
-    overrides = node_qos.get("eventIn")
-    node["eventIn"] = {"properties": [
-        _port(_ANOMALY_DETECTED),
-        _port(_PLAN_REJECTED),
-    ]}
-    overrides = node_qos.get("eventOut")
-    node["eventOut"] = {"properties": [
-        _port(_PLAN_GENERATED),
-        _port(_ADAPTATION_ABORTED),
-    ]}
+    knowledge_in, knowledge_out, event_in, event_out = node_ports("Analysis_Config")
+    wiring["Analysis_Config"] = {
+        "knowledgeIn": {"properties": [
+            knowledge_in(_FRAME_REF),
+            knowledge_in(_ACTIVE_MODEL),
+            knowledge_in(_ENTROPY_HISTORY),
+            knowledge_in(_IN_PLANNING),
+        ]},
+        "knowledgeOut": {"properties": [
+            knowledge_out(_DETECTIONS),
+            knowledge_out(_ENTROPY_HISTORY),
+            knowledge_out(_RUNNING_AVG_ENTROPY),
+            knowledge_out(_IN_PLANNING),
+            knowledge_out(_REPLANNING_COUNTER),
+        ]},
+        "eventIn": {"properties": [
+            event_in(_OBSERVATION_RECORDED),
+        ]},
+        "eventOut": {"properties": [
+            event_out(_DETECTION_COMPLETED),
+            event_out(_ANOMALY_DETECTED),
+            event_out(_CYCLE_COMPLETED),
+        ]},
+    }
 
-    node_qos = qos.get("Legitimate_Config", {})
-    node = wiring["Legitimate_Config"] = {}
-    overrides = node_qos.get("knowledgeIn")
-    node["knowledgeIn"] = {"properties": [
-        _port(_CANDIDATE_MODEL),
-        _port(_RUNNING_AVG_ENTROPY),
-        _port(_REPLANNING_COUNTER),
-        _port(_ENTROPY_HISTORY),
-        _port(_IN_PLANNING),
-    ]}
-    overrides = node_qos.get("knowledgeOut")
-    node["knowledgeOut"] = {"properties": [
-        _port(_LEGIT_RESULT),
-        _port(_REPLANNING_COUNTER),
-        _port(_IN_PLANNING),
-    ]}
-    overrides = node_qos.get("eventIn")
-    node["eventIn"] = {"properties": [
-        _port(_PLAN_GENERATED),
-    ]}
-    overrides = node_qos.get("eventOut")
-    node["eventOut"] = {"properties": [
-        _port(_PLAN_VALIDATED),
-        _port(_PLAN_REJECTED),
-        _port(_ADAPTATION_ABORTED),
-    ]}
+    knowledge_in, knowledge_out, event_in, event_out = node_ports("Plan_Config")
+    wiring["Plan_Config"] = {
+        "knowledgeIn": {"properties": [
+            knowledge_in(_ACTIVE_MODEL),
+            knowledge_in(_REPLANNING_COUNTER),
+            knowledge_in(_IN_PLANNING),
+        ]},
+        "knowledgeOut": {"properties": [
+            knowledge_out(_IN_PLANNING),
+            knowledge_out(_CANDIDATE_MODEL),
+        ]},
+        "eventIn": {"properties": [
+            event_in(_ANOMALY_DETECTED),
+            event_in(_PLAN_REJECTED),
+        ]},
+        "eventOut": {"properties": [
+            event_out(_PLAN_GENERATED),
+            event_out(_ADAPTATION_ABORTED),
+        ]},
+    }
 
-    node_qos = qos.get("Execute_Config", {})
-    node = wiring["Execute_Config"] = {}
-    overrides = node_qos.get("knowledgeIn")
-    node["knowledgeIn"] = {"properties": [
-        _port(_LEGIT_RESULT),
-        _port(_CANDIDATE_MODEL),
-        _port(_ACTION_COMMAND),
-        _port(_FRAME_REF),
-        _port(_DETECTIONS),
-    ]}
-    overrides = node_qos.get("knowledgeOut")
-    node["knowledgeOut"] = {"properties": [
-        _port(_ACTIVE_MODEL),
-        _port(_ACTION_COMMAND),
-        _port(_ENTROPY_HISTORY),
-        _port(_RUNNING_AVG_ENTROPY),
-        _port(_IN_PLANNING),
-    ]}
-    overrides = node_qos.get("eventIn")
-    node["eventIn"] = {"properties": [
-        _port(_PLAN_VALIDATED),
-    ]}
-    overrides = node_qos.get("eventOut")
-    node["eventOut"] = {"properties": [
-        _port(_PLAN_EXECUTED),
-    ]}
+    knowledge_in, knowledge_out, event_in, event_out = node_ports("Legitimate_Config")
+    wiring["Legitimate_Config"] = {
+        "knowledgeIn": {"properties": [
+            knowledge_in(_CANDIDATE_MODEL),
+            knowledge_in(_RUNNING_AVG_ENTROPY),
+            knowledge_in(_REPLANNING_COUNTER),
+            knowledge_in(_ENTROPY_HISTORY),
+            knowledge_in(_IN_PLANNING),
+        ]},
+        "knowledgeOut": {"properties": [
+            knowledge_out(_LEGIT_RESULT),
+            knowledge_out(_REPLANNING_COUNTER),
+            knowledge_out(_IN_PLANNING),
+        ]},
+        "eventIn": {"properties": [
+            event_in(_PLAN_GENERATED),
+        ]},
+        "eventOut": {"properties": [
+            event_out(_PLAN_VALIDATED),
+            event_out(_PLAN_REJECTED),
+            event_out(_ADAPTATION_ABORTED),
+        ]},
+    }
 
-    node_qos = qos.get("RobotBridge_Config", {})
-    node = wiring["RobotBridge_Config"] = {}
-    overrides = node_qos.get("knowledgeIn")
-    node["knowledgeIn"] = {"properties": [
-        _port(_DETECTIONS),
-        _port(_FRAME_REF),
-    ]}
-    node["knowledgeOut"] = {"properties": None}
-    overrides = node_qos.get("eventIn")
-    node["eventIn"] = {"properties": [
-        _port(_DETECTION_COMPLETED),
-    ]}
-    overrides = node_qos.get("eventOut")
-    node["eventOut"] = {"properties": [
-        _port(_SENSOR_DATA_RECEIVED),
-    ]}
+    knowledge_in, knowledge_out, event_in, event_out = node_ports("Execute_Config")
+    wiring["Execute_Config"] = {
+        "knowledgeIn": {"properties": [
+            knowledge_in(_LEGIT_RESULT),
+            knowledge_in(_CANDIDATE_MODEL),
+            knowledge_in(_ACTION_COMMAND),
+            knowledge_in(_FRAME_REF),
+            knowledge_in(_DETECTIONS),
+        ]},
+        "knowledgeOut": {"properties": [
+            knowledge_out(_ACTIVE_MODEL),
+            knowledge_out(_ACTION_COMMAND),
+            knowledge_out(_ENTROPY_HISTORY),
+            knowledge_out(_RUNNING_AVG_ENTROPY),
+            knowledge_out(_IN_PLANNING),
+        ]},
+        "eventIn": {"properties": [
+            event_in(_PLAN_VALIDATED),
+        ]},
+        "eventOut": {"properties": [
+            event_out(_PLAN_EXECUTED),
+        ]},
+    }
+
+    knowledge_in, knowledge_out, event_in, event_out = node_ports("RobotBridge_Config")
+    wiring["RobotBridge_Config"] = {
+        "knowledgeIn": {"properties": [
+            knowledge_in(_DETECTIONS),
+            knowledge_in(_FRAME_REF),
+        ]},
+        "knowledgeOut": {"properties": None},
+        "eventIn": {"properties": [
+            event_in(_DETECTION_COMPLETED),
+        ]},
+        "eventOut": {"properties": [
+            event_out(_SENSOR_DATA_RECEIVED),
+        ]},
+    }
     return wiring

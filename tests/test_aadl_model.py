@@ -121,6 +121,16 @@ def test_generated_qos_overrides_are_scoped_to_node_and_direction():
     assert wiring["Monitor_Config"]["knowledgeIn"]["properties"] is None
 
 
+def test_shared_event_has_independent_properties_per_node_and_deployment():
+    wiring = build_wiring()
+    output = wiring["Monitor_Config"]["eventOut"]["properties"][0]["property"]
+    receiver = wiring["Analysis_Config"]["eventIn"]["properties"][0]["property"]
+    expected = output.copy()
+    output.update(topic="custom", QoS=0)
+    assert receiver == expected
+    assert build_wiring()["Monitor_Config"]["eventOut"]["properties"][0]["property"] == expected
+
+
 def test_fast_and_portable_yaml_loaders_agree(monkeypatch):
     config = load_config()
     monkeypatch.setattr("screw_app.config.SafeLoader", yaml.SafeLoader)

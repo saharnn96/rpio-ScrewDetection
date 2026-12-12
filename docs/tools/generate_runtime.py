@@ -134,12 +134,12 @@ def port_wiring(features, definitions):
             name = str(port.data_type).split("::")[-1]
             topic = snake_case(name)
             symbol = "_" + topic.upper()
-            entry = repr(("data", name, name, "/" + topic))
+            entry = repr({"type": "data", "name": name, "class": name, "topic": "/" + topic})
         elif port.port_category == "event":
             prefix = "event"
             symbol = "_" + port.name.upper()
             event = f"events.{port.name.upper()}"
-            entry = f"('event', {event}, '-', {event})"
+            entry = f"{{'type': 'event', 'name': {event}, 'class': '-', 'topic': {event}}}"
         else:
             raise ValueError(f"Unsupported port category: {port.port_category}")
         if definitions.setdefault(symbol, entry) != entry:
@@ -160,7 +160,7 @@ def render_wiring(header, wiring):
 
     lines = [
         header, "from maplek.bindings import events", "",
-        "# Each port holds (type, name, message class, topic).",
+        "# Shared rpclpy properties. Each deployment adds QoS to a fresh copy.",
         *(f"{symbol} = {entry}" for symbol, entry in sorted(definitions.items())),
         "", "_PORTS = {", *nodes,
     ]
@@ -179,11 +179,8 @@ def build_wiring(qos=None):
         for group, ports in groups.items():
             overrides = node_qos.get(group, {})
             entries = [
-                {"property": {
-                    "type": kind, "name": name, "class": message_class, "topic": topic,
-                    "QoS": overrides.get(name, default),
-                }}
-                for kind, name, message_class, topic in ports
+                {"property": {**port, "QoS": overrides.get(port["name"], default)}}
+                for port in ports
             ]
             wiring[node][group] = {"properties": entries or None}
     return wiring

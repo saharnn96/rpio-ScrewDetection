@@ -5,8 +5,7 @@ from maplek import correlation as corr
 from rpio_observation.outcomes import Anomaly, Nominal
 from rpclpy.node import Node
 from maplek.runtime import ServiceClient, safe_callback
-from maplek.bindings import events, services
-from maplek.bindings.analysis import evaluate_window
+from maplek.bindings import events, guards, services
 from maplek.policy import DEFAULT_ADAPTATION
 
 
@@ -59,7 +58,7 @@ class Analysis(Node):
         hist = run_avg = in_planning = None
         if det_msg.adaptive_cycle and screw_entropy is not None:
             hist, run_avg, in_planning = self.update_window(frame_ref, model_id, screw_entropy)
-        decision = evaluate_window(
+        decision = guards.evaluate_window(
             adaptive=det_msg.adaptive_cycle, has_entropy=screw_entropy is not None,
             samples=len(hist.values) if hist is not None else 0, window_size=self.entropy_window_size,
             average=run_avg.value if run_avg is not None else 0.0, threshold=self.entropy_threshold,

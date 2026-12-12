@@ -60,8 +60,8 @@ each process calls ``build_nodes(config, only=role, run_id=run_id)`` with the sa
 
 The generator writes event names to ``events.py`` and the services provided by
 ``ScrewDetectionCore`` to ``services.py``. The callbacks, pendant bridge and core
-server use the same service constants. Each role with branch guards has a
-separate generated module for those decisions.
+server use the same service constants. The generator compiles the model's
+branch conditions into functions in ``guards.py``.
 
 The role implementations in ``src/maplek/`` supply guard inputs, payloads and
 evidence. Shared Knowledge records live in ``messages.py``. For example,

@@ -42,21 +42,22 @@ def callbacks(machine, features, machine_name):
     return role, dispatch, sends
 
 
-def decisions(machine):
-    """Compile the guarded exits of each decision state into a callback method."""
+def decisions(machine, guard_names):
+    """Compile decision states into uniquely named functions in guards.py."""
     variables = [v.name for v in machine.variables]
     states = dict.fromkeys(t.source for t in machine.transitions
                            if isinstance(t.guard, ElseGuard) or getattr(t.guard, "condition", None))
     lines = []
-    uses_events = False
     for state in states:
         exits = [t for t in machine.transitions if t.source == state]
         fallback, = [t for t in exits if isinstance(t.guard, ElseGuard)]
         method = re.sub(r"(?<!^)(?=[A-Z])", "_", state).lower()
+        if method in guard_names:
+            raise ValueError(f"Duplicate generated guard: {method}")
+        guard_names.add(method)
         lines.extend(["", "", f"def {method}(*, {', '.join(variables)}):"])
         for t in [*(t for t in exits if t is not fallback), fallback]:
             if t.actions:
-                uses_events = True
                 result = f"events.{t.actions[0].port.upper()}"
             else:
                 result = repr(t.destination)
@@ -73,7 +74,7 @@ def decisions(machine):
                 if isinstance(node, ast.Name) and node.id not in variables:
                     raise ValueError(f"Unknown guard input: {node.id}")
             lines.extend([f"    if {ast.unparse(tree)}:", f"        return {result}"])
-    return lines, uses_events
+    return lines
 
 
 def render_runtime(packages):
@@ -83,6 +84,8 @@ def render_runtime(packages):
     files = {}
     roles = []
     bindings = []
+    guards = [header, "from maplek.bindings import events"]
+    guard_names = set()
     system = by_name["ScrewDetection"].public_types["ScrewDetection"]
     events = {name for name, feature in system.features.items()
               if isinstance(feature, Port) and feature.port_category == "event"}
@@ -101,12 +104,7 @@ def render_runtime(packages):
         roles.append(role)
         events.update(dispatch)
         events.update(sends)
-        guards, uses_events = decisions(machine)
-        if guards:
-            lines = [header]
-            if uses_events:
-                lines.append("from maplek.bindings import events")
-            files[f"{role.lower()}.py"] = "\n".join([*lines, *guards, ""])
+        guards.extend(decisions(machine, guard_names))
         bindings.extend([
             f'        if only in (None, "{role}"):',
             f'            node = {role}(section("{role}_Config"), **node_options)',
@@ -118,6 +116,7 @@ def render_runtime(packages):
             if sources != {event}:
                 raise ValueError(f"Expected a matching rpclpy topic for {instance}.{event}")
             bindings.append(f"            subscribe(events.{event.upper()}, node.{method})")
+    files["guards.py"] = "\n".join(guards) + "\n"
     files["events.py"] = "\n".join([
         header, "", *(f'{event.upper()} = "{event}"' for event in sorted(events)), "",
     ])

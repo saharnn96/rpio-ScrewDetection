@@ -5,8 +5,7 @@ from maplek import correlation as corr
 from rpio_observation.outcomes import Aborted, Accepted, BudgetExhausted, Rejected
 from rpclpy.node import Node
 from maplek.runtime import ServiceClient, safe_callback
-from maplek.bindings import events, services
-from maplek.bindings.legitimate import rescore_window
+from maplek.bindings import events, guards, services
 from maplek.policy import DEFAULT_ADAPTATION
 
 
@@ -61,7 +60,7 @@ class Legitimate(Node):
         # clear the anomaly that started this planning cycle.
         beats_current = (candidate_avg is not None and run_avg.value is not None
                          and candidate_avg < run_avg.value)
-        decision = rescore_window(
+        decision = guards.rescore_window(
             has_score=candidate_avg is not None, has_current=run_avg.value is not None,
             score=candidate_avg, current=run_avg.value, threshold=self.entropy_threshold,
             retry_count=replans.count + 1, budget=self.max_replans,

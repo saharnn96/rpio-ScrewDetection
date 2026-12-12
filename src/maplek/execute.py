@@ -6,8 +6,7 @@ from maplek import correlation as corr
 from rpio_observation.outcomes import Aborted, Applied, NotApplied
 from rpclpy.node import Node
 from maplek.runtime import ServiceClient, safe_callback
-from maplek.bindings import events, services
-from maplek.bindings.execute import check_authorization
+from maplek.bindings import events, guards, services
 
 
 class Execute(Node):
@@ -29,8 +28,8 @@ class Execute(Node):
         acknowledged = bool(previous and result.attempt_id
                             and previous.attempt_id == result.attempt_id
                             and previous.effect_acknowledged)
-        if check_authorization(authorized=authorized, has_candidate=candidate is not None,
-                               acknowledged=acknowledged) == "Idle":
+        if guards.check_authorization(authorized=authorized, has_candidate=candidate is not None,
+                                      acknowledged=acknowledged) == "Idle":
             if not authorized:
                 return Aborted("invalid authorization")
             if candidate is None:

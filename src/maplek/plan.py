@@ -5,8 +5,7 @@ from maplek import correlation as corr
 from rpio_observation.outcomes import Generated, NoPlan
 from rpclpy.node import Node
 from maplek.runtime import ServiceClient, safe_callback
-from maplek.bindings import events, services
-from maplek.bindings.plan import select_candidate
+from maplek.bindings import events, guards, services
 from maplek.policy import DEFAULT_ADAPTATION
 
 
@@ -32,7 +31,7 @@ class Plan(Node):
         planning = self.read_knowledge(InPlanning)
         allowed = self.services.call(services.ADAPTIVE_MODEL_IDS)
         alternatives = [mid for mid in allowed if mid != active.model_id]
-        if select_candidate(candidates=len(alternatives)) == events.ADAPTATION_ABORTED:
+        if guards.select_candidate(candidates=len(alternatives)) == events.ADAPTATION_ABORTED:
             self.service_completed("SV-05", outcome="NotDelivered")
             self.service_started("SV-10")
             planning.in_planning = False

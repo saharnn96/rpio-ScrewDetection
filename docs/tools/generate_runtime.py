@@ -100,8 +100,8 @@ def render_runtime(packages):
                  *service_constants(features), "",
                  *(f'{event.upper()} = "{event}"' for event in sorted(sends))]
         local = role.lower()
-        bindings.extend([f'        if "{role}" in sections:',
-                         f'            {local} = {role}(sections["{role}"], **node_options)',
+        bindings.extend([f'        if only is None or only == "{role}":',
+                         f'            {local} = {role}(section("{role}_Config"), **node_options)',
                          f"            nodes.append({local})"])
         for event, (_, method) in dispatch.items():
             sources = {c.source.feature for c in process.connections if c.kind == "port"
@@ -122,12 +122,17 @@ def render_runtime(packages):
                                       *(f'    "{name}",' for name in operations), "})", ""])
     files["__init__.py"] = header + "\n"
     files["roles.py"] = "\n".join([
-        header,
+        header, "from uuid import uuid4", "",
         *(f"from maplek.{role.lower()} import {role}" for role in roles),
         "from maplek.runtime import shutdown_nodes, subscribe",
-        "", f"ROLE_NAMES = {tuple(roles)!r}", "", "",
-        "def build_roles(sections, **node_options):",
+        "", "",
+        "def build_roles(config, *, only=None, run_id=None, **node_options):",
         '    """Construct and wire the roles configured for this process, in model order."""',
+        "    if run_id is None:", "        run_id = uuid4().hex", "",
+        "    def section(key):",
+        '        config[key] = {**(config.get(key) or {}), "run_id": run_id}',
+        "        return config[key]", "",
+        '    section("RobotBridge_Config")',
         "    nodes = []", "    try:", *bindings, "    except BaseException:",
         "        shutdown_nodes(nodes)", "        raise", "    return nodes", "",
     ])

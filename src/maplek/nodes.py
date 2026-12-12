@@ -47,9 +47,8 @@ from maplek.plan import Plan
 from maplek.legitimate import Legitimate
 from maplek.execute import Execute
 from maplek.policy import DEFAULT_ADAPTATION
-from maplek.bindings.roles import ROLE_NAMES, build_roles
+from maplek.bindings.roles import build_roles
 from maplek.runtime import shutdown_nodes
-from maplek import correlation as corr
 
 
 def start_dashboard(**kwargs):
@@ -99,15 +98,7 @@ def build_nodes(config, **node_options):
         raise ValueError(f"Unknown Adaptation_Config keys: {sorted(unknown)}; "
                          f"valid: {sorted(DEFAULT_ADAPTATION)}")
 
-    run_id = corr.uuid.uuid4().hex
-
-    def section(name):
-        key = f"{name}_Config"
-        config[key] = {**(config.get(key) or {}), "run_id": run_id}
-        return config[key]
-
-    section("RobotBridge")
-    nodes = build_roles({name: section(name) for name in ROLE_NAMES}, **node_options)
+    nodes = build_roles(config, **node_options)
     try:
         for node in nodes:
             for param, value in adaptation.items():

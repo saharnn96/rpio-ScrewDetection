@@ -23,7 +23,7 @@ def serve_core(bus, directory, ready, stop):
 
 
 def serve_role(role, config, policy, ready, stop):
-    node, = build_roles({role: config})
+    node, = build_roles({f"{role}_Config": config}, only=role, run_id=config["run_id"])
     try:
         for name, value in policy.items():
             if hasattr(type(node), name):

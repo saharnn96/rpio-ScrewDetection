@@ -1,4 +1,6 @@
 """Generated from the screw-detection AADL bundle by docs/tools/check_robochart.py."""
+from uuid import uuid4
+
 from maplek.monitor import Monitor
 from maplek.analysis import Analysis
 from maplek.plan import Plan
@@ -6,32 +8,38 @@ from maplek.legitimate import Legitimate
 from maplek.execute import Execute
 from maplek.runtime import shutdown_nodes, subscribe
 
-ROLE_NAMES = ('Monitor', 'Analysis', 'Plan', 'Legitimate', 'Execute')
 
-
-def build_roles(sections, **node_options):
+def build_roles(config, *, only=None, run_id=None, **node_options):
     """Construct and wire the roles configured for this process, in model order."""
+    if run_id is None:
+        run_id = uuid4().hex
+
+    def section(key):
+        config[key] = {**(config.get(key) or {}), "run_id": run_id}
+        return config[key]
+
+    section("RobotBridge_Config")
     nodes = []
     try:
-        if "Monitor" in sections:
-            monitor = Monitor(sections["Monitor"], **node_options)
+        if only is None or only == "Monitor":
+            monitor = Monitor(section("Monitor_Config"), **node_options)
             nodes.append(monitor)
             subscribe("sensor_data_received", monitor.monitor)
-        if "Analysis" in sections:
-            analysis = Analysis(sections["Analysis"], **node_options)
+        if only is None or only == "Analysis":
+            analysis = Analysis(section("Analysis_Config"), **node_options)
             nodes.append(analysis)
             subscribe("observation_recorded", analysis.analysis)
-        if "Plan" in sections:
-            plan = Plan(sections["Plan"], **node_options)
+        if only is None or only == "Plan":
+            plan = Plan(section("Plan_Config"), **node_options)
             nodes.append(plan)
             subscribe("anomaly_detected", plan.planner)
             subscribe("plan_rejected", plan.planner)
-        if "Legitimate" in sections:
-            legitimate = Legitimate(sections["Legitimate"], **node_options)
+        if only is None or only == "Legitimate":
+            legitimate = Legitimate(section("Legitimate_Config"), **node_options)
             nodes.append(legitimate)
             subscribe("plan_generated", legitimate.legitimizer)
-        if "Execute" in sections:
-            execute = Execute(sections["Execute"], **node_options)
+        if only is None or only == "Execute":
+            execute = Execute(section("Execute_Config"), **node_options)
             nodes.append(execute)
             subscribe("plan_validated", execute.executer)
     except BaseException:

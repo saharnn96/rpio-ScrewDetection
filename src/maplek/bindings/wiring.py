@@ -30,17 +30,31 @@ class _Ports:
         self.default = default
         self.groups = {}
 
-    def group(self, name):
-        self.target = {"properties": None}
-        self.groups[name] = self.target
-        self.overrides = self.settings.get(name) or {}
-        return self
+    def group(self, name, *templates):
+        overrides = self.settings.get(name) or {}
 
-    def add(self, template):
-        if self.target["properties"] is None:
-            self.target["properties"] = []
-        level = self.overrides.get(template["name"], self.default)
-        self.target["properties"].append({"property": {**template, "QoS": level}})
+        def port(template):
+            level = overrides.get(template["name"], self.default)
+            return {"property": {**template, "QoS": level}}
+
+        match templates:
+            case []:
+                properties = None
+            case [p1]:
+                properties = [port(p1)]
+            case [p1, p2]:
+                properties = [port(p1), port(p2)]
+            case [p1, p2, p3]:
+                properties = [port(p1), port(p2), port(p3)]
+            case [p1, p2, p3, p4]:
+                properties = [port(p1), port(p2), port(p3), port(p4)]
+            case [p1, p2, p3, p4, p5]:
+                properties = [port(p1), port(p2), port(p3), port(p4), port(p5)]
+            case [p1, p2, p3, p4, p5, p6]:
+                properties = [port(p1), port(p2), port(p3), port(p4), port(p5), port(p6)]
+            case _:
+                raise ValueError(f"Unexpected port count for {name}: {len(templates)}")
+        self.groups[name] = {"properties": properties}
         return self
 
 
@@ -58,107 +72,85 @@ def build_wiring(qos=None):
     (
         add_node("Monitor_Config")
         .group("knowledgeIn")
-        .group("knowledgeOut")
-            .add(_FRAME_REF)
-            .add(_ACTIVE_MODEL)
-            .add(_ENTROPY_HISTORY)
-            .add(_RUNNING_AVG_ENTROPY)
-            .add(_IN_PLANNING)
-            .add(_REPLANNING_COUNTER)
-        .group("eventIn")
-            .add(_SENSOR_DATA_RECEIVED)
-        .group("eventOut")
-            .add(_OBSERVATION_RECORDED)
+        .group(
+            "knowledgeOut",
+            _FRAME_REF,
+            _ACTIVE_MODEL,
+            _ENTROPY_HISTORY,
+            _RUNNING_AVG_ENTROPY,
+            _IN_PLANNING,
+            _REPLANNING_COUNTER,
+        )
+        .group("eventIn", _SENSOR_DATA_RECEIVED)
+        .group("eventOut", _OBSERVATION_RECORDED)
     )
 
     (
         add_node("Analysis_Config")
-        .group("knowledgeIn")
-            .add(_FRAME_REF)
-            .add(_ACTIVE_MODEL)
-            .add(_ENTROPY_HISTORY)
-            .add(_IN_PLANNING)
-        .group("knowledgeOut")
-            .add(_DETECTIONS)
-            .add(_ENTROPY_HISTORY)
-            .add(_RUNNING_AVG_ENTROPY)
-            .add(_IN_PLANNING)
-            .add(_REPLANNING_COUNTER)
-        .group("eventIn")
-            .add(_OBSERVATION_RECORDED)
-        .group("eventOut")
-            .add(_DETECTION_COMPLETED)
-            .add(_ANOMALY_DETECTED)
-            .add(_CYCLE_COMPLETED)
+        .group("knowledgeIn", _FRAME_REF, _ACTIVE_MODEL, _ENTROPY_HISTORY, _IN_PLANNING)
+        .group(
+            "knowledgeOut",
+            _DETECTIONS,
+            _ENTROPY_HISTORY,
+            _RUNNING_AVG_ENTROPY,
+            _IN_PLANNING,
+            _REPLANNING_COUNTER,
+        )
+        .group("eventIn", _OBSERVATION_RECORDED)
+        .group("eventOut", _DETECTION_COMPLETED, _ANOMALY_DETECTED, _CYCLE_COMPLETED)
     )
 
     (
         add_node("Plan_Config")
-        .group("knowledgeIn")
-            .add(_ACTIVE_MODEL)
-            .add(_REPLANNING_COUNTER)
-            .add(_IN_PLANNING)
-        .group("knowledgeOut")
-            .add(_IN_PLANNING)
-            .add(_CANDIDATE_MODEL)
-        .group("eventIn")
-            .add(_ANOMALY_DETECTED)
-            .add(_PLAN_REJECTED)
-        .group("eventOut")
-            .add(_PLAN_GENERATED)
-            .add(_ADAPTATION_ABORTED)
+        .group("knowledgeIn", _ACTIVE_MODEL, _REPLANNING_COUNTER, _IN_PLANNING)
+        .group("knowledgeOut", _IN_PLANNING, _CANDIDATE_MODEL)
+        .group("eventIn", _ANOMALY_DETECTED, _PLAN_REJECTED)
+        .group("eventOut", _PLAN_GENERATED, _ADAPTATION_ABORTED)
     )
 
     (
         add_node("Legitimate_Config")
-        .group("knowledgeIn")
-            .add(_CANDIDATE_MODEL)
-            .add(_RUNNING_AVG_ENTROPY)
-            .add(_REPLANNING_COUNTER)
-            .add(_ENTROPY_HISTORY)
-            .add(_IN_PLANNING)
-        .group("knowledgeOut")
-            .add(_LEGIT_RESULT)
-            .add(_REPLANNING_COUNTER)
-            .add(_IN_PLANNING)
-        .group("eventIn")
-            .add(_PLAN_GENERATED)
-        .group("eventOut")
-            .add(_PLAN_VALIDATED)
-            .add(_PLAN_REJECTED)
-            .add(_ADAPTATION_ABORTED)
+        .group(
+            "knowledgeIn",
+            _CANDIDATE_MODEL,
+            _RUNNING_AVG_ENTROPY,
+            _REPLANNING_COUNTER,
+            _ENTROPY_HISTORY,
+            _IN_PLANNING,
+        )
+        .group("knowledgeOut", _LEGIT_RESULT, _REPLANNING_COUNTER, _IN_PLANNING)
+        .group("eventIn", _PLAN_GENERATED)
+        .group("eventOut", _PLAN_VALIDATED, _PLAN_REJECTED, _ADAPTATION_ABORTED)
     )
 
     (
         add_node("Execute_Config")
-        .group("knowledgeIn")
-            .add(_LEGIT_RESULT)
-            .add(_CANDIDATE_MODEL)
-            .add(_ACTION_COMMAND)
-            .add(_FRAME_REF)
-            .add(_DETECTIONS)
-        .group("knowledgeOut")
-            .add(_ACTIVE_MODEL)
-            .add(_ACTION_COMMAND)
-            .add(_ENTROPY_HISTORY)
-            .add(_RUNNING_AVG_ENTROPY)
-            .add(_IN_PLANNING)
-        .group("eventIn")
-            .add(_PLAN_VALIDATED)
-        .group("eventOut")
-            .add(_PLAN_EXECUTED)
+        .group(
+            "knowledgeIn",
+            _LEGIT_RESULT,
+            _CANDIDATE_MODEL,
+            _ACTION_COMMAND,
+            _FRAME_REF,
+            _DETECTIONS,
+        )
+        .group(
+            "knowledgeOut",
+            _ACTIVE_MODEL,
+            _ACTION_COMMAND,
+            _ENTROPY_HISTORY,
+            _RUNNING_AVG_ENTROPY,
+            _IN_PLANNING,
+        )
+        .group("eventIn", _PLAN_VALIDATED)
+        .group("eventOut", _PLAN_EXECUTED)
     )
 
     (
         add_node("RobotBridge_Config")
-        .group("knowledgeIn")
-            .add(_DETECTIONS)
-            .add(_FRAME_REF)
+        .group("knowledgeIn", _DETECTIONS, _FRAME_REF)
         .group("knowledgeOut")
-        .group("eventIn")
-            .add(_DETECTION_COMPLETED)
-        .group("eventOut")
-            .add(_SENSOR_DATA_RECEIVED)
+        .group("eventIn", _DETECTION_COMPLETED)
+        .group("eventOut", _SENSOR_DATA_RECEIVED)
     )
 
     return wiring

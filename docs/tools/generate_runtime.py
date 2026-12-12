@@ -159,7 +159,8 @@ def render_wiring(header, wiring):
         groups = port_wiring(features, definitions)
         body.extend(["", "    (", f'        add_node("{role}_Config")'])
         for group, ports in groups.items():
-            body.extend(f'        .add("{group}", {port})' for port in ports)
+            body.append(f'        .group("{group}")')
+            body.extend(f"            .add({port})" for port in ports)
         body.append("    )")
 
     return "\n".join([
@@ -169,23 +170,21 @@ def render_wiring(header, wiring):
         "", "",
         "class _Ports:",
         "    def __init__(self, settings, default):",
+        "        self.settings = settings",
         "        self.default = default",
         "        self.groups = {}",
-        "        self._bindings = {}",
         "",
-        "        def group(name):",
-        '            target = {"properties": None}',
-        "            self.groups[name] = target",
-        "            self._bindings[name] = target, settings.get(name)",
+        "    def group(self, name):",
+        '        self.target = {"properties": None}',
+        "        self.groups[name] = self.target",
+        "        self.overrides = self.settings.get(name) or {}",
+        "        return self",
         "",
-        *(f'        group("{group}")' for group in PORT_GROUPS),
-        "",
-        "    def add(self, group, template):",
-        "        target, overrides = self._bindings[group]",
-        '        if target["properties"] is None:',
-        '            target["properties"] = []',
-        '        level = overrides.get(template["name"], self.default) if overrides else self.default',
-        '        target["properties"].append({"property": {**template, "QoS": level}})',
+        "    def add(self, template):",
+        '        if self.target["properties"] is None:',
+        '            self.target["properties"] = []',
+        '        level = self.overrides.get(template["name"], self.default)',
+        '        self.target["properties"].append({"property": {**template, "QoS": level}})',
         "        return self",
         "", "",
         "def build_wiring(qos=None):",

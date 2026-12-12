@@ -5,8 +5,9 @@ import tempfile
 import unittest
 
 from detection.services import CoreServer
+from maplek.bindings.roles import INPUT_CONFIG_KEY, ROLES
 from maplek.nodes import build_nodes
-from maplek.observation_trial import ROLES, ObservedTrial, driver_config, fresh_namespace, trial_config
+from maplek.observation_trial import ObservedTrial, driver_config, fresh_namespace, trial_config
 from screw_app.config import load_config
 from screw_app.simulation import SensorPublisher, _simulated_core
 
@@ -43,7 +44,7 @@ class ProcessBoundaryTests(unittest.TestCase):
         stop = ctx.Event()
         with tempfile.TemporaryDirectory() as directory:
             trial = ObservedTrial.open(config, directory)
-            section = config["Monitor_Config"]
+            section = config[INPUT_CONFIG_KEY]
             # The platform only needs its rpclpy connection and service namespace.
             bus = {"Message_Manager_Config": section["Message_Manager_Config"],
                    "Observation_Config": {"namespace": trial.namespace}}

@@ -9,6 +9,9 @@ from maplek.legitimate import Legitimate
 from maplek.execute import Execute
 from maplek.runtime import shutdown_nodes, subscribe
 
+ROLES = ('Monitor', 'Analysis', 'Plan', 'Legitimate', 'Execute')
+INPUT_CONFIG_KEY = "Monitor_Config"
+
 
 def build_roles(config, *, only=None, run_id=None, **node_options):
     """Construct and wire the roles configured for this process, in model order."""

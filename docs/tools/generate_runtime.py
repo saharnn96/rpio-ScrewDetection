@@ -83,6 +83,7 @@ def render_runtime(packages):
     header = '"""Generated from the screw-detection AADL bundle by docs/tools/check_robochart.py."""'
     files = {}
     roles = []
+    input_roles = set()
     bindings = []
     guards = [header, "from maplek.bindings import events"]
     guard_names = set()
@@ -111,10 +112,12 @@ def render_runtime(packages):
             "            nodes.append(node)",
         ])
         for event, (_, method) in dispatch.items():
-            sources = {c.source.feature for c in process.connections if c.kind == "port"
-                       and c.destination.component == instance and c.destination.feature == event}
-            if sources != {event}:
+            sources = [c.source for c in process.connections if c.kind == "port"
+                       and c.destination.component == instance and c.destination.feature == event]
+            if {source.feature for source in sources} != {event}:
                 raise ValueError(f"Expected a matching rpclpy topic for {instance}.{event}")
+            if any(source.component is None for source in sources):
+                input_roles.add(role)
             bindings.append(f"            subscribe(events.{event.upper()}, node.{method})")
     files["guards.py"] = "\n".join(guards) + "\n"
     files["events.py"] = "\n".join([
@@ -130,11 +133,17 @@ def render_runtime(packages):
         "})", "",
     ])
     files["__init__.py"] = header + "\n"
+    if len(input_roles) != 1:
+        raise ValueError(f"Expected one role receiving external events, got {sorted(input_roles)}")
+    input_role, = input_roles
     files["roles.py"] = "\n".join([
         header, "from uuid import uuid4", "",
         "from maplek.bindings import events",
         *(f"from maplek.{role.lower()} import {role}" for role in roles),
         "from maplek.runtime import shutdown_nodes, subscribe",
+        "",
+        f"ROLES = {tuple(roles)!r}",
+        f'INPUT_CONFIG_KEY = "{input_role}_Config"',
         "", "",
         "def build_roles(config, *, only=None, run_id=None, **node_options):",
         '    """Construct and wire the roles configured for this process, in model order."""',

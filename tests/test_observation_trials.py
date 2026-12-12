@@ -33,7 +33,6 @@ from rpio_observation import dump  # noqa: E402
 from screw_app import simulation  # noqa: E402
 
 SCHEMA = json.loads((ROOT / "src" / "maplek" / "observation_schema.json").read_text())
-ROLES = ("Monitor", "Analysis", "Plan", "Legitimate", "Execute")
 KNOWLEDGE = {cls.name: cls for cls in vars(m).values()
              if isinstance(cls, type) and hasattr(cls, "name")}
 REDIS = os.environ.get("SD_TEST_REDIS")

@@ -5,7 +5,7 @@ The order is the whole protocol:
 1. :func:`trial_config` gives every producer the same ``Observation_Config``
    with a fresh namespace.
 2. :meth:`ObservedTrial.open` creates the run (``create_run``) before any
-   node exists, so the Monitor constructor's setup writes are journalled.
+   node exists, so initial Knowledge writes are journalled.
 3. :meth:`ObservedTrial.build` constructs and starts the nodes.
 4. The workload waits for correlated cycle and adaptation events.
 5. :meth:`ObservedTrial.finish` shuts every node down, drains the rpclpy
@@ -25,13 +25,12 @@ from dataclasses import asdict, dataclass, field
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 from rpclpy.CommunicationManager import CommunicationManager
-from maplek.transport import service_topic
 
 from rpio_observation import MemoryJournal, create_run, dump
 from rpio_observation.journal import RedisJournal
 
-#: The producers of the loop, in MAPLE-K order (= node class names = roles).
-ROLES = ("Monitor", "Analysis", "Plan", "Legitimate", "Execute")
+from maplek.bindings.roles import INPUT_CONFIG_KEY, ROLES
+from maplek.transport import service_topic
 
 #: Supported trial deployments (see :func:`trial_config`).
 TRANSPORTS = ("local", "redis-store", "redis")
@@ -93,7 +92,7 @@ def driver_config(trial: Mapping[str, Any]) -> Dict[str, Any]:
     The driver shares the transport, not the observed Knowledge store: it gets
     process-local Knowledge of its own.
     """
-    section = copy.deepcopy(trial["Monitor_Config"])
+    section = copy.deepcopy(trial[INPUT_CONFIG_KEY])
     section.pop("Observation_Config")
     section["Knowledge_Config"] = {"knowledge_type": "local", "db": 0}
     for name in ("knowledgeIn", "knowledgeOut", "eventIn", "eventOut"):
@@ -133,11 +132,11 @@ class ObservedTrial:
         self.nodes: List[Any] = []
         self._reader = memory if memory is not None else RedisJournal(redis, namespace)
 
-        monitor = config["Monitor_Config"]
+        section = config[INPUT_CONFIG_KEY]
         self._failures = set()
         self._drained = threading.Event()
-        self._failure_topic = f"{service_topic(monitor)}/failure"
-        self._status = CommunicationManager(monitor["Message_Manager_Config"])
+        self._failure_topic = f"{service_topic(section)}/failure"
+        self._status = CommunicationManager(section["Message_Manager_Config"])
         self._status.subscribe(self._failure_topic, self._failure)
         self._status.start()
 
@@ -145,7 +144,7 @@ class ObservedTrial:
         notice = json.loads(message)
         if notice.get("drain") == self.epoch:
             self._drained.set()
-        elif notice.get("run_id") == self.config["Monitor_Config"].get("run_id"):
+        elif notice.get("run_id") == self.config[INPUT_CONFIG_KEY].get("run_id"):
             self._failures.add((notice["role"], "observation failed"))
 
     @classmethod
@@ -154,22 +153,22 @@ class ObservedTrial:
         """Create the run; its journal is dumped to ``directory/<name>.jsonl``."""
         directory = pathlib.Path(directory)
         directory.mkdir(parents=True, exist_ok=True)
-        monitor = config["Monitor_Config"]
-        namespace = monitor["Observation_Config"]["namespace"]
-        knowledge = monitor["Knowledge_Config"]
+        section = config[INPUT_CONFIG_KEY]
+        namespace = section["Observation_Config"]["namespace"]
+        knowledge = section["Knowledge_Config"]
         if knowledge["knowledge_type"] == "local":
             memory = MemoryJournal()
             epoch = create_run(namespace, backend=memory)
             return cls(config, namespace, epoch, memory, None, directory, name)
         redis = {key: knowledge[key] for key in ("host", "port", "db")}
-        if monitor["Event_Manager_Config"]["protocol"] == "redis":
+        if section["Event_Manager_Config"]["protocol"] == "redis":
             _require_private_channels(redis, config)
         epoch = create_run(namespace, redis_config=redis)
         return cls(config, namespace, epoch, None, redis, directory, name)
 
     # -- nodes -------------------------------------------------------------
     def build(self) -> List[Any]:
-        """Construct and start the five nodes; refuse a failed or partial start."""
+        """Construct and start the modelled nodes; refuse a failed or partial start."""
         from maplek.nodes import build_nodes
 
         try:

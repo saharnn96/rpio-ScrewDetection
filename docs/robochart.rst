@@ -57,6 +57,8 @@ function in ``src/maplek/bindings/roles.py`` creates the five roles in model ord
 and subscribes their bound methods to the modelled events through rpclpy. ``build_nodes`` supplies the configuration
 and starts the nodes after all subscriptions are registered. For a split deployment,
 each process calls ``build_nodes(config, only=role, run_id=run_id)`` with the same run ID.
+Observed trials use the generated ``ROLES`` tuple and take their transport settings
+from the role that receives the external sensor event.
 
 The generator writes event names to ``events.py`` and the services provided by
 ``ScrewDetectionCore`` to ``services.py``. The callbacks, pendant bridge and core

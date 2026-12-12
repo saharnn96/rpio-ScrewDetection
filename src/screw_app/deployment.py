@@ -2,13 +2,14 @@
 from contextlib import ExitStack
 
 from detection.services import CoreServer
+from maplek.bindings.roles import INPUT_CONFIG_KEY
 from maplek.nodes import build_nodes, start_dashboard
 from screw_app.sensor import SensorPublisher
 
 
 def start_core(resources: ExitStack, core, config):
     """Serve the managed core until the deployment exits."""
-    server = CoreServer(config["Monitor_Config"], core)
+    server = CoreServer(config[INPUT_CONFIG_KEY], core)
     resources.callback(server.shutdown)
     server.start()
 

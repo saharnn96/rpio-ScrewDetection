@@ -7,41 +7,16 @@ from maplek.execute import Execute
 from maplek.runtime import subscribe
 
 
-def build_monitor(create):
-    node = create(Monitor)
-    subscribe("sensor_data_received", node.monitor)
-    return node
-
-
-def build_analysis(create):
-    node = create(Analysis)
-    subscribe("observation_recorded", node.analysis)
-    return node
-
-
-def build_plan(create):
-    node = create(Plan)
-    subscribe("anomaly_detected", node.planner)
-    subscribe("plan_rejected", node.planner)
-    return node
-
-
-def build_legitimate(create):
-    node = create(Legitimate)
-    subscribe("plan_generated", node.legitimizer)
-    return node
-
-
-def build_execute(create):
-    node = create(Execute)
-    subscribe("plan_validated", node.executer)
-    return node
-
-
-ROLE_BUILDERS = {
-    Monitor: build_monitor,
-    Analysis: build_analysis,
-    Plan: build_plan,
-    Legitimate: build_legitimate,
-    Execute: build_execute,
-}
+def build_roles(create):
+    """Create and subscribe each role. A factory returns None for roles hosted elsewhere."""
+    if (monitor := create(Monitor)) is not None:
+        subscribe("sensor_data_received", monitor.monitor)
+    if (analysis := create(Analysis)) is not None:
+        subscribe("observation_recorded", analysis.analysis)
+    if (plan := create(Plan)) is not None:
+        subscribe("anomaly_detected", plan.planner)
+        subscribe("plan_rejected", plan.planner)
+    if (legitimate := create(Legitimate)) is not None:
+        subscribe("plan_generated", legitimate.legitimizer)
+    if (execute := create(Execute)) is not None:
+        subscribe("plan_validated", execute.executer)

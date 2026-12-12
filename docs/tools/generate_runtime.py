@@ -99,13 +99,13 @@ def render_runtime(packages):
         lines = [header, "",
                  *service_constants(features), "",
                  *(f'{event.upper()} = "{event}"' for event in sorted(sends))]
-        bindings.append(f"    {role}: lambda node: (")
+        bindings.append(f"    {role}: (")
         for event, (_, method) in dispatch.items():
             sources = {c.source.feature for c in process.connections if c.kind == "port"
                        and c.destination.component == instance and c.destination.feature == event}
             if sources != {event}:
                 raise ValueError(f"Expected a matching rpclpy topic for {instance}.{event}")
-            bindings.append(f'        ("{event}", node.{method}),')
+            bindings.append(f'        ("{event}", attrgetter({role}.{method}.__name__)),')
         bindings.append("    ),")
         lines.extend(decisions(machine))
         files[f"{role.lower()}.py"] = "\n".join(lines) + "\n"
@@ -120,7 +120,7 @@ def render_runtime(packages):
                                       *(f'    "{name}",' for name in operations), "})", ""])
     files["__init__.py"] = header + "\n"
     files["roles.py"] = "\n".join([
-        header, "from uuid import uuid4", "",
+        header, "from operator import attrgetter", "from uuid import uuid4", "",
         *(f"from maplek.{role.lower()} import {role}" for role in roles),
         "from maplek.runtime import shutdown_nodes, subscribe",
         "", "SUBSCRIPTIONS = {", *bindings, "}", "", "",
@@ -137,8 +137,8 @@ def render_runtime(packages):
         "                continue",
         '            node = role(section(f"{role.__name__}_Config"), **node_options)',
         "            nodes.append(node)",
-        "            for event, callback in subscriptions(node):",
-        "                subscribe(event, callback)",
+        "            for event, bound_callback in subscriptions:",
+        "                subscribe(event, bound_callback(node))",
         "    except BaseException:",
         "        shutdown_nodes(nodes)", "        raise", "    return nodes", "",
     ])

@@ -1,4 +1,5 @@
 """Generated from the screw-detection AADL bundle by docs/tools/check_robochart.py."""
+from operator import attrgetter
 from uuid import uuid4
 
 from maplek.monitor import Monitor
@@ -9,21 +10,21 @@ from maplek.execute import Execute
 from maplek.runtime import shutdown_nodes, subscribe
 
 SUBSCRIPTIONS = {
-    Monitor: lambda node: (
-        ("sensor_data_received", node.monitor),
+    Monitor: (
+        ("sensor_data_received", attrgetter(Monitor.monitor.__name__)),
     ),
-    Analysis: lambda node: (
-        ("observation_recorded", node.analysis),
+    Analysis: (
+        ("observation_recorded", attrgetter(Analysis.analysis.__name__)),
     ),
-    Plan: lambda node: (
-        ("anomaly_detected", node.planner),
-        ("plan_rejected", node.planner),
+    Plan: (
+        ("anomaly_detected", attrgetter(Plan.planner.__name__)),
+        ("plan_rejected", attrgetter(Plan.planner.__name__)),
     ),
-    Legitimate: lambda node: (
-        ("plan_generated", node.legitimizer),
+    Legitimate: (
+        ("plan_generated", attrgetter(Legitimate.legitimizer.__name__)),
     ),
-    Execute: lambda node: (
-        ("plan_validated", node.executer),
+    Execute: (
+        ("plan_validated", attrgetter(Execute.executer.__name__)),
     ),
 }
 
@@ -45,8 +46,8 @@ def build_roles(config, *, only=None, run_id=None, **node_options):
                 continue
             node = role(section(f"{role.__name__}_Config"), **node_options)
             nodes.append(node)
-            for event, callback in subscriptions(node):
-                subscribe(event, callback)
+            for event, bound_callback in subscriptions:
+                subscribe(event, bound_callback(node))
     except BaseException:
         shutdown_nodes(nodes)
         raise

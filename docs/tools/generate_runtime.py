@@ -99,14 +99,14 @@ def render_runtime(packages):
         lines = [header, "",
                  *service_constants(features), "",
                  *(f'{event.upper()} = "{event}"' for event in sorted(sends))]
-        subscriptions = []
+        bindings.append(f"    {role}: (")
         for event, (_, method) in dispatch.items():
             sources = {c.source.feature for c in process.connections if c.kind == "port"
                        and c.destination.component == instance and c.destination.feature == event}
             if sources != {event}:
                 raise ValueError(f"Expected a matching rpclpy topic for {instance}.{event}")
-            subscriptions.append((event, method))
-        bindings.append(f"    {role}: {tuple(subscriptions)!r},")
+            bindings.append(f'        ("{event}", {role}.{method}),')
+        bindings.append("    ),")
         lines.extend(decisions(machine))
         files[f"{role.lower()}.py"] = "\n".join(lines) + "\n"
     platform = by_name["Managed_Platform"]
@@ -137,8 +137,8 @@ def render_runtime(packages):
         "                continue",
         '            node = role(section(f"{role.__name__}_Config"), **node_options)',
         "            nodes.append(node)",
-        "            for event, method in subscriptions:",
-        "                subscribe(event, getattr(node, method))",
+        "            for event, callback in subscriptions:",
+        "                subscribe(event, callback.__get__(node))",
         "    except BaseException:",
         "        shutdown_nodes(nodes)", "        raise", "    return nodes", "",
     ])

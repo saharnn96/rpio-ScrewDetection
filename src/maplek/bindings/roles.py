@@ -9,11 +9,22 @@ from maplek.execute import Execute
 from maplek.runtime import shutdown_nodes, subscribe
 
 SUBSCRIPTIONS = {
-    Monitor: (('sensor_data_received', 'monitor'),),
-    Analysis: (('observation_recorded', 'analysis'),),
-    Plan: (('anomaly_detected', 'planner'), ('plan_rejected', 'planner')),
-    Legitimate: (('plan_generated', 'legitimizer'),),
-    Execute: (('plan_validated', 'executer'),),
+    Monitor: (
+        ("sensor_data_received", Monitor.monitor),
+    ),
+    Analysis: (
+        ("observation_recorded", Analysis.analysis),
+    ),
+    Plan: (
+        ("anomaly_detected", Plan.planner),
+        ("plan_rejected", Plan.planner),
+    ),
+    Legitimate: (
+        ("plan_generated", Legitimate.legitimizer),
+    ),
+    Execute: (
+        ("plan_validated", Execute.executer),
+    ),
 }
 
 
@@ -34,8 +45,8 @@ def build_roles(config, *, only=None, run_id=None, **node_options):
                 continue
             node = role(section(f"{role.__name__}_Config"), **node_options)
             nodes.append(node)
-            for event, method in subscriptions:
-                subscribe(event, getattr(node, method))
+            for event, callback in subscriptions:
+                subscribe(event, callback.__get__(node))
     except BaseException:
         shutdown_nodes(nodes)
         raise

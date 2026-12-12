@@ -44,6 +44,13 @@ interface PendantServices {
     set_exposure()
 }
 
+interface PendantEvents {
+    event detection_completed
+    event sensor_data_received
+    event read_Detections : Detections
+    event read_FrameRef : FrameRef
+}
+
 interface Camera {
     get_color_image()
     get_depth_snapshot()

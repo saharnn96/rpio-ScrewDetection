@@ -1,6 +1,7 @@
-"""Check the reverse-engineered event interface against the deployment wiring."""
+"""Check deployment wiring against the AADL interfaces."""
 import ast
 import json
+import re
 from pathlib import Path
 
 import yaml
@@ -10,34 +11,50 @@ from maplek.bindings import services
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_callback_event_ports_match_deployment_configuration():
-    config = yaml.safe_load((ROOT / "src/maplek/config.yaml").read_text())
+def model_packages():
     model = json.loads((ROOT / "models/aadl/model.aadl.json").read_text())
-    packages = {package["name"]: package for package in model["packages"]}
+    return {package["name"]: package for package in model["packages"]}
+
+
+def node_interfaces(packages):
     for role in ("Monitor", "Analysis", "Plan", "Legitimate", "Execute"):
         name = "Adaptation_" + ("Analyse" if role == "Analysis" else role)
-        features = packages[name]["public_types"][name]["features"].values()
-        for direction, section in (("in", "eventIn"), ("out", "eventOut")):
-            ports = {f["name"] for f in features
-                     if f.get("port_category") == "event" and f["direction"] == direction}
-            entries = config[role + "_Config"][section]["properties"]
-            assert ports == {item["property"]["topic"] for item in entries}, (role, direction)
+        yield role, packages[name]["public_types"][name]["features"].values()
+    yield "RobotBridge", packages["Managed_Platform"]["public_types"]["RobotBridge"]["features"].values()
+
+
+def test_event_and_knowledge_ports_match_deployment_configuration():
+    config = yaml.safe_load((ROOT / "src/maplek/config.yaml").read_text())
+    for role, features in node_interfaces(model_packages()):
+        section = config[role + "_Config"]
+        for direction, access in (("in", "read_"), ("out", "write_")):
+            ports = [f for f in features if f["$type"] == "Port" and f["direction"] == direction]
+            events = section["event" + direction.title()]["properties"] or []
+            knowledge = section["knowledge" + direction.title()]["properties"] or []
+            actual = []
+            for entry in events:
+                prop = entry["property"]
+                assert prop["name"] == prop["topic"] and prop["class"] == "-"
+                actual.append((prop["type"], prop["name"], None))
+            for entry in knowledge:
+                prop = entry["property"]
+                assert prop["name"] == prop["class"]
+                assert prop["topic"] == "/" + "_".join(re.findall("[A-Z][a-z]*", prop["name"])).lower()
+                actual.append((prop["type"], access + prop["name"], "messages::" + prop["class"]))
+            expected = [(p["port_category"], p["name"], p["data_type"]) for p in ports]
+            assert sorted(actual) == sorted(expected), (role, direction)
 
 
 def test_managing_nodes_use_their_modelled_core_services():
-    model = json.loads((ROOT / "models/aadl/model.aadl.json").read_text())
-    packages = {package["name"]: package for package in model["packages"]}
+    packages = model_packages()
     core = packages["Managed_Platform"]["public_types"]["ScrewDetectionCore"]
     provided = {f["name"] for f in core["features"].values()
                 if f["$type"] == "SubprogramAccess" and f["direction"] == "provides"}
     assert services.OPERATIONS == provided
-    for role in ("Monitor", "Analysis", "Plan", "Legitimate", "Execute", "RobotBridge"):
+    for role, features in node_interfaces(packages):
         if role == "RobotBridge":
-            features = packages["Managed_Platform"]["public_types"][role]["features"].values()
             module = ROOT / "src/screw_app/bridge.py"
         else:
-            name = "Adaptation_" + ("Analyse" if role == "Analysis" else role)
-            features = packages[name]["public_types"][name]["features"].values()
             module = ROOT / "src/maplek" / (role.lower() + ".py")
         required = {f["name"] for f in features
                     if f["$type"] == "SubprogramAccess" and f["direction"] == "requires"}

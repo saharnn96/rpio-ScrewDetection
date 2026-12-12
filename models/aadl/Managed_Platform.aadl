@@ -1,5 +1,6 @@
 package Managed_Platform
 public
+  with messages;
   system Managed_Platform
     features
       capture: provides subprogram access;
@@ -43,6 +44,10 @@ public
       get_translation_T_cam2gripper: requires subprogram access;
       get_exposure: requires subprogram access;
       set_exposure: requires subprogram access;
+      detection_completed: in event port;
+      sensor_data_received: out event port;
+      read_Detections: in data port messages::Detections;
+      read_FrameRef: in data port messages::FrameRef;
   end RobotBridge;
   system Camera
     features

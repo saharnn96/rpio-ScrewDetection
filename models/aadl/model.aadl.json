@@ -2038,7 +2038,9 @@
     {
       "$type": "AADLPackage",
       "name": "Managed_Platform",
-      "with_packages": [],
+      "with_packages": [
+        "messages"
+      ],
       "public_types": {
         "Managed_Platform": {
           "$type": "ComponentType",
@@ -2344,6 +2346,34 @@
               "subprogram_type": null,
               "parameters": [],
               "return_type": null
+            },
+            "detection_completed": {
+              "$type": "Port",
+              "name": "detection_completed",
+              "direction": "in",
+              "port_category": "event",
+              "data_type": null
+            },
+            "sensor_data_received": {
+              "$type": "Port",
+              "name": "sensor_data_received",
+              "direction": "out",
+              "port_category": "event",
+              "data_type": null
+            },
+            "read_Detections": {
+              "$type": "Port",
+              "name": "read_Detections",
+              "direction": "in",
+              "port_category": "data",
+              "data_type": "messages::Detections"
+            },
+            "read_FrameRef": {
+              "$type": "Port",
+              "name": "read_FrameRef",
+              "direction": "in",
+              "port_category": "data",
+              "data_type": "messages::FrameRef"
             }
           },
           "data_fields": [],

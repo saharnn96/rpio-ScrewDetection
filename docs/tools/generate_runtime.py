@@ -1,7 +1,9 @@
-"""Generate rpclpy callback bindings from the deployed Adaptation process."""
+"""Generate rpclpy callback bindings and YAML wiring from the AADL deployment."""
 import ast
 import re
+from textwrap import indent
 
+import yaml
 from robotransform.aadl.model import ElseGuard, Port, Send, SubprogramAccess
 
 # Implementation bindings for the five entry states. The model supplies
@@ -77,12 +79,64 @@ def decisions(machine, guard_names):
     return lines
 
 
+class WiringDumper(yaml.SafeDumper):
+    """Keep property lists indented under their YAML keys."""
+
+    def increase_indent(self, flow=False, indentless=False):
+        return super().increase_indent(flow, indentless=False)
+
+
+def port_wiring(features, section):
+    """Translate node-side AADL ports to rpclpy properties, retaining deployed QoS."""
+    groups = {}
+    for category, prefix in (("data", "knowledge"), ("event", "event")):
+        for direction in ("in", "out"):
+            key = prefix + direction.title()
+            previous = section.get(key, {}).get("properties") or []
+            qos = {p["property"]["name"]: p["property"].get("QoS", 10) for p in previous}
+            entries = []
+            for port in features.values():
+                if not isinstance(port, Port) or (port.port_category, port.direction) != (category, direction):
+                    continue
+                if category == "data":
+                    name = str(port.data_type).split("::")[-1]
+                    topic = "/" + re.sub(r"(?<!^)(?=[A-Z])", "_", name).lower()
+                else:
+                    name = topic = port.name
+                entries.append({"property": {
+                    "type": category, "name": name, "class": name if category == "data" else "-",
+                    "topic": topic, "QoS": qos.get(name, 10),
+                }})
+            groups[key] = {"properties": entries or None}
+    return groups
+
+
+def render_config(text, interfaces):
+    """Replace only marked port declarations, keeping deployment settings verbatim."""
+    config = yaml.safe_load(text)
+    for role, features in interfaces.items():
+        key = f"{role}_Config"
+        start = f"  # BEGIN generated wiring: {key}\n"
+        end = "  # END generated wiring\n"
+        before, marker, rest = text.partition(start)
+        _, closing, after = rest.partition(end)
+        if not marker or not closing or start in after:
+            raise ValueError(f"Expected one generated wiring block for {key}")
+        wiring = port_wiring(features, config[key])
+        config[key].update(wiring)
+        block = yaml.dump(wiring, Dumper=WiringDumper, sort_keys=False)
+        text = before + marker + indent(block, "  ") + closing + after
+    if yaml.safe_load(text) != config:
+        raise ValueError("Check wiring markers: regeneration would alter deployment settings")
+    return text
+
+
 def render_runtime(packages):
     by_name = {package.name: package for package in packages}
     process = by_name["Adaptation"].public_implementations["Adaptation.impl"]
     header = '"""Generated from the screw-detection AADL bundle by docs/tools/check_robochart.py."""'
     files = {}
-    roles = []
+    interfaces = {}
     input_roles = set()
     bindings = []
     guards = [header, "from maplek.bindings import events"]
@@ -102,7 +156,7 @@ def render_runtime(packages):
         ].behavior
         features = package.public_types[classifier].features
         role, dispatch, sends = callbacks(machine, features, classifier)
-        roles.append(role)
+        interfaces[role] = features
         events.update(dispatch)
         events.update(sends)
         guards.extend(decisions(machine, guard_names))
@@ -138,13 +192,14 @@ def render_runtime(packages):
     if len(input_roles) != 1:
         raise ValueError(f"Expected one role receiving external events, got {sorted(input_roles)}")
     input_role, = input_roles
+    roles = tuple(interfaces)
     files["roles.py"] = "\n".join([
         header, "from uuid import uuid4", "",
         "from maplek.bindings import events",
         *(f"from maplek.{role.lower()} import {role}" for role in roles),
         "from maplek.runtime import shutdown_nodes, subscribe",
         "",
-        f"ROLES = {tuple(roles)!r}",
+        f"ROLES = {roles!r}",
         'ROLE_CONFIG_KEYS = {role: f"{role}_Config" for role in ROLES}',
         f'INPUT_CONFIG_KEY = ROLE_CONFIG_KEYS["{input_role}"]',
         f'BRIDGE_CONFIG_KEY = "{bridge}_Config"',
@@ -162,4 +217,5 @@ def render_runtime(packages):
         "    except BaseException:",
         "        shutdown_nodes(nodes)", "        raise", "    return nodes", "",
     ])
-    return files
+    interfaces[bridge] = platform.public_types[bridge].features
+    return files, interfaces

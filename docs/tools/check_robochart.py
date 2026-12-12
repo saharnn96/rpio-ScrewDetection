@@ -4,7 +4,7 @@ import difflib
 import json
 from pathlib import Path
 
-from generate_runtime import render_runtime
+from generate_runtime import render_config, render_runtime
 from robotransform.aadl import model as aadl
 from robotransform.aadl.io import dumps_aadl, load_aadl_bundle, render_aadl_bundle
 from robotransform.aadl.text import read_package
@@ -31,8 +31,9 @@ def connect(implementation, source, destination, kind):
     implementation.connections.append(aadl.Connection(name, source, destination, kind=kind))
 
 
-def bind_hardware(platform, hardware):
+def bind_hardware(platform, hardware, system):
     package = aadl.AADLPackage(platform.name)
+    package.with_packages.append("messages")
     package.public_types[platform.name] = platform
     implementation = aadl.ComponentImplementation(platform.name + ".impl", "system", platform.name)
     package.public_implementations[implementation.name] = implementation
@@ -53,7 +54,17 @@ def bind_hardware(platform, hardware):
     for name, part in implementation.subcomponents.items():
         if name == "core":
             continue
-        for service in package.public_types[part.component_type].features:
+        for service, feature in package.public_types[part.component_type].features.items():
+            if name == "bridge" and isinstance(feature, aadl.Port):
+                # The pendant faces the system boundary and reads shared Knowledge.
+                if feature.data_type:
+                    if not service.startswith("read_"):
+                        raise ValueError(f"Unexpected pendant Knowledge port: {service}")
+                    feature.port_category = "data"
+                    feature.direction = "in"
+                else:
+                    feature.direction = {"in": "out", "out": "in"}[system.features[service].direction]
+                continue
             if service not in core.features:
                 raise ValueError(f"Core does not declare adapter operation {service}")
             if name == "bridge":
@@ -89,7 +100,7 @@ def refine(packages, hardware):
                 feature.direction = direction
                 system.features[end.feature] = feature
                 end.component = None
-    deployed = bind_hardware(platform, hardware)
+    deployed = bind_hardware(platform, hardware, system)
     process = packages["Adaptation"]
     controller = process.public_types[process.name]
     impl = process.public_implementations["Adaptation.impl"]
@@ -166,7 +177,7 @@ def main():
     parser.add_argument("--robochart", type=Path, default=MODELS / "robochart",
                         help="Directory holding the logical and hardware RoboChart models")
     parser.add_argument("--write-python", action="store_true",
-                        help="Update the packaged runtime bindings after validating the AADL")
+                        help="Update the packaged Python bindings and YAML wiring after validating the AADL")
     args = parser.parse_args()
     output = args.output.resolve()
     if output.is_relative_to(MODELS) or MODELS.is_relative_to(output):
@@ -184,15 +195,21 @@ def main():
                                      fromfile="reference", tofile="generated", lineterm=""))
     if diff:
         raise SystemExit("\n".join(diff))
-    files = render_runtime(actual)
+    files, interfaces = render_runtime(actual)
     bindings = ROOT / "src/maplek/bindings"
+    config = bindings.parent / "config.yaml"
+    wiring = render_config(config.read_text(encoding="utf-8"), interfaces)
     if args.write_python:
         bindings.mkdir(exist_ok=True)
         for name, text in files.items():
             (bindings / name).write_text(text, encoding="utf-8", newline="\n")
+        config.write_text(wiring, encoding="utf-8", newline="\n")
     if files != {p.name: p.read_text(encoding="utf-8") for p in bindings.glob("*.py")}:
         raise SystemExit("Packaged Python differs from the model. Regenerate with --write-python.")
     print("Verified packaged Python callback bindings.")
+    if config.read_text(encoding="utf-8") != wiring:
+        raise SystemExit("Packaged YAML wiring differs from the model. Regenerate with --write-python.")
+    print("Verified event and Knowledge wiring in config.yaml.")
     print(f"Equivalent native declarations and behaviour across {len(actual)} AADL packages.")
 
 

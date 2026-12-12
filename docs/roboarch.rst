@@ -7,6 +7,8 @@ trigger, four public notifications, shared data types, and the operations
 that the managed platform provides. The layer assigns recorded data to
 Monitor, analysis results to Analyse, candidate data to Plan, verification
 data to Legitimate, and the execution notification to Execute.
+The ``PendantEvents`` interface declares the events and Knowledge reads
+used by RobotBridge.
 
 Generate and verify
 -------------------
@@ -46,5 +48,6 @@ possible to check the downstream path against those freshly generated files::
 
    ../turtlebot-validation/.venv/bin/python docs/tools/check_robochart.py --robochart build/roboarch/robochart
 
-This second command checks the AADL declarations, Behavior Annexes and
-packaged Python bindings as described in :doc:`robochart`.
+This second command checks the AADL declarations, Behavior Annexes,
+packaged Python bindings and YAML wiring. Add ``--write-python`` to refresh
+the bindings and wiring as described in :doc:`robochart`.

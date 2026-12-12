@@ -178,7 +178,14 @@ def refine(native, components):
                                [*provided, "provides PendantServices", *("requires " + a for a in adapters)])
     for a in adapters:
         packages[a + "Adapter"] = package(a + "Adapter", ["Types"], "controller " + a, ["provides " + a])
-    packages["Pendant"] = package("Pendant", ["Types"], "controller RobotBridge", ["requires PendantServices"])
+    pendant = ["requires PendantServices"]
+    for event in types.find("interfaces[@name='PendantEvents']").findall("events"):
+        declaration = "event " + event.attrib["name"]
+        ref = event.find("type")
+        if ref is not None:
+            declaration += " : " + element_ref(types, ref.attrib["ref"]).attrib["name"]
+        pendant.append(declaration)
+    packages["Pendant"] = package("Pendant", ["Types"], "controller RobotBridge", pendant)
     packages["Hardware"] = package("Hardware", ["Core", "Pendant", *(a + "Adapter" for a in adapters)], "module Hardware",
                                    ["robotic platform " + robot + " {}", "cref core = ScrewDetectionCore", "cref bridge = RobotBridge",
                                     *(f"cref {a.lower()}_adapter = {a}" for a in adapters)])

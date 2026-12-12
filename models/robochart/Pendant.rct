@@ -4,4 +4,8 @@ import Types::*
 
 controller RobotBridge {
     requires PendantServices
+    event detection_completed
+    event sensor_data_received
+    event read_Detections : Detections
+    event read_FrameRef : FrameRef
 }

@@ -1,23 +1,8 @@
 # ============================================================
 # MANAGING SYSTEM config - MAPLE-K node wiring + adaptation policy.
 #
-# Event flow:
-#   sensor_data_received (Sensor tick or RobotBridge RPC)
-#                                       --> Monitor    --> observation_recorded
-#   observation_recorded                --> Analysis   --> detection_completed
-#                                                          (every cycle; unblocks
-#                                                          the RobotBridge)
-#                                                      --> anomaly_detected
-#   anomaly_detected                    --> Plan       --> plan_generated
-#   plan_generated                      --> Legitimate --> plan_validated  (accept)
-#                                                       --> plan_rejected  (re-plan loop)
-#   plan_rejected                       --> Plan       --> plan_generated
-#   plan_validated                      --> Execute    --> plan_executed
-#   (Analysis also publishes cycle_completed every cycle; Plan or Legitimate
-#   publish adaptation_aborted when no distinct candidate / budget is left.)
-#
-# cycle_completed identifies the cycle and any episode it opened. The sensor waits
-# for plan_executed or adaptation_aborted with the same cycle and episode.
+# Edit deployment settings and per-port QoS here. The model supplies
+# the event and Knowledge ports inside each generated block.
 #
 # All hosts are 127.0.0.1 on purpose: "localhost" resolves to ::1 first on
 # Windows and stalls ~21s per connection when redis only listens on IPv4.
@@ -61,6 +46,7 @@ Monitor_Config:
       host: 127.0.0.1
       port: 6379
       channel: Monitor:logs
+  # BEGIN generated wiring: Monitor_Config
   knowledgeIn:
     properties: null
   knowledgeOut:
@@ -71,12 +57,42 @@ Monitor_Config:
           class: FrameRef
           topic: /frame_ref
           QoS: 10
+      - property:
+          type: data
+          name: ActiveModel
+          class: ActiveModel
+          topic: /active_model
+          QoS: 10
+      - property:
+          type: data
+          name: EntropyHistory
+          class: EntropyHistory
+          topic: /entropy_history
+          QoS: 10
+      - property:
+          type: data
+          name: RunningAvgEntropy
+          class: RunningAvgEntropy
+          topic: /running_avg_entropy
+          QoS: 10
+      - property:
+          type: data
+          name: InPlanning
+          class: InPlanning
+          topic: /in_planning
+          QoS: 10
+      - property:
+          type: data
+          name: ReplanningCounter
+          class: ReplanningCounter
+          topic: /replanning_counter
+          QoS: 10
   eventIn:
     properties:
       - property:
           type: event
           name: sensor_data_received
-          class: "-"
+          class: '-'
           topic: sensor_data_received
           QoS: 10
   eventOut:
@@ -84,9 +100,10 @@ Monitor_Config:
       - property:
           type: event
           name: observation_recorded
-          class: "-"
+          class: '-'
           topic: observation_recorded
           QoS: 10
+  # END generated wiring
   Event_Manager_Config:
     protocol: redis
     host: 127.0.0.1
@@ -113,6 +130,7 @@ Analysis_Config:
       host: 127.0.0.1
       port: 6379
       channel: Analysis:logs
+  # BEGIN generated wiring: Analysis_Config
   knowledgeIn:
     properties:
       - property:
@@ -120,6 +138,24 @@ Analysis_Config:
           name: FrameRef
           class: FrameRef
           topic: /frame_ref
+          QoS: 10
+      - property:
+          type: data
+          name: ActiveModel
+          class: ActiveModel
+          topic: /active_model
+          QoS: 10
+      - property:
+          type: data
+          name: EntropyHistory
+          class: EntropyHistory
+          topic: /entropy_history
+          QoS: 10
+      - property:
+          type: data
+          name: InPlanning
+          class: InPlanning
+          topic: /in_planning
           QoS: 10
   knowledgeOut:
     properties:
@@ -141,12 +177,24 @@ Analysis_Config:
           class: RunningAvgEntropy
           topic: /running_avg_entropy
           QoS: 10
+      - property:
+          type: data
+          name: InPlanning
+          class: InPlanning
+          topic: /in_planning
+          QoS: 10
+      - property:
+          type: data
+          name: ReplanningCounter
+          class: ReplanningCounter
+          topic: /replanning_counter
+          QoS: 10
   eventIn:
     properties:
       - property:
           type: event
           name: observation_recorded
-          class: "-"
+          class: '-'
           topic: observation_recorded
           QoS: 10
   eventOut:
@@ -154,21 +202,22 @@ Analysis_Config:
       - property:
           type: event
           name: detection_completed
-          class: "-"
+          class: '-'
           topic: detection_completed
           QoS: 10
       - property:
           type: event
           name: anomaly_detected
-          class: "-"
+          class: '-'
           topic: anomaly_detected
           QoS: 10
       - property:
           type: event
           name: cycle_completed
-          class: "-"
+          class: '-'
           topic: cycle_completed
           QoS: 10
+  # END generated wiring
   Event_Manager_Config:
     protocol: redis
     host: 127.0.0.1
@@ -195,22 +244,35 @@ Plan_Config:
       host: 127.0.0.1
       port: 6379
       channel: Plan:logs
+  # BEGIN generated wiring: Plan_Config
   knowledgeIn:
     properties:
-      - property:
-          type: data
-          name: RunningAvgEntropy
-          class: RunningAvgEntropy
-          topic: /running_avg_entropy
-          QoS: 10
       - property:
           type: data
           name: ActiveModel
           class: ActiveModel
           topic: /active_model
           QoS: 10
+      - property:
+          type: data
+          name: ReplanningCounter
+          class: ReplanningCounter
+          topic: /replanning_counter
+          QoS: 10
+      - property:
+          type: data
+          name: InPlanning
+          class: InPlanning
+          topic: /in_planning
+          QoS: 10
   knowledgeOut:
     properties:
+      - property:
+          type: data
+          name: InPlanning
+          class: InPlanning
+          topic: /in_planning
+          QoS: 10
       - property:
           type: data
           name: CandidateModel
@@ -222,13 +284,13 @@ Plan_Config:
       - property:
           type: event
           name: anomaly_detected
-          class: "-"
+          class: '-'
           topic: anomaly_detected
           QoS: 10
       - property:
           type: event
           name: plan_rejected
-          class: "-"
+          class: '-'
           topic: plan_rejected
           QoS: 10
   eventOut:
@@ -236,15 +298,16 @@ Plan_Config:
       - property:
           type: event
           name: plan_generated
-          class: "-"
+          class: '-'
           topic: plan_generated
           QoS: 10
       - property:
           type: event
           name: adaptation_aborted
-          class: "-"
+          class: '-'
           topic: adaptation_aborted
           QoS: 10
+  # END generated wiring
   Event_Manager_Config:
     protocol: redis
     host: 127.0.0.1
@@ -271,6 +334,7 @@ Legitimate_Config:
       host: 127.0.0.1
       port: 6379
       channel: Legitimate:logs
+  # BEGIN generated wiring: Legitimate_Config
   knowledgeIn:
     properties:
       - property:
@@ -285,6 +349,24 @@ Legitimate_Config:
           class: RunningAvgEntropy
           topic: /running_avg_entropy
           QoS: 10
+      - property:
+          type: data
+          name: ReplanningCounter
+          class: ReplanningCounter
+          topic: /replanning_counter
+          QoS: 10
+      - property:
+          type: data
+          name: EntropyHistory
+          class: EntropyHistory
+          topic: /entropy_history
+          QoS: 10
+      - property:
+          type: data
+          name: InPlanning
+          class: InPlanning
+          topic: /in_planning
+          QoS: 10
   knowledgeOut:
     properties:
       - property:
@@ -293,12 +375,24 @@ Legitimate_Config:
           class: LegitResult
           topic: /legit_result
           QoS: 10
+      - property:
+          type: data
+          name: ReplanningCounter
+          class: ReplanningCounter
+          topic: /replanning_counter
+          QoS: 10
+      - property:
+          type: data
+          name: InPlanning
+          class: InPlanning
+          topic: /in_planning
+          QoS: 10
   eventIn:
     properties:
       - property:
           type: event
           name: plan_generated
-          class: "-"
+          class: '-'
           topic: plan_generated
           QoS: 10
   eventOut:
@@ -306,21 +400,22 @@ Legitimate_Config:
       - property:
           type: event
           name: plan_validated
-          class: "-"
+          class: '-'
           topic: plan_validated
           QoS: 10
       - property:
           type: event
           name: plan_rejected
-          class: "-"
+          class: '-'
           topic: plan_rejected
           QoS: 10
       - property:
           type: event
           name: adaptation_aborted
-          class: "-"
+          class: '-'
           topic: adaptation_aborted
           QoS: 10
+  # END generated wiring
   Event_Manager_Config:
     protocol: redis
     host: 127.0.0.1
@@ -347,6 +442,7 @@ Execute_Config:
       host: 127.0.0.1
       port: 6379
       channel: Execute:logs
+  # BEGIN generated wiring: Execute_Config
   knowledgeIn:
     properties:
       - property:
@@ -355,8 +451,12 @@ Execute_Config:
           class: LegitResult
           topic: /legit_result
           QoS: 10
-  knowledgeOut:
-    properties:
+      - property:
+          type: data
+          name: CandidateModel
+          class: CandidateModel
+          topic: /candidate_model
+          QoS: 10
       - property:
           type: data
           name: ActionCommand
@@ -365,16 +465,54 @@ Execute_Config:
           QoS: 10
       - property:
           type: data
+          name: FrameRef
+          class: FrameRef
+          topic: /frame_ref
+          QoS: 10
+      - property:
+          type: data
+          name: Detections
+          class: Detections
+          topic: /detections
+          QoS: 10
+  knowledgeOut:
+    properties:
+      - property:
+          type: data
           name: ActiveModel
           class: ActiveModel
           topic: /active_model
+          QoS: 10
+      - property:
+          type: data
+          name: ActionCommand
+          class: ActionCommand
+          topic: /action_command
+          QoS: 10
+      - property:
+          type: data
+          name: EntropyHistory
+          class: EntropyHistory
+          topic: /entropy_history
+          QoS: 10
+      - property:
+          type: data
+          name: RunningAvgEntropy
+          class: RunningAvgEntropy
+          topic: /running_avg_entropy
+          QoS: 10
+      - property:
+          type: data
+          name: InPlanning
+          class: InPlanning
+          topic: /in_planning
           QoS: 10
   eventIn:
     properties:
       - property:
           type: event
           name: plan_validated
-          class: "-"
+          class: '-'
           topic: plan_validated
           QoS: 10
   eventOut:
@@ -382,9 +520,10 @@ Execute_Config:
       - property:
           type: event
           name: plan_executed
-          class: "-"
+          class: '-'
           topic: plan_executed
           QoS: 10
+  # END generated wiring
   Event_Manager_Config:
     protocol: redis
     host: 127.0.0.1
@@ -414,6 +553,7 @@ RobotBridge_Config:
       host: 127.0.0.1
       port: 6379
       channel: RobotBridge:logs
+  # BEGIN generated wiring: RobotBridge_Config
   knowledgeIn:
     properties:
       - property:
@@ -428,12 +568,14 @@ RobotBridge_Config:
           class: FrameRef
           topic: /frame_ref
           QoS: 10
+  knowledgeOut:
+    properties: null
   eventIn:
     properties:
       - property:
           type: event
           name: detection_completed
-          class: "-"
+          class: '-'
           topic: detection_completed
           QoS: 10
   eventOut:
@@ -441,9 +583,10 @@ RobotBridge_Config:
       - property:
           type: event
           name: sensor_data_received
-          class: "-"
+          class: '-'
           topic: sensor_data_received
           QoS: 10
+  # END generated wiring
   Event_Manager_Config:
     protocol: redis
     host: 127.0.0.1

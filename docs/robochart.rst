@@ -15,7 +15,7 @@ views import their shared records and service interfaces from ``Types.rct``.
 Generate and compare
 --------------------
 
-Use a Python environment containing RoboTransform 0.1.8. From this checkout,
+Use a Python environment containing RoboTransform 0.1.8 and PyYAML. From this checkout,
 the sibling TurtleBot validation environment can run the check directly::
 
    ../turtlebot-validation/.venv/bin/python docs/tools/check_robochart.py
@@ -47,9 +47,15 @@ From the repository root, run::
    ../turtlebot-validation/.venv/bin/python docs/tools/check_robochart.py --write-python
 
 This command transforms both RoboChart models, reloads the refined AADL,
-checks it against the reference, and writes
-``src/maplek/bindings/``. Omit ``--write-python``
-to regenerate in memory and check the packaged bindings for drift.
+checks it against the reference, and updates ``src/maplek/bindings/`` and the
+marked wiring blocks in ``src/maplek/config.yaml``. Omit ``--write-python``
+to check both outputs for drift without changing them.
+
+The five MAPLE-K roles and RobotBridge get their event and Knowledge inputs
+and outputs from their AADL ports. Edit the model to change these ports.
+Edit the YAML directly for transport, logging, observation and adaptation
+settings. Each port keeps its QoS when its name and direction stay the same.
+New ports default to a QoS of 10.
 
 Each MAPLE-K role inherits directly from ``rpclpy.node.Node``. Each has its own service
 client that receives correlated rpclpy replies while an event callback waits. The generated ``build_roles(config, **node_options)``

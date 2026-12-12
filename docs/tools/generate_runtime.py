@@ -171,10 +171,6 @@ def render_wiring(header, wiring):
                 body.append("        )")
         body.append("    )")
 
-    # Unroll the widest modelled group once. Smaller groups omit trailing ports.
-    slots = [f"p{i + 1}" for i in range(max_ports)]
-    parameters = "".join(f", {slot}=None" for slot in slots)
-
     return "\n".join([
         header, "from maplek.bindings import events", "",
         "# Shared rpclpy properties. Each deployment adds QoS to a fresh copy.",
@@ -186,16 +182,20 @@ def render_wiring(header, wiring):
         "        self.default = default",
         "        self.groups = {}",
         "",
-        f"    def group(self, name{parameters}):",
+        "    def group(self, name, *templates):",
+        "        count = len(templates)",
+        f"        if count > {max_ports}:",
+        f'            raise ValueError(f"{{name}} has {{count}} ports, expected at most {max_ports}")',
         "        overrides = self.settings.get(name) or {}",
         "        properties = []",
         "",
-        "        def bind(template):",
-        "            if template is not None:",
+        "        def bind(index):",
+        "            if index < count:",
+        "                template = templates[index]",
         '                level = overrides.get(template["name"], self.default)',
         '                properties.append({"property": {**template, "QoS": level}})',
         "",
-        *(f"        bind({slot})" for slot in slots),
+        *(f"        bind({index})" for index in range(max_ports)),
         '        self.groups[name] = {"properties": properties or None}',
         "        return self",
         "", "",

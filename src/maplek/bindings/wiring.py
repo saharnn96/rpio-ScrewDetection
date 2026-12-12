@@ -30,21 +30,25 @@ class _Ports:
         self.default = default
         self.groups = {}
 
-    def group(self, name, p1=None, p2=None, p3=None, p4=None, p5=None, p6=None):
+    def group(self, name, *templates):
+        count = len(templates)
+        if count > 6:
+            raise ValueError(f"{name} has {count} ports, expected at most 6")
         overrides = self.settings.get(name) or {}
         properties = []
 
-        def bind(template):
-            if template is not None:
+        def bind(index):
+            if index < count:
+                template = templates[index]
                 level = overrides.get(template["name"], self.default)
                 properties.append({"property": {**template, "QoS": level}})
 
-        bind(p1)
-        bind(p2)
-        bind(p3)
-        bind(p4)
-        bind(p5)
-        bind(p6)
+        bind(0)
+        bind(1)
+        bind(2)
+        bind(3)
+        bind(4)
+        bind(5)
         self.groups[name] = {"properties": properties or None}
         return self
 

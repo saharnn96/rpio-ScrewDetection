@@ -155,12 +155,11 @@ def render_wiring(header, wiring):
     """Emit the complete rpclpy layout with deployment-specific QoS lookups."""
     definitions = {}
     body = []
-    builders = ", ".join(snake_case(group) for group in PORT_GROUPS)
     for role, features in wiring.items():
         groups = port_wiring(features, definitions)
         body.extend([
             "",
-            f'    {builders} = node_ports("{role}_Config")',
+            f'    ports = node_ports("{role}_Config")',
             f'    wiring["{role}_Config"] = {{',
         ])
         for group, ports in groups.items():
@@ -169,12 +168,13 @@ def render_wiring(header, wiring):
                 continue
             body.append(f'        "{group}": {{"properties": [')
             builder = snake_case(group)
-            body.extend(f"            {builder}({port})," for port in ports)
+            body.extend(f"            ports.{builder}({port})," for port in ports)
             body.append("        ]},")
         body.append("    }")
 
     return "\n".join([
-        header, "from maplek.bindings import events", "",
+        header, "from types import SimpleNamespace", "",
+        "from maplek.bindings import events", "",
         "# Shared rpclpy properties. Each deployment adds QoS to a fresh copy.",
         *(f"{symbol} = {entry}" for symbol, entry in sorted(definitions.items())),
         "", "",
@@ -192,8 +192,8 @@ def render_wiring(header, wiring):
         "",
         "    def node_ports(key):",
         "        settings = qos.get(key, {})",
-        "        return (",
-        *(f'            with_qos(settings.get("{group}")),' for group in PORT_GROUPS),
+        "        return SimpleNamespace(",
+        *(f'            {snake_case(group)}=with_qos(settings.get("{group}")),' for group in PORT_GROUPS),
         "        )",
         *body, "    return wiring", "",
     ])

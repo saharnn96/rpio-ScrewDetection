@@ -1,4 +1,6 @@
 """Generated from AADL by docs/tools/check_robochart.py --write-python. Do not edit."""
+from types import SimpleNamespace
+
 from maplek.bindings import events
 
 # Shared rpclpy properties. Each deployment adds QoS to a fresh copy.
@@ -38,138 +40,138 @@ def build_wiring(qos=None):
 
     def node_ports(key):
         settings = qos.get(key, {})
-        return (
-            with_qos(settings.get("knowledgeIn")),
-            with_qos(settings.get("knowledgeOut")),
-            with_qos(settings.get("eventIn")),
-            with_qos(settings.get("eventOut")),
+        return SimpleNamespace(
+            knowledge_in=with_qos(settings.get("knowledgeIn")),
+            knowledge_out=with_qos(settings.get("knowledgeOut")),
+            event_in=with_qos(settings.get("eventIn")),
+            event_out=with_qos(settings.get("eventOut")),
         )
 
-    knowledge_in, knowledge_out, event_in, event_out = node_ports("Monitor_Config")
+    ports = node_ports("Monitor_Config")
     wiring["Monitor_Config"] = {
         "knowledgeIn": {"properties": None},
         "knowledgeOut": {"properties": [
-            knowledge_out(_FRAME_REF),
-            knowledge_out(_ACTIVE_MODEL),
-            knowledge_out(_ENTROPY_HISTORY),
-            knowledge_out(_RUNNING_AVG_ENTROPY),
-            knowledge_out(_IN_PLANNING),
-            knowledge_out(_REPLANNING_COUNTER),
+            ports.knowledge_out(_FRAME_REF),
+            ports.knowledge_out(_ACTIVE_MODEL),
+            ports.knowledge_out(_ENTROPY_HISTORY),
+            ports.knowledge_out(_RUNNING_AVG_ENTROPY),
+            ports.knowledge_out(_IN_PLANNING),
+            ports.knowledge_out(_REPLANNING_COUNTER),
         ]},
         "eventIn": {"properties": [
-            event_in(_SENSOR_DATA_RECEIVED),
+            ports.event_in(_SENSOR_DATA_RECEIVED),
         ]},
         "eventOut": {"properties": [
-            event_out(_OBSERVATION_RECORDED),
+            ports.event_out(_OBSERVATION_RECORDED),
         ]},
     }
 
-    knowledge_in, knowledge_out, event_in, event_out = node_ports("Analysis_Config")
+    ports = node_ports("Analysis_Config")
     wiring["Analysis_Config"] = {
         "knowledgeIn": {"properties": [
-            knowledge_in(_FRAME_REF),
-            knowledge_in(_ACTIVE_MODEL),
-            knowledge_in(_ENTROPY_HISTORY),
-            knowledge_in(_IN_PLANNING),
+            ports.knowledge_in(_FRAME_REF),
+            ports.knowledge_in(_ACTIVE_MODEL),
+            ports.knowledge_in(_ENTROPY_HISTORY),
+            ports.knowledge_in(_IN_PLANNING),
         ]},
         "knowledgeOut": {"properties": [
-            knowledge_out(_DETECTIONS),
-            knowledge_out(_ENTROPY_HISTORY),
-            knowledge_out(_RUNNING_AVG_ENTROPY),
-            knowledge_out(_IN_PLANNING),
-            knowledge_out(_REPLANNING_COUNTER),
+            ports.knowledge_out(_DETECTIONS),
+            ports.knowledge_out(_ENTROPY_HISTORY),
+            ports.knowledge_out(_RUNNING_AVG_ENTROPY),
+            ports.knowledge_out(_IN_PLANNING),
+            ports.knowledge_out(_REPLANNING_COUNTER),
         ]},
         "eventIn": {"properties": [
-            event_in(_OBSERVATION_RECORDED),
+            ports.event_in(_OBSERVATION_RECORDED),
         ]},
         "eventOut": {"properties": [
-            event_out(_DETECTION_COMPLETED),
-            event_out(_ANOMALY_DETECTED),
-            event_out(_CYCLE_COMPLETED),
+            ports.event_out(_DETECTION_COMPLETED),
+            ports.event_out(_ANOMALY_DETECTED),
+            ports.event_out(_CYCLE_COMPLETED),
         ]},
     }
 
-    knowledge_in, knowledge_out, event_in, event_out = node_ports("Plan_Config")
+    ports = node_ports("Plan_Config")
     wiring["Plan_Config"] = {
         "knowledgeIn": {"properties": [
-            knowledge_in(_ACTIVE_MODEL),
-            knowledge_in(_REPLANNING_COUNTER),
-            knowledge_in(_IN_PLANNING),
+            ports.knowledge_in(_ACTIVE_MODEL),
+            ports.knowledge_in(_REPLANNING_COUNTER),
+            ports.knowledge_in(_IN_PLANNING),
         ]},
         "knowledgeOut": {"properties": [
-            knowledge_out(_IN_PLANNING),
-            knowledge_out(_CANDIDATE_MODEL),
+            ports.knowledge_out(_IN_PLANNING),
+            ports.knowledge_out(_CANDIDATE_MODEL),
         ]},
         "eventIn": {"properties": [
-            event_in(_ANOMALY_DETECTED),
-            event_in(_PLAN_REJECTED),
+            ports.event_in(_ANOMALY_DETECTED),
+            ports.event_in(_PLAN_REJECTED),
         ]},
         "eventOut": {"properties": [
-            event_out(_PLAN_GENERATED),
-            event_out(_ADAPTATION_ABORTED),
+            ports.event_out(_PLAN_GENERATED),
+            ports.event_out(_ADAPTATION_ABORTED),
         ]},
     }
 
-    knowledge_in, knowledge_out, event_in, event_out = node_ports("Legitimate_Config")
+    ports = node_ports("Legitimate_Config")
     wiring["Legitimate_Config"] = {
         "knowledgeIn": {"properties": [
-            knowledge_in(_CANDIDATE_MODEL),
-            knowledge_in(_RUNNING_AVG_ENTROPY),
-            knowledge_in(_REPLANNING_COUNTER),
-            knowledge_in(_ENTROPY_HISTORY),
-            knowledge_in(_IN_PLANNING),
+            ports.knowledge_in(_CANDIDATE_MODEL),
+            ports.knowledge_in(_RUNNING_AVG_ENTROPY),
+            ports.knowledge_in(_REPLANNING_COUNTER),
+            ports.knowledge_in(_ENTROPY_HISTORY),
+            ports.knowledge_in(_IN_PLANNING),
         ]},
         "knowledgeOut": {"properties": [
-            knowledge_out(_LEGIT_RESULT),
-            knowledge_out(_REPLANNING_COUNTER),
-            knowledge_out(_IN_PLANNING),
+            ports.knowledge_out(_LEGIT_RESULT),
+            ports.knowledge_out(_REPLANNING_COUNTER),
+            ports.knowledge_out(_IN_PLANNING),
         ]},
         "eventIn": {"properties": [
-            event_in(_PLAN_GENERATED),
+            ports.event_in(_PLAN_GENERATED),
         ]},
         "eventOut": {"properties": [
-            event_out(_PLAN_VALIDATED),
-            event_out(_PLAN_REJECTED),
-            event_out(_ADAPTATION_ABORTED),
+            ports.event_out(_PLAN_VALIDATED),
+            ports.event_out(_PLAN_REJECTED),
+            ports.event_out(_ADAPTATION_ABORTED),
         ]},
     }
 
-    knowledge_in, knowledge_out, event_in, event_out = node_ports("Execute_Config")
+    ports = node_ports("Execute_Config")
     wiring["Execute_Config"] = {
         "knowledgeIn": {"properties": [
-            knowledge_in(_LEGIT_RESULT),
-            knowledge_in(_CANDIDATE_MODEL),
-            knowledge_in(_ACTION_COMMAND),
-            knowledge_in(_FRAME_REF),
-            knowledge_in(_DETECTIONS),
+            ports.knowledge_in(_LEGIT_RESULT),
+            ports.knowledge_in(_CANDIDATE_MODEL),
+            ports.knowledge_in(_ACTION_COMMAND),
+            ports.knowledge_in(_FRAME_REF),
+            ports.knowledge_in(_DETECTIONS),
         ]},
         "knowledgeOut": {"properties": [
-            knowledge_out(_ACTIVE_MODEL),
-            knowledge_out(_ACTION_COMMAND),
-            knowledge_out(_ENTROPY_HISTORY),
-            knowledge_out(_RUNNING_AVG_ENTROPY),
-            knowledge_out(_IN_PLANNING),
+            ports.knowledge_out(_ACTIVE_MODEL),
+            ports.knowledge_out(_ACTION_COMMAND),
+            ports.knowledge_out(_ENTROPY_HISTORY),
+            ports.knowledge_out(_RUNNING_AVG_ENTROPY),
+            ports.knowledge_out(_IN_PLANNING),
         ]},
         "eventIn": {"properties": [
-            event_in(_PLAN_VALIDATED),
+            ports.event_in(_PLAN_VALIDATED),
         ]},
         "eventOut": {"properties": [
-            event_out(_PLAN_EXECUTED),
+            ports.event_out(_PLAN_EXECUTED),
         ]},
     }
 
-    knowledge_in, knowledge_out, event_in, event_out = node_ports("RobotBridge_Config")
+    ports = node_ports("RobotBridge_Config")
     wiring["RobotBridge_Config"] = {
         "knowledgeIn": {"properties": [
-            knowledge_in(_DETECTIONS),
-            knowledge_in(_FRAME_REF),
+            ports.knowledge_in(_DETECTIONS),
+            ports.knowledge_in(_FRAME_REF),
         ]},
         "knowledgeOut": {"properties": None},
         "eventIn": {"properties": [
-            event_in(_DETECTION_COMPLETED),
+            ports.event_in(_DETECTION_COMPLETED),
         ]},
         "eventOut": {"properties": [
-            event_out(_SENSOR_DATA_RECEIVED),
+            ports.event_out(_SENSOR_DATA_RECEIVED),
         ]},
     }
     return wiring

@@ -26,7 +26,7 @@ from contextlib import ExitStack
 import json
 import logging
 import os
-from importlib.resources import files
+import threading
 import time
 
 from detection.services import CoreServer
@@ -37,8 +37,7 @@ from detection.adapters.sim import (
 from maplek.nodes import Node, build_nodes, start_dashboard, DEFAULT_ADAPTATION
 from maplek.messages import ActionCommand, ActiveModel
 from maplek import correlation as corr
-import threading
-
+from screw_app.config import load_config
 
 
 # ---------------------------------------------------------------------------
@@ -104,18 +103,6 @@ class SensorPublisher(Node):
         raise TimeoutError("MAPLE-K cycle/episode did not terminate")
 
 
-def _load_managing_config():
-    try:
-        import yaml
-        cfg_path = files("maplek").joinpath("config.yaml")
-        if os.path.exists(cfg_path):
-            with open(cfg_path) as f:
-                return yaml.safe_load(f) or {}
-    except Exception as exc:
-        print(f"(maplek/config.yaml not loaded: {exc})")
-    return {}
-
-
 def validate_simulation_profile(config, core):
     """Reject accidental policy/profile drift rather than monitor wrong constants."""
     effective = {**DEFAULT_ADAPTATION, **(config.get("Adaptation_Config") or {})}
@@ -146,7 +133,7 @@ def observed_main(out, num_ticks=24, redis=None, on_open=None):
 
     logging.basicConfig(level=logging.WARNING)
     core = _simulated_core(os.path.join(out, "_sim_out"))
-    config = _load_managing_config()
+    config = load_config()
     print("Checker profile:", validate_simulation_profile(config, core))
     trial_cfg = trial_config(config, namespace=fresh_namespace("screw-simulation"),
                              transport="redis" if redis else "local", redis=redis)
@@ -157,7 +144,7 @@ def observed_main(out, num_ticks=24, redis=None, on_open=None):
         if on_open is not None:
             on_open(trial)
         server.start()
-        trial.build(build_nodes)
+        trial.build()
         sensor = SensorPublisher(driver_config(trial_cfg), verbose=False)
         sensor.start()
         for _ in range(num_ticks):
@@ -192,7 +179,7 @@ def main(num_ticks=24, interval=0.05):
     core = _simulated_core()
 
     # --- MANAGING system: MAPLE-K nodes --------------------------------------
-    config = _load_managing_config()
+    config = load_config()
     # The monitored deterministic profile uses the configured N=10, threshold=.35.
     print("Checker profile:", validate_simulation_profile(config, core))
     with ExitStack() as resources:

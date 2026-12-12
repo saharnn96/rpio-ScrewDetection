@@ -18,6 +18,7 @@ anomaly -> Plan/Legitimate/Execute swap the active model).
 Ctrl+C stops the loop and releases the camera.
 """
 
+from contextlib import ExitStack
 import logging
 import time
 
@@ -28,8 +29,8 @@ from detection.adapters.lightbox import (
 )
 from maplek.nodes import build_nodes, start_dashboard
 from maplek.messages import ActiveModel, RunningAvgEntropy
-from screw_app.simulation import SensorPublisher, _load_managing_config
-
+from screw_app.config import load_config
+from screw_app.simulation import SensorPublisher
 
 
 def main(num_ticks=None, interval=2.0, detection_type="pc_screen"):
@@ -44,24 +45,24 @@ def main(num_ticks=None, interval=2.0, detection_type="pc_screen"):
     print("=" * 78)
 
     # --- MANAGED system: lightbox adapters + core ----------------------------
-    camera = LightboxCamera(width=1280, height=720, exposure_us=2500)
-    rtde = LightboxRTDE()
-    detector = build_lightbox_detector(model_id=1)
-
-    server = None
-    nodes = []
-    sensor = None
-    try:
+    with ExitStack() as resources:
+        camera = LightboxCamera(width=1280, height=720, exposure_us=2500)
+        resources.callback(camera.close)
+        rtde = LightboxRTDE()
+        detector = build_lightbox_detector(model_id=1)
         core = ScrewDetectionCore(camera=camera, rtde=rtde, detector=detector,
                                   out_dir="./_lightbox_out")
 
         # --- MANAGING system: MAPLE-K nodes + tick source --------------------
-        config = _load_managing_config()
+        config = load_config()
         # A short window reacts fast to hand-driven lighting changes.
         config.setdefault("Adaptation_Config", {})["entropy_window_size"] = 8
         server = CoreServer(config["Monitor_Config"], core).start()
-        nodes = build_nodes(config)
+        resources.callback(server.shutdown)
+        for node in build_nodes(config):
+            resources.callback(node.shutdown)
         sensor = SensorPublisher(config.get("Monitor_Config"))
+        resources.callback(sensor.shutdown)
         sensor.start()
 
         start_dashboard(host="127.0.0.1", port=8050, debug=False, start_trust=True)
@@ -90,14 +91,6 @@ def main(num_ticks=None, interval=2.0, detection_type="pc_screen"):
         print(f"Light-box run finished after {tick} ticks. "
               f"Final deployed model id = {sensor.read_knowledge(ActiveModel).model_id}")
         print("=" * 78)
-    finally:
-        if sensor is not None:
-            sensor.shutdown()
-        for node in reversed(nodes):
-            node.shutdown()
-        if server is not None:
-            server.shutdown()
-        camera.close()
 
 
 if __name__ == "__main__":

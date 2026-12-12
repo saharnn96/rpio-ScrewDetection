@@ -260,7 +260,7 @@ def check_real_camera():
         print(f"    color {img.shape}, depth_units={snap['depth_units']}, "
               f"exposure roundtrip OK")
     finally:
-        cam.pipeline.stop()
+        cam.close()
 
 
 def check_real_rtde():

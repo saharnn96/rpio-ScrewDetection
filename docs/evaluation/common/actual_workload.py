@@ -7,14 +7,8 @@ from __future__ import annotations
 
 import logging
 import pathlib
-import sys
 import types
 from typing import Sequence
-
-REPO = pathlib.Path(__file__).resolve().parents[3]
-if str(REPO) not in sys.path:
-    sys.path.insert(0, str(REPO))
-
 
 class ScriptedCore:
     """The managed system's probe/effector API with scripted entropies.
@@ -72,15 +66,14 @@ class ScriptedCore:
 
 def record(directory: pathlib.Path, name: str, ticks: int, entropy, namespace_prefix: str):
     """Run one local-transport observed trial; return its TrialRecord."""
-    import yaml
     from detection.services import CoreServer
-    from maplek.nodes import build_nodes
     from maplek.observation_trial import (
         ObservedTrial, driver_config, fresh_namespace, trial_config)
+    from screw_app.config import load_config
     from screw_app.simulation import SensorPublisher
 
     core = ScriptedCore(entropy)
-    config = trial_config(yaml.safe_load((REPO / "src" / "maplek/config.yaml").read_text()),
+    config = trial_config(load_config(),
                           namespace=fresh_namespace(namespace_prefix), transport="local")
     trial = ObservedTrial.open(config, directory, name)
     driver = None
@@ -88,7 +81,7 @@ def record(directory: pathlib.Path, name: str, ticks: int, entropy, namespace_pr
     logging.disable(logging.INFO)
     server = CoreServer(config["Monitor_Config"], core).start()
     try:
-        trial.build(build_nodes)
+        trial.build()
         driver = SensorPublisher(driver_config(config), verbose=False)
         driver.start()
         for _ in range(ticks):

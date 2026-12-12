@@ -18,12 +18,12 @@ To run in the field:
 from contextlib import ExitStack
 import logging
 import os
-from importlib.resources import files
 
 from detection.services import CoreServer
 from detection.core import ScrewDetectionCore
 from maplek.nodes import build_nodes, start_dashboard
 from screw_app.bridge import RobotBridge, build_server
+from screw_app.config import load_config
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 if not os.path.isfile(os.path.join(_HERE, "pyproject.toml")):
@@ -37,48 +37,38 @@ DEFAULT_CALIB_FOLDER = os.path.join(
 )
 
 
-def _load_yaml(path):
-    try:
-        import yaml
-        if os.path.exists(path):
-            with open(path) as f:
-                return yaml.safe_load(f) or {}
-    except Exception as exc:
-        print(f"({os.path.basename(path)} not loaded: {exc})")
-    return {}
-
-
 def main():
     logging.getLogger().setLevel(logging.INFO)
     print("=" * 78)
     print("Screw-detection MAPLE-K (real hardware)  (rpclpy + redis)")
     print("=" * 78)
 
-    managed_cfg = _load_yaml(files("detection").joinpath("config.yaml"))
-    managing_cfg = _load_yaml(files("maplek").joinpath("config.yaml"))
+    managed_cfg = load_config("detection")
+    managing_cfg = load_config()
 
     # --- MANAGED system: real adapters + core ------------------------------
     from detection.adapters.real import RealCamera, RealRTDE, RealDetector
     cam_cfg = managed_cfg.get("camera") or {}
-    camera = RealCamera(width=cam_cfg.get("width", 1280),
-                        height=cam_cfg.get("height", 720),
-                        exposure_us=cam_cfg.get("exposure_us", 2500))
-    rtde = RealRTDE(robot_ip=managed_cfg.get("robot_ip", "192.168.1.100"))
-    det_cfg = managed_cfg.get("detector") or {}
-    detector = RealDetector(model_id=det_cfg.get("model_id", 1),
-                            model_paths=det_cfg.get("model_paths"))
-
-    calib_folder = managed_cfg.get("calib_folder", DEFAULT_CALIB_FOLDER)
-    if not os.path.isabs(calib_folder):
-        calib_folder = os.path.join(_HERE, calib_folder)
-    core = ScrewDetectionCore(
-        camera=camera, rtde=rtde, detector=detector,
-        out_dir=managed_cfg.get("out_dir", "./_prod_out"),
-        calib_folder=calib_folder,
-    )
-
-    # --- MANAGING system: MAPLE-K nodes + bridge ----------------------------
     with ExitStack() as resources:
+        camera = RealCamera(width=cam_cfg.get("width", 1280),
+                            height=cam_cfg.get("height", 720),
+                            exposure_us=cam_cfg.get("exposure_us", 2500))
+        resources.callback(camera.close)
+        rtde = RealRTDE(robot_ip=managed_cfg.get("robot_ip", "192.168.1.100"))
+        det_cfg = managed_cfg.get("detector") or {}
+        detector = RealDetector(model_id=det_cfg.get("model_id", 1),
+                                model_paths=det_cfg.get("model_paths"))
+
+        calib_folder = managed_cfg.get("calib_folder", DEFAULT_CALIB_FOLDER)
+        if not os.path.isabs(calib_folder):
+            calib_folder = os.path.join(_HERE, calib_folder)
+        core = ScrewDetectionCore(
+            camera=camera, rtde=rtde, detector=detector,
+            out_dir=managed_cfg.get("out_dir", "./_prod_out"),
+            calib_folder=calib_folder,
+        )
+
+        # --- MANAGING system: MAPLE-K nodes + bridge ----------------------------
         platform = CoreServer(managing_cfg["Monitor_Config"], core).start()
         resources.callback(platform.shutdown)
         for node in build_nodes(managing_cfg):
@@ -93,13 +83,12 @@ def main():
         # --- Serve the pendant ---------------------------------------------------
         xmlrpc_port = managed_cfg.get("xmlrpc_port", 50000)
         server = build_server(bridge, xmlrpc_port)
+        resources.callback(server.server_close)
         print(f"Listening on port {xmlrpc_port} ...")
         try:
             server.serve_forever()
         except KeyboardInterrupt:
             print("Server stopped.")
-        finally:
-            server.server_close()
 
 
 if __name__ == "__main__":

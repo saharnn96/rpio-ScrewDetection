@@ -78,8 +78,10 @@ def start_dashboard(**kwargs):
 
 # Wiring helper - used by both simulation.py and real_main.py.
 # ===========================================================================
-def build_nodes(config, **node_options):
-    """Instantiate, register and start all five MAPLE-K nodes.
+def build_nodes(config, *, only=None, run_id=None, **node_options):
+    """Build and start all MAPLE-K roles or just the role named by `only`.
+
+    For a split deployment, pass the same `run_id` to each process.
 
     `config` is the managing-system config (maplek/config.yaml):
     per-node sections plus the `Adaptation_Config` policy block, which is
@@ -98,7 +100,7 @@ def build_nodes(config, **node_options):
         raise ValueError(f"Unknown Adaptation_Config keys: {sorted(unknown)}; "
                          f"valid: {sorted(DEFAULT_ADAPTATION)}")
 
-    nodes = build_roles(config, **node_options)
+    nodes = build_roles(config, only=only, run_id=run_id, **node_options)
     try:
         for node in nodes:
             for param, value in adaptation.items():

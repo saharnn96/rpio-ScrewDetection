@@ -27,7 +27,6 @@ import yaml  # noqa: E402
 
 from detection.services import CoreServer
 from maplek import messages as m  # noqa: E402
-from maplek.nodes import build_nodes  # noqa: E402
 from maplek.observation_trial import (  # noqa: E402
     ObservedTrial, TrialFailed, TrialRecord, driver_config, fresh_namespace, trial_config)
 from rpio_observation import dump  # noqa: E402
@@ -345,7 +344,7 @@ class FailureTests(unittest.TestCase):
             trial = ObservedTrial.open(config, directory, "failing")
             server = CoreServer(config["Monitor_Config"], Failing()).start()
             self.addCleanup(server.shutdown)
-            trial.build(build_nodes)
+            trial.build()
             sensor = simulation.SensorPublisher(driver_config(config), verbose=False)
             sensor.start()
             try:

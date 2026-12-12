@@ -5,9 +5,10 @@ import tempfile
 import unittest
 
 from detection.services import CoreServer
-from maplek.bindings.roles import build_roles
+from maplek.nodes import build_nodes
 from maplek.observation_trial import ROLES, ObservedTrial, driver_config, fresh_namespace, trial_config
-from screw_app.simulation import SensorPublisher, _load_managing_config, _simulated_core
+from screw_app.config import load_config
+from screw_app.simulation import SensorPublisher, _simulated_core
 
 
 def serve_core(bus, directory, ready, stop):
@@ -22,13 +23,9 @@ def serve_core(bus, directory, ready, stop):
         server.shutdown()
 
 
-def serve_role(role, config, policy, ready, stop):
-    node, = build_roles({f"{role}_Config": config}, only=role, run_id=config["run_id"])
+def serve_role(role, config, run_id, ready, stop):
+    node, = build_nodes(config, only=role, run_id=run_id)
     try:
-        for name, value in policy.items():
-            if hasattr(type(node), name):
-                setattr(node, name, value)
-        node.start()
         ready.set()
         if not stop.wait(90):
             raise TimeoutError(f"{role} did not receive shutdown")
@@ -40,7 +37,7 @@ class ProcessBoundaryTests(unittest.TestCase):
     @unittest.skipUnless(os.environ.get("SD_TEST_REDIS"), "requires a private Redis server")
     def test_separate_role_processes_adapt_the_managed_core(self):
         host, port = os.environ["SD_TEST_REDIS"].rsplit(":", 1)
-        config = trial_config(_load_managing_config(), namespace=fresh_namespace("split"),
+        config = trial_config(load_config(), namespace=fresh_namespace("split"),
                               transport="redis", redis={"host": host, "port": int(port)})
         ctx = multiprocessing.get_context("spawn")
         stop = ctx.Event()
@@ -52,10 +49,10 @@ class ProcessBoundaryTests(unittest.TestCase):
                    "Observation_Config": {"namespace": trial.namespace}}
             workers = []
             resources = [(serve_core, (bus, str(Path(directory) / "frames")))]
+            # The supervisor and sensor use the same run ID as the workers.
+            section["run_id"] = trial.namespace
             for role in ROLES:
-                section = config[f"{role}_Config"]
-                section["run_id"] = trial.namespace
-                resources.append((serve_role, (role, section, config["Adaptation_Config"])))
+                resources.append((serve_role, (role, config, trial.namespace)))
             sensor = None
             try:
                 for target, args in resources:

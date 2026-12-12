@@ -18,9 +18,9 @@ import types
 
 STUDY = Path(__file__).resolve().parents[5]
 from detection.services import CoreServer
-from maplek.nodes import build_nodes
 from maplek.observation_trial import ObservedTrial, driver_config, fresh_namespace, trial_config
-from screw_app.simulation import SensorPublisher, _load_managing_config
+from screw_app.config import load_config
+from screw_app.simulation import SensorPublisher
 from rpclpy.CommunicationManager import CommunicationManager
 
 NAMES = ('clean', 'identity', 'retry', 'retry_interleaved', 'starvation',
@@ -203,7 +203,7 @@ def run(name, transport, directory, redis=None, injection=None):
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=False)
     core = ScriptedCore()
-    config = trial_config(_load_managing_config(), namespace=fresh_namespace('full-ablation'),
+    config = trial_config(load_config(), namespace=fresh_namespace('full-ablation'),
                           transport=transport, redis=redis)
     for role in ('Monitor', 'Analysis', 'Plan', 'Legitimate', 'Execute'):
         config[f'{role}_Config']['Logger_Config']['log_level'] = 'CRITICAL'
@@ -213,7 +213,7 @@ def run(name, transport, directory, redis=None, injection=None):
     schedule = DeliverySchedule(name.endswith('_interleaved'), config)
     try:
         with schedule.installed():
-            trial.build(build_nodes)
+            trial.build()
             sensor = SensorPublisher(driver_config(config), verbose=False)
             sensor.start()
             driver = Driver(trial, core, sensor, schedule)

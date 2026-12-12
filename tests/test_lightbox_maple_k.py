@@ -88,10 +88,11 @@ def _wire(camera, detector, window, max_replans=3):
     )
 
     from maplek.nodes import build_nodes
-    from screw_app.simulation import SensorPublisher, _load_managing_config
+    from screw_app.config import load_config
+    from screw_app.simulation import SensorPublisher
     # Real rpclpy nodes need the full per-node wiring config; only the
     # adaptation policy is overridden per test.
-    config = _load_managing_config()
+    config = load_config()
     config["Adaptation_Config"] = {
         "entropy_window_size": window, "entropy_threshold": 0.5,
         "candidate_model_id": 2, "max_replans": max_replans,

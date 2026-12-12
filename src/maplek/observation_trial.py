@@ -22,7 +22,7 @@ import pathlib
 import threading
 import uuid
 from dataclasses import asdict, dataclass, field
-from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 from rpclpy.CommunicationManager import CommunicationManager
 from maplek.transport import service_topic
@@ -168,10 +168,12 @@ class ObservedTrial:
         return cls(config, namespace, epoch, None, redis, directory, name)
 
     # -- nodes -------------------------------------------------------------
-    def build(self, build_nodes: Callable[..., List[Any]]) -> List[Any]:
+    def build(self) -> List[Any]:
         """Construct and start the five nodes; refuse a failed or partial start."""
+        from maplek.nodes import build_nodes
+
         try:
-            self.nodes = list(build_nodes(self.config, observation_backend=self.memory))
+            self.nodes = build_nodes(self.config, observation_backend=self.memory)
         except BaseException:
             self.abandon()
             raise

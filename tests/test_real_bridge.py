@@ -144,7 +144,7 @@ def _get_ctx():
     flush_redis()  # raises SkipCheck when no redis server is reachable
 
     from maplek.nodes import build_nodes
-    from screw_app.simulation import _load_managing_config
+    from screw_app.config import load_config
     from screw_app.bridge import RobotBridge, build_server
 
     detector = ScriptedBridgeDetector()
@@ -155,7 +155,7 @@ def _get_ctx():
     )
 
     # Real rpclpy nodes need the full per-node wiring config from config.yaml.
-    config = _load_managing_config()
+    config = load_config()
     track_nodes([CoreServer(config["Monitor_Config"], core).start()])
     track_nodes(build_nodes(config))
     bridge = RobotBridge(config.get("RobotBridge_Config"))

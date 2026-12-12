@@ -36,7 +36,7 @@ size limits, retention modes or enable flags: a run is retained in full.
 
 ```python
 trial = ObservedTrial.open(trial_config(config, namespace=fresh_namespace()), out, "name")
-trial.build(build_nodes)      # create_run happened in open(), before any node exists
+trial.build()      # create_run happened in open(), before any node exists
 ...                           # emit a cycle and wait for its correlated events
 record = trial.finish()       # shutdown, drain failure notices, dump -> out/name.jsonl
 ```

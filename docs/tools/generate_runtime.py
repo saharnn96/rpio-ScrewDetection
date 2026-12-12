@@ -76,11 +76,6 @@ def decisions(machine):
     return lines, uses_events
 
 
-def service_constants(features):
-    return [f'{name.upper()} = "{name}"' for name, feature in features.items()
-            if isinstance(feature, SubprogramAccess) and feature.direction == "requires"]
-
-
 def render_runtime(packages):
     by_name = {package.name: package for package in packages}
     process = by_name["Adaptation"].public_implementations["Adaptation.impl"]
@@ -107,10 +102,11 @@ def render_runtime(packages):
         events.update(dispatch)
         events.update(sends)
         guards, uses_events = decisions(machine)
-        lines = [header]
-        if uses_events:
-            lines.append("from maplek.bindings import events")
-        lines.extend(["", *service_constants(features), *guards])
+        if guards:
+            lines = [header]
+            if uses_events:
+                lines.append("from maplek.bindings import events")
+            files[f"{role.lower()}.py"] = "\n".join([*lines, *guards, ""])
         bindings.extend([
             f'        if only in (None, "{role}"):',
             f'            node = {role}(section("{role}_Config"), **node_options)',
@@ -122,19 +118,18 @@ def render_runtime(packages):
             if sources != {event}:
                 raise ValueError(f"Expected a matching rpclpy topic for {instance}.{event}")
             bindings.append(f"            subscribe(events.{event.upper()}, node.{method})")
-        files[f"{role.lower()}.py"] = "\n".join(lines) + "\n"
     files["events.py"] = "\n".join([
         header, "", *(f'{event.upper()} = "{event}"' for event in sorted(events)), "",
     ])
     platform = by_name["Managed_Platform"]
-    bridge = platform.public_types["RobotBridge"]
-    lines = [header, "", *service_constants(bridge.features)]
-    files["pendant.py"] = "\n".join(lines) + "\n"
     core = platform.public_types["ScrewDetectionCore"]
     operations = sorted(name for name, feature in core.features.items()
                         if isinstance(feature, SubprogramAccess) and feature.direction == "provides")
-    files["services.py"] = "\n".join([header, "", "OPERATIONS = frozenset({",
-                                      *(f'    "{name}",' for name in operations), "})", ""])
+    files["services.py"] = "\n".join([
+        header, "", *(f'{name.upper()} = "{name}"' for name in operations),
+        "", "OPERATIONS = frozenset({", *(f"    {name.upper()}," for name in operations),
+        "})", "",
+    ])
     files["__init__.py"] = header + "\n"
     files["roles.py"] = "\n".join([
         header, "from uuid import uuid4", "",

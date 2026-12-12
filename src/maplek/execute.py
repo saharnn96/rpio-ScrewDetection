@@ -6,7 +6,8 @@ from maplek import correlation as corr
 from rpio_observation.outcomes import Aborted, Applied, NotApplied
 from rpclpy.node import Node
 from maplek.runtime import ServiceClient, safe_callback
-from maplek.bindings import events, execute as ports
+from maplek.bindings import events, services
+from maplek.bindings.execute import check_authorization
 
 
 class Execute(Node):
@@ -28,8 +29,8 @@ class Execute(Node):
         acknowledged = bool(previous and result.attempt_id
                             and previous.attempt_id == result.attempt_id
                             and previous.effect_acknowledged)
-        if ports.check_authorization(authorized=authorized, has_candidate=candidate is not None,
-                                    acknowledged=acknowledged) == "Idle":
+        if check_authorization(authorized=authorized, has_candidate=candidate is not None,
+                               acknowledged=acknowledged) == "Idle":
             if not authorized:
                 return Aborted("invalid authorization")
             if candidate is None:
@@ -38,13 +39,13 @@ class Execute(Node):
 
         # Apply the swap through the managed system's effector.
         self.service_started("SV-09")
-        effect_model_id = self.services.call(ports.SWAP_MODEL, result.candidate_model_id)
+        effect_model_id = self.services.call(services.SWAP_MODEL, result.candidate_model_id)
         active = corr.stamp(ActiveModel(), result)
         active.model_id = result.candidate_model_id
         self.write_knowledge(active)
 
         cmd = corr.stamp(ActionCommand(), corr.caused_by(msg, result))
-        cmd.command = "swap_model"
+        cmd.command = services.SWAP_MODEL
         cmd.model_id = result.candidate_model_id
         cmd.timestamp = time.strftime("%Y%m%d_%H%M%S")
         cmd.effect_model_id = effect_model_id
@@ -65,9 +66,9 @@ class Execute(Node):
         # KNOWLEDGE write-back.
         frame_ref = self.read_knowledge(FrameRef)
         dets = self.read_knowledge(Detections)
-        self.services.call(ports.LOG_KNOWLEDGE, cmd.timestamp,
-                              {"brightness": getattr(frame_ref, "brightness", 0)},
-                              dets.items if dets else [])
+        self.services.call(services.LOG_KNOWLEDGE, cmd.timestamp,
+                           {"brightness": getattr(frame_ref, "brightness", 0)},
+                           dets.items if dets else [])
 
         self.logger.info("EXECUTE: swapped to model %s and reset entropy window",
                          result.candidate_model_id)

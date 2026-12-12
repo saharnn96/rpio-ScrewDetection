@@ -5,7 +5,8 @@ from maplek import correlation as corr
 from rpio_observation.outcomes import Anomaly, Nominal
 from rpclpy.node import Node
 from maplek.runtime import ServiceClient, safe_callback
-from maplek.bindings import events, analysis as ports
+from maplek.bindings import events, services
+from maplek.bindings.analysis import evaluate_window
 from maplek.policy import DEFAULT_ADAPTATION
 
 
@@ -32,8 +33,8 @@ class Analysis(Node):
         # The task (detection_type) picks the base model; MAPLE-K only owns the
         # model choice for the adaptive (closeup) task.
         detection_type = getattr(frame_ref, "detection_type", None)
-        model_id = self.services.call(ports.RESOLVE_MODEL_ID, detection_type, active.model_id)
-        detections, screw_entropy = self.services.call(ports.DETECT, frame_ref.frame_path, model_id)
+        model_id = self.services.call(services.RESOLVE_MODEL_ID, detection_type, active.model_id)
+        detections, screw_entropy = self.services.call(services.DETECT, frame_ref.frame_path, model_id)
 
         # Store a JSON-friendly detection summary.
         det_msg = corr.stamp(Detections(), corr.caused_by(msg, frame_ref))
@@ -41,7 +42,7 @@ class Analysis(Node):
         det_msg.frame_path = frame_ref.frame_path
         det_msg.detection_type = detection_type
         # Record the execution branch, not a guess from the selected model ID.
-        det_msg.adaptive_cycle = bool(self.services.call(ports.IS_ADAPTIVE, detection_type))
+        det_msg.adaptive_cycle = bool(self.services.call(services.IS_ADAPTIVE, detection_type))
         det_msg.items = detections
         det_msg.screw_entropy = float(screw_entropy) if screw_entropy is not None else None
         self.write_knowledge(det_msg)
@@ -58,7 +59,7 @@ class Analysis(Node):
         hist = run_avg = in_planning = None
         if det_msg.adaptive_cycle and screw_entropy is not None:
             hist, run_avg, in_planning = self.update_window(frame_ref, model_id, screw_entropy)
-        decision = ports.evaluate_window(
+        decision = evaluate_window(
             adaptive=det_msg.adaptive_cycle, has_entropy=screw_entropy is not None,
             samples=len(hist.values) if hist is not None else 0, window_size=self.entropy_window_size,
             average=run_avg.value if run_avg is not None else 0.0, threshold=self.entropy_threshold,

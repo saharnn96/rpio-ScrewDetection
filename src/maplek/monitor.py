@@ -6,7 +6,7 @@ from maplek import correlation as corr
 from rpio_observation.outcomes import Monitored
 from rpclpy.node import Node
 from maplek.runtime import ServiceClient, safe_callback
-from maplek.bindings import events, monitor as ports
+from maplek.bindings import events, services
 
 
 class Monitor(Node):
@@ -34,9 +34,9 @@ class Monitor(Node):
         context = corr.identity(data, run_id=data.get("run_id") or self.run_id,
                                 cycle_id=data.get("cycle_id") or corr.uuid.uuid4().hex)
         detection_type = data.get("detection_type", "pc_screen")
-        tcp_pose = data.get("tcp_pose") or self.services.call(ports.GET_TCP_POSE)
+        tcp_pose = data.get("tcp_pose") or self.services.call(services.GET_TCP_POSE)
 
-        ref = self.services.call(ports.CAPTURE, detection_type)
+        ref = self.services.call(services.CAPTURE, detection_type)
         frame_ref = corr.stamp(FrameRef(), context)
         frame_ref.frame_path = ref["frame_path"]
         frame_ref.timestamp = ref["timestamp"]

@@ -5,12 +5,12 @@ from threading import RLock
 
 from rpclpy.CommunicationManager import CommunicationManager
 
-from maplek.bindings.services import OPERATIONS
+from maplek.bindings import services
 from maplek.transport import service_topic
 
 
 class CoreServer:
-    operations = OPERATIONS
+    operations = services.OPERATIONS
 
     def __init__(self, config, core):
         self.core = core
@@ -43,7 +43,7 @@ class CoreServer:
                 raise ValueError(f"Unknown core service {operation}")
             with self._lock:
                 value = getattr(self.core, operation)(*request["args"])
-            if operation == "detect":
+            if operation == services.DETECT:
                 detections, entropy = value
                 value = [[{"label": item.label,
                            "box": [float(x) for x in item.box] if item.box is not None else None,

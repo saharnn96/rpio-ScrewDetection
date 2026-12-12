@@ -56,10 +56,12 @@ client that receives correlated rpclpy replies while an event callback waits. Th
 function in ``src/maplek/bindings/roles.py`` creates the five roles in model order
 and subscribes their bound methods to the modelled events through rpclpy. ``build_nodes`` supplies the configuration
 and starts the nodes after all subscriptions are registered. For a split deployment,
-each process calls ``build_nodes(config, only=role, run_id=run_id)`` with the same run ID. The binding modules also define
-branch guards and the names of events and required services. Callbacks pass
-those names directly to the event publisher or service client. The generated package
-also defines the node construction order for all three deployments.
+each process calls ``build_nodes(config, only=role, run_id=run_id)`` with the same run ID.
+
+The generator writes event names to ``events.py`` and the services provided by
+``ScrewDetectionCore`` to ``services.py``. The callbacks, pendant bridge and core
+server use the same service constants. Each role with branch guards has a
+separate generated module for those decisions.
 
 The role implementations in ``src/maplek/`` supply guard inputs, payloads and
 evidence. Shared Knowledge records live in ``messages.py``. For example,

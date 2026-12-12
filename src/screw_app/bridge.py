@@ -34,7 +34,7 @@ import xmlrpc.client
 from xmlrpc.server import SimpleXMLRPCServer
 
 from detection.core import DetectionClasses
-from maplek.bindings import events, pendant as ports
+from maplek.bindings import events, services
 from rpclpy.node import Node
 from maplek.runtime import ServiceClient, subscribe
 from maplek.messages import Detections, FrameRef
@@ -214,7 +214,7 @@ class RobotBridge(Node):
         ) or dets.frame_path != frame_ref.frame_path:
             return []
         if obj_type in _SCREEN_OBJ_TYPES:
-            return self.services.call(ports.SCREEN_COORDS, frame_ref.frame_path, obj_type, pose, camera_view)
+            return self.services.call(services.SCREEN_COORDS, frame_ref.frame_path, obj_type, pose, camera_view)
 
         label = _OBJ_TYPE_TO_LABEL[obj_type]
         centers = [
@@ -226,17 +226,17 @@ class RobotBridge(Node):
             print(f"No {obj_type} detected in the last cycle.")
             return []
 
-        return self.services.call(ports.COORDINATES, frame_ref.frame_path, centers, pose, camera_view)
+        return self.services.call(services.COORDINATES, frame_ref.frame_path, centers, pose, camera_view)
 
     # --- auxiliary pendant RPCs (same surface as the original server) ------
     def get_trans_T_cam2gripper(self):
-        return self.services.call(ports.GET_TRANSLATION_T_CAM2GRIPPER)
+        return self.services.call(services.GET_TRANSLATION_T_CAM2GRIPPER)
 
     def get_exposure_time(self):
-        return self.services.call(ports.GET_EXPOSURE)
+        return self.services.call(services.GET_EXPOSURE)
 
     def set_exposure_time(self, exposure_time=400):
-        self.services.call(ports.SET_EXPOSURE, exposure_time)
+        self.services.call(services.SET_EXPOSURE, exposure_time)
         return None
 
     # The original toggled a live OpenCV display / drove on-screen timers.

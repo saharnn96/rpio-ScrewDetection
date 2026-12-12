@@ -119,6 +119,9 @@ def refine(native, components):
     publications = []
     instances = []
     machines = []
+    # Native role declarations constrain the more detailed callback refinements.
+    datasets = {"Monitor": "RecordedData", "Analyse": "AnalysisResults",
+                "Plan": "PlanData", "Legitimate": "VerificationInfo"}
     for role in roles:
         name = layer + "_" + role
         machines.append(name)
@@ -131,11 +134,31 @@ def refine(native, components):
             raise ValueError(f"{path}: expected state machine {name}")
         converted = generate_aadl_model(model)[0]
         behavior = converted.public_implementations[name + ".impl"].behavior
+        # AADL numbers the non-initial transitions in declaration order.
+        labels = ["initialise", *(f"t{i}" for i in range(len(behavior.transitions)))]
+        if [t.name for t in chart.transitions] != labels:
+            raise ValueError(f"{path}: transition names must match the AADL trace IDs {labels}")
         triggers = {event for t in behavior.transitions if t.guard for event in t.guard.dispatch_events}
         sends = {action.port for t in behavior.transitions for action in t.actions}
         events_used = {str(e.name) for e in chart.events if e.type is None}
         if events_used != triggers | sends:
             raise ValueError(f"Event declarations disagree with transitions in {name}")
+        if role in datasets:
+            interface = f"{layer}_{datasets[role]}_events"
+            declared = {element_ref(types, ref.attrib["ref"]).attrib["name"]
+                        for ref in types.findall(f"interfaces[@name='{interface}']/events/type")}
+            writes = {str(e.type) for e in chart.events if str(e.name).startswith("write_")}
+            if not declared or not declared <= writes:
+                raise ValueError(f"{name}: native data disagree with writes: {declared - writes}")
+            if role == "Monitor":
+                processed = ET.parse(native / f"{name}.xmi").find("machines/events[@name='processedData']/type/ref")
+                if element_ref(types, processed.attrib["href"]).attrib["name"] not in declared:
+                    raise ValueError(f"{name}: processed data are missing from recorded data")
+        for owner, interface, ports in (("Monitor", "Inputs", triggers), ("Execute", "Outputs", sends)):
+            if role == owner:
+                native_ports = types.findall(f"interfaces[@name='{layer}_{interface}']/events")
+                if {e.attrib["name"] for e in native_ports} != ports:
+                    raise ValueError(f"{name}: native {interface} disagree with callback")
         for event in chart.events:
             topic = str(event.name)
             if topic in triggers:

@@ -1,33 +1,53 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "aadl_file": "Adaptation_Analyse.aadl",
   "package": "Adaptation_Analyse",
+  "instance": "analyse_node",
+  "initial": "Idle",
+  "roboarch": "models/roboarch/components/Analyse.rac",
+  "refinement": "models/roboarch/components/Adaptation_Analyse.rct",
+  "robochart": "models/robochart/Adaptation_Analyse.rct",
   "elements": {
     "Adaptation_Analyse.impl.t0": {
       "source": "src/maplek/analysis.py",
       "callback": "Analysis.analysis",
       "from": "Idle",
-      "to": "DetectFrame"
+      "to": "DetectFrame",
+      "triggers": [
+        "observation_recorded"
+      ]
     },
     "Adaptation_Analyse.impl.t1": {
       "source": "src/maplek/analysis.py",
       "callback": "Analysis.analysis",
       "from": "DetectFrame",
-      "to": "EvaluateWindow"
+      "to": "EvaluateWindow",
+      "publications": [
+        "detection_completed"
+      ]
     },
     "Adaptation_Analyse.impl.t2": {
       "source": "src/maplek/analysis.py",
       "callback": "Analysis.analysis",
       "from": "EvaluateWindow",
       "to": "Idle",
-      "guard": "else"
+      "guard": "else",
+      "decision": "evaluate_window",
+      "publications": [
+        "cycle_completed"
+      ]
     },
     "Adaptation_Analyse.impl.t3": {
       "source": "src/maplek/analysis.py",
       "callback": "Analysis.analysis",
       "from": "EvaluateWindow",
       "to": "Idle",
-      "guard": "adaptive /\\ has_entropy /\\ samples >= window_size /\\ average > threshold /\\ not planning"
+      "guard": "adaptive /\\ has_entropy /\\ samples >= window_size /\\ average > threshold /\\ not planning",
+      "decision": "evaluate_window",
+      "publications": [
+        "anomaly_detected",
+        "cycle_completed"
+      ]
     }
   }
 }

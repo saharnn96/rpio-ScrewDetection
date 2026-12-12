@@ -10,6 +10,7 @@ from maplek.execute import Execute
 from maplek.runtime import shutdown_nodes, subscribe
 
 ROLES = ('Monitor', 'Analysis', 'Plan', 'Legitimate', 'Execute')
+MODEL_SHA256 = "688b2a1d68b52f71783c523c6c2031d6b4a7fad48d7b2ae0081621793b368f7a"
 ROLE_CONFIG_KEYS = {role: f"{role}_Config" for role in ROLES}
 INPUT_CONFIG_KEY = ROLE_CONFIG_KEYS["Monitor"]
 BRIDGE_CONFIG_KEY = "RobotBridge_Config"

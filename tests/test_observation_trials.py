@@ -11,6 +11,8 @@ otherwise.
 Run: python -m pytest tests/test_observation_trials.py
 """
 import collections
+from contextlib import ExitStack
+import copy
 import json
 import os
 import pathlib
@@ -24,6 +26,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from detection.services import CoreServer
+from docs.tools.trace_journal import trace_records, trace_trial
 from maplek import messages as m  # noqa: E402
 from maplek.observation_trial import (  # noqa: E402
     ObservedTrial, TrialFailed, TrialRecord, driver_config, fresh_namespace, trial_config)
@@ -229,6 +232,45 @@ class MemoryTrialTests(unittest.TestCase):
     def test_journal_is_valid(self):
         self.assertEqual(violations(self.records), [])
 
+    def test_simulation_transition_coverage(self):
+        trial = pathlib.Path(self.directory.name) / "simulation.trial.json"
+        report = trace_trial(trial)
+        lines = [n for group in report["setup_lines"].values() for n in group]
+        for activation in report["activations"].values():
+            lines.extend(activation["lines"])
+        self.assertEqual(sorted(lines), list(range(1, len(self.records) + 1)))
+        self.assertEqual({name for name, count in report["coverage"].items() if not count}, {
+            "Adaptation_Plan.impl.t1", "Adaptation_Plan.impl.t3",
+            "Adaptation_Legitimate.impl.t2", "Adaptation_Legitimate.impl.t3",
+            "Adaptation_Execute.impl.t1",
+        })
+
+    def test_trace_rejects_unmodelled_access_and_publication(self):
+        for kind, field, value in [("Read", "key", "Unknown"), ("Event", "name", "unexpected")]:
+            records = copy.deepcopy(self.records)
+            item = next(step(r) for r in records if step(r) and step(r)["$tag"] == kind)
+            item["payload"][field] = value
+            with self.assertRaises(ValueError):
+                trace_records(records, self.record.epoch)
+
+    def test_trace_rejects_reordered_publications(self):
+        records = copy.deepcopy(self.records)
+        events = [step(r)["payload"] for r in records if step(r) and step(r)["$tag"] == "Event"
+                  and r["payload"]["activation"]["role"] == "Analysis"]
+        first, second = events[:2]
+        first["name"], second["name"] = second["name"], first["name"]
+        with self.assertRaisesRegex(ValueError, "no Analysis path"):
+            trace_records(records, self.record.epoch)
+
+    def test_trace_rejects_different_model_or_journal(self):
+        directory = pathlib.Path(self.directory.name)
+        original = json.loads((directory / "simulation.trial.json").read_text())
+        altered = directory / "altered.trial.json"
+        for field in ("model_sha256", "sha256"):
+            altered.write_text(json.dumps({**original, field: "changed"}))
+            with self.assertRaises(ValueError):
+                trace_trial(altered)
+
     def test_trial_record_matches_the_file(self):
         import hashlib
         path = pathlib.Path(self.directory.name)
@@ -309,7 +351,49 @@ class RedisTrialTests(unittest.TestCase):
             self.assertEqual(record.journal_clock, "redis.server.time")
             self.assertEqual(local_record.journal_clock, "python:time.time_ns")
             self.assertEqual(collections.Counter(shape(remote)), collections.Counter(shape(local)))
+            self.assertEqual(trace_trial(pathlib.Path(redis) / "simulation.trial.json")["coverage"],
+                             trace_trial(pathlib.Path(memory) / "simulation.trial.json")["coverage"])
             self.assertEqual(len(remote), record.record_count)
+
+
+class AbortTrialTests(unittest.TestCase):
+    def abort_trace(self, variants):
+        """One dim frame and either no alternative or a worse alternative."""
+        with tempfile.TemporaryDirectory() as directory:
+            core = simulation._simulated_core(directory)
+            core.camera.drift_after = 0
+            core.detector.ADAPTIVE_MODEL_IDS = variants
+            core.detector.OPTIMAL_BRIGHTNESS = {1: 150.0, 2: 200.0}
+            config = trial_config(load_config(), namespace=fresh_namespace("abort"))
+            config["Adaptation_Config"].update(entropy_window_size=1, max_replans=1)
+            trial = ObservedTrial.open(config, directory, "abort")
+            try:
+                with ExitStack() as stack:
+                    simulation.start_core(stack, core, config)
+                    trial.build()
+                    sensor = simulation.SensorPublisher(driver_config(config), verbose=False)
+                    stack.callback(sensor.shutdown)
+                    sensor.start()
+                    sensor.emit(detection_type="pc_screen", tcp_pose=None)
+                    sensor.wait_idle(timeout=10, failed=trial.failures)
+            except BaseException:
+                trial.abandon()
+                raise
+            trial.finish()
+            self.assertEqual(violations(load(pathlib.Path(directory) / "abort.jsonl")), [])
+            return trace_trial(pathlib.Path(directory) / "abort.trial.json")["coverage"]
+
+    def test_no_candidate_transition(self):
+        hits = self.abort_trace((1,))
+        self.assertEqual(hits["Adaptation_Plan.impl.t3"], 1)
+        self.assertEqual(hits["Adaptation_Execute.impl.t0"], 0)
+
+    def test_rejection_retry_and_budget_transitions(self):
+        hits = self.abort_trace((1, 2))
+        self.assertEqual(hits["Adaptation_Legitimate.impl.t2"], 1)
+        self.assertEqual(hits["Adaptation_Plan.impl.t1"], 1)
+        self.assertEqual(hits["Adaptation_Legitimate.impl.t3"], 1)
+        self.assertEqual(hits["Adaptation_Execute.impl.t0"], 0)
 
 
 class Failing:

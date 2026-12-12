@@ -49,5 +49,54 @@ possible to check the downstream path against those freshly generated files::
    ../turtlebot-validation/.venv/bin/python docs/tools/check_robochart.py --robochart build/roboarch/robochart
 
 This second command checks the AADL declarations, Behavior Annexes,
-packaged Python bindings and YAML wiring. Add ``--write-python`` to refresh
-the bindings and wiring as described in :doc:`robochart`.
+JSON model, transition traces, packaged Python bindings and YAML wiring.
+Add ``--write-python`` to refresh the traces, bindings and wiring as
+described in :doc:`robochart`.
+
+Trace a simulator run
+---------------------
+
+Use a fresh output directory and run::
+
+   uv run --locked screw-detection-sim --observe build/trial --ticks 24
+   uv run --locked python docs/tools/trace_journal.py build/trial/simulation.trial.json
+
+Open ``build/trial/simulation.trace.json``. Each activation lists its journal
+line numbers, callback, trigger, ordered publications, service labels, outcome
+and AADL transitions. Startup writes appear under ``setup_lines``. The report
+checks the journal checksum and the model fingerprint from the trial record.
+Older trials without a fingerprint remain readable but cannot be verified
+against a particular model.
+
+For example, find ``Adaptation_Analyse.impl.t3`` in the report. The matching
+entry in ``models/aadl/Adaptation_Analyse.trace.json`` links the transition to
+``Analyse.rac``, its RoboChart refinement, the deployed RoboChart and AADL,
+``Analysis.analysis`` and the generated ``evaluate_window`` guard. The journal
+shows ``anomaly_detected`` followed by ``cycle_completed``. The checker infers
+paths from triggers and ordered events and rejects ambiguous matches.
+Guard inputs are tested separately.
+
+Run ``uv run --locked pytest tests`` to check the links. The following tests
+identify which paths each scenario exercises.
+
+.. list-table::
+   :header-rows: 1
+
+   * - Test
+     - Transitions
+   * - ``test_simulation_transition_coverage``
+     - Monitor and Analyse all, Plan t0 and t2, Legitimate t0 and t1,
+       Execute t0, t2 and t3
+   * - ``test_no_candidate_transition``
+     - Plan t3
+   * - ``test_rejection_retry_and_budget_transitions``
+     - Legitimate t2 and t3, Plan t1
+   * - ``test_only_fresh_authorized_candidates_can_swap``
+     - Execute t1, checked by the guard test only
+
+The simulator tests live in ``tests/test_observation_trials.py``.
+``tests/test_callback_guards.py`` exercises decision boundaries.
+``tests/test_aadl_model.py`` checks the source links, callback publications,
+Knowledge ports and managed-core operations. Journal service labels describe
+the application services within a callback. Individual core RPC calls do
+not produce separate journal records.

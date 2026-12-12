@@ -1,3 +1,6 @@
+import json
+from pathlib import Path
+
 from maplek.bindings import guards
 
 
@@ -23,7 +26,11 @@ def test_candidate_and_retry_boundaries():
 
 
 def test_only_fresh_authorized_candidates_can_swap():
+    trace = Path(__file__).resolve().parents[1] / "models/aadl/Adaptation_Execute.trace.json"
+    fallback = json.loads(trace.read_text())["elements"]["Adaptation_Execute.impl.t1"]
+    assert fallback["decision"] == guards.check_authorization.__name__
+    assert fallback["guard"] == "else" and fallback["to"] == "Idle" and "publications" not in fallback
     attempt = dict(authorized=True, has_candidate=True, acknowledged=False)
     assert guards.check_authorization(**attempt) == "SwapModel"
     for change in (dict(authorized=False), dict(has_candidate=False), dict(acknowledged=True)):
-        assert guards.check_authorization(**(attempt | change)) == "Idle"
+        assert guards.check_authorization(**(attempt | change)) == fallback["to"]

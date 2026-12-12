@@ -1,34 +1,54 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "aadl_file": "Adaptation_Legitimate.aadl",
   "package": "Adaptation_Legitimate",
+  "instance": "legitimate_node",
+  "initial": "Idle",
+  "roboarch": "models/roboarch/components/Legitimate.rac",
+  "refinement": "models/roboarch/components/Adaptation_Legitimate.rct",
+  "robochart": "models/robochart/Adaptation_Legitimate.rct",
   "elements": {
     "Adaptation_Legitimate.impl.t0": {
       "source": "src/maplek/legitimate.py",
       "callback": "Legitimate.legitimizer",
       "from": "Idle",
-      "to": "RescoreWindow"
+      "to": "RescoreWindow",
+      "triggers": [
+        "plan_generated"
+      ]
     },
     "Adaptation_Legitimate.impl.t1": {
       "source": "src/maplek/legitimate.py",
       "callback": "Legitimate.legitimizer",
       "from": "RescoreWindow",
       "to": "Idle",
-      "guard": "has_score /\\ ((has_current /\\ score < current) \\/ score < threshold)"
+      "guard": "has_score /\\ ((has_current /\\ score < current) \\/ score < threshold)",
+      "decision": "rescore_window",
+      "publications": [
+        "plan_validated"
+      ]
     },
     "Adaptation_Legitimate.impl.t2": {
       "source": "src/maplek/legitimate.py",
       "callback": "Legitimate.legitimizer",
       "from": "RescoreWindow",
       "to": "Idle",
-      "guard": "not (has_score /\\ ((has_current /\\ score < current) \\/ score < threshold)) /\\ retry_count <= budget"
+      "guard": "not (has_score /\\ ((has_current /\\ score < current) \\/ score < threshold)) /\\ retry_count <= budget",
+      "decision": "rescore_window",
+      "publications": [
+        "plan_rejected"
+      ]
     },
     "Adaptation_Legitimate.impl.t3": {
       "source": "src/maplek/legitimate.py",
       "callback": "Legitimate.legitimizer",
       "from": "RescoreWindow",
       "to": "Idle",
-      "guard": "else"
+      "guard": "else",
+      "decision": "rescore_window",
+      "publications": [
+        "adaptation_aborted"
+      ]
     }
   }
 }

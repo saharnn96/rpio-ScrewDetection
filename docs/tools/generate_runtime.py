@@ -1,9 +1,11 @@
 """Generate rpclpy callback bindings and YAML wiring from the AADL deployment."""
 import ast
+import json
 import re
 
 import yaml
 from robotransform.aadl.model import ElseGuard, Port, Send, SubprogramAccess
+from trace_journal import model_digest
 
 # Implementation bindings for the five entry states. The model supplies
 # the dispatch ports, publications, component instances and their order.
@@ -43,6 +45,37 @@ def callbacks(machine, features, machine_name):
     return role, dispatch, sends
 
 
+def decision_name(state):
+    return re.sub(r"(?<!^)(?=[A-Z])", "_", state).lower()
+
+
+def transition_trace(classifier, instance, machine, dispatch):
+    """Keep AADL transition identities alongside the callback chosen for dispatch."""
+    (role, method), = set(dispatch.values())
+    elements = {}
+    for i, t in enumerate(machine.transitions):
+        entry = {"source": f"src/maplek/{role.lower()}.py", "callback": f"{role}.{method}",
+                 "from": t.source, "to": t.destination}
+        if t.guard and t.guard.dispatch_events:
+            entry["triggers"] = list(t.guard.dispatch_events)
+        elif t.guard:
+            entry["guard"] = "else" if isinstance(t.guard, ElseGuard) else t.guard.condition
+            entry["decision"] = decision_name(t.source)
+        if t.actions:
+            entry["publications"] = [action.port for action in t.actions]
+        elements[f"{classifier}.impl.t{i}"] = entry
+    component = classifier.removeprefix("Adaptation_")
+    trace = {
+        "schema_version": 3, "aadl_file": f"{classifier}.aadl", "package": classifier,
+        "instance": instance, "initial": machine.initial_state,
+        "roboarch": f"models/roboarch/components/{component}.rac",
+        "refinement": f"models/roboarch/components/{classifier}.rct",
+        "robochart": f"models/robochart/{classifier}.rct",
+        "elements": elements,
+    }
+    return json.dumps(trace, indent=2) + "\n"
+
+
 def decisions(machine, guard_names):
     """Compile decision states into uniquely named functions in guards.py."""
     variables = [v.name for v in machine.variables]
@@ -52,7 +85,7 @@ def decisions(machine, guard_names):
     for state in states:
         exits = [t for t in machine.transitions if t.source == state]
         fallback, = [t for t in exits if isinstance(t.guard, ElseGuard)]
-        method = re.sub(r"(?<!^)(?=[A-Z])", "_", state).lower()
+        method = decision_name(state)
         if method in guard_names:
             raise ValueError(f"Duplicate generated guard: {method}")
         guard_names.add(method)
@@ -113,6 +146,7 @@ def render_runtime(packages):
     process = by_name["Adaptation"].public_implementations["Adaptation.impl"]
     header = '"""Generated from the screw-detection AADL bundle by docs/tools/check_robochart.py."""'
     files = {}
+    traces = {}
     wiring = {}
     input_roles = set()
     bindings = []
@@ -133,6 +167,7 @@ def render_runtime(packages):
         ].behavior
         features = package.public_types[classifier].features
         role, dispatch, sends = callbacks(machine, features, classifier)
+        traces[f"{classifier}.trace.json"] = transition_trace(classifier, instance, machine, dispatch)
         wiring[role] = port_wiring(features)
         events.update(dispatch)
         events.update(sends)
@@ -177,6 +212,7 @@ def render_runtime(packages):
         "from maplek.runtime import shutdown_nodes, subscribe",
         "",
         f"ROLES = {roles!r}",
+        f'MODEL_SHA256 = "{model_digest(traces)}"',
         'ROLE_CONFIG_KEYS = {role: f"{role}_Config" for role in ROLES}',
         f'INPUT_CONFIG_KEY = ROLE_CONFIG_KEYS["{input_role}"]',
         f'BRIDGE_CONFIG_KEY = "{bridge}_Config"',
@@ -197,4 +233,4 @@ def render_runtime(packages):
     wiring[bridge] = port_wiring(platform.public_types[bridge].features)
     files["wiring.yaml"] = "# Generated from AADL by docs/tools/check_robochart.py.\n" + yaml.dump(
         {f"{role}_Config": ports for role, ports in wiring.items()}, Dumper=WiringDumper, sort_keys=False)
-    return files
+    return files, traces

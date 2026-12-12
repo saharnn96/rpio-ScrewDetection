@@ -51,6 +51,10 @@ checks it against the reference, and writes the Python bindings and
 ``wiring.yaml`` to ``src/maplek/bindings/``. Omit ``--write-python`` to check
 both outputs for drift without changing them.
 
+The same command generates the five ``models/aadl/*.trace.json`` files and
+the model fingerprint in ``roles.py``. See :doc:`roboarch` to match a trial
+to these transitions and the tests that cover them.
+
 The five MAPLE-K roles and RobotBridge get their event and Knowledge inputs
 and outputs from their AADL ports. Edit the model to change these ports.
 Edit ``src/maplek/config.yaml`` for transport, logging, observation, adaptation

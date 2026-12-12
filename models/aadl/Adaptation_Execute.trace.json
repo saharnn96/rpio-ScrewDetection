@@ -1,33 +1,46 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "aadl_file": "Adaptation_Execute.aadl",
   "package": "Adaptation_Execute",
+  "instance": "execute_node",
+  "initial": "Idle",
+  "roboarch": "models/roboarch/components/Execute.rac",
+  "refinement": "models/roboarch/components/Adaptation_Execute.rct",
+  "robochart": "models/robochart/Adaptation_Execute.rct",
   "elements": {
     "Adaptation_Execute.impl.t0": {
       "source": "src/maplek/execute.py",
       "callback": "Execute.executer",
       "from": "Idle",
-      "to": "CheckAuthorization"
+      "to": "CheckAuthorization",
+      "triggers": [
+        "plan_validated"
+      ]
     },
     "Adaptation_Execute.impl.t1": {
       "source": "src/maplek/execute.py",
       "callback": "Execute.executer",
       "from": "CheckAuthorization",
       "to": "Idle",
-      "guard": "else"
+      "guard": "else",
+      "decision": "check_authorization"
     },
     "Adaptation_Execute.impl.t2": {
       "source": "src/maplek/execute.py",
       "callback": "Execute.executer",
       "from": "CheckAuthorization",
       "to": "SwapModel",
-      "guard": "authorized /\\ has_candidate /\\ not acknowledged"
+      "guard": "authorized /\\ has_candidate /\\ not acknowledged",
+      "decision": "check_authorization"
     },
     "Adaptation_Execute.impl.t3": {
       "source": "src/maplek/execute.py",
       "callback": "Execute.executer",
       "from": "SwapModel",
-      "to": "Idle"
+      "to": "Idle",
+      "publications": [
+        "plan_executed"
+      ]
     }
   }
 }

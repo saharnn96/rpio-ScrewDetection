@@ -6,7 +6,7 @@ from pathlib import Path
 
 from generate_runtime import render_runtime
 from robotransform.aadl import model as aadl
-from robotransform.aadl.io import dumps_aadl, load_aadl_bundle, render_aadl_bundle
+from robotransform.aadl.io import dumps_aadl, load_aadl, load_aadl_bundle, render_aadl_bundle
 from robotransform.aadl.text import read_package
 from robotransform.output import write_generated_files
 from robotransform.robochart.convert import generate_aadl_bundle
@@ -177,7 +177,7 @@ def main():
     parser.add_argument("--robochart", type=Path, default=MODELS / "robochart",
                         help="Directory holding the logical and hardware RoboChart models")
     parser.add_argument("--write-python", action="store_true",
-                        help="Update the packaged Python bindings and YAML wiring after validating the AADL")
+                        help="Update callback traces, Python bindings and YAML wiring after validating the AADL")
     args = parser.parse_args()
     output = args.output.resolve()
     if output.is_relative_to(MODELS) or MODELS.is_relative_to(output):
@@ -195,12 +195,21 @@ def main():
                                      fromfile="reference", tofile="generated", lineterm=""))
     if diff:
         raise SystemExit("\n".join(diff))
-    files = render_runtime(actual)
+    if semantic_document(load_aadl(MODELS / "aadl/model.aadl.json")) != semantic_document(reference):
+        raise SystemExit("Reference model.aadl.json differs from the native AADL.")
+    files, traces = render_runtime(actual)
+    for name, text in traces.items():
+        (refined / name).write_text(text, encoding="utf-8", newline="\n")
     bindings = ROOT / "src/maplek/bindings"
     if args.write_python:
         bindings.mkdir(exist_ok=True)
         for name, text in files.items():
             (bindings / name).write_text(text, encoding="utf-8", newline="\n")
+        for name, text in traces.items():
+            (MODELS / "aadl" / name).write_text(text, encoding="utf-8", newline="\n")
+    if traces != {p.name: p.read_text(encoding="utf-8") for p in (MODELS / "aadl").glob("*.trace.json")}:
+        raise SystemExit("Transition traces differ from the model. Regenerate with --write-python.")
+    print(f"Verified transition traces for {len(traces)} roles.")
     packaged = {p.name: p.read_text(encoding="utf-8") for p in bindings.iterdir()
                 if p.suffix in {".py", ".yaml"}}
     if files != packaged:

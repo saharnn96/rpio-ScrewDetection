@@ -29,7 +29,7 @@ from rpclpy.CommunicationManager import CommunicationManager
 from rpio_observation import MemoryJournal, create_run, dump
 from rpio_observation.journal import RedisJournal
 
-from maplek.bindings.roles import INPUT_CONFIG_KEY, ROLE_CONFIG_KEYS, ROLES
+from maplek.bindings.roles import INPUT_CONFIG_KEY, MODEL_SHA256, ROLE_CONFIG_KEYS, ROLES
 from maplek.transport import service_topic
 
 #: Supported trial deployments (see :func:`trial_config`).
@@ -110,6 +110,7 @@ class TrialRecord:
     sha256: str
     scenario: Mapping[str, Any] = field(default_factory=dict)
     journal_clock: str = ""
+    model_sha256: str = ""
 
     @classmethod
     def load(cls, path: pathlib.Path) -> "TrialRecord":
@@ -234,7 +235,8 @@ class ObservedTrial:
         summary = dump(source, self.namespace, journal)
         self._reader.close()
         record = TrialRecord(self.namespace, summary["epoch"], journal.name,
-                             summary["count"], summary["sha256"], dict(scenario or {}), self._reader.clock)
+                             summary["count"], summary["sha256"], dict(scenario or {}), self._reader.clock,
+                             model_sha256=MODEL_SHA256)
         (self.directory / f"{self.name}.trial.json").write_text(
             json.dumps(asdict(record), indent=2, sort_keys=True) + "\n")
         return record

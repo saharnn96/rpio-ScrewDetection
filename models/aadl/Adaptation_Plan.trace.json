@@ -1,33 +1,52 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "aadl_file": "Adaptation_Plan.aadl",
   "package": "Adaptation_Plan",
+  "instance": "plan_node",
+  "initial": "Idle",
+  "roboarch": "models/roboarch/components/Plan.rac",
+  "refinement": "models/roboarch/components/Adaptation_Plan.rct",
+  "robochart": "models/robochart/Adaptation_Plan.rct",
   "elements": {
     "Adaptation_Plan.impl.t0": {
       "source": "src/maplek/plan.py",
       "callback": "Plan.planner",
       "from": "Idle",
-      "to": "SelectCandidate"
+      "to": "SelectCandidate",
+      "triggers": [
+        "anomaly_detected"
+      ]
     },
     "Adaptation_Plan.impl.t1": {
       "source": "src/maplek/plan.py",
       "callback": "Plan.planner",
       "from": "Idle",
-      "to": "SelectCandidate"
+      "to": "SelectCandidate",
+      "triggers": [
+        "plan_rejected"
+      ]
     },
     "Adaptation_Plan.impl.t2": {
       "source": "src/maplek/plan.py",
       "callback": "Plan.planner",
       "from": "SelectCandidate",
       "to": "Idle",
-      "guard": "candidates > 0"
+      "guard": "candidates > 0",
+      "decision": "select_candidate",
+      "publications": [
+        "plan_generated"
+      ]
     },
     "Adaptation_Plan.impl.t3": {
       "source": "src/maplek/plan.py",
       "callback": "Plan.planner",
       "from": "SelectCandidate",
       "to": "Idle",
-      "guard": "else"
+      "guard": "else",
+      "decision": "select_candidate",
+      "publications": [
+        "adaptation_aborted"
+      ]
     }
   }
 }

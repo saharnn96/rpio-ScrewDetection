@@ -6,7 +6,7 @@ from pathlib import Path
 
 import yaml
 
-from maplek.bindings import services
+from maplek.bindings import events, guards, services
 from screw_app.config import load_config
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,6 +22,48 @@ def node_interfaces(packages):
         name = "Adaptation_" + ("Analyse" if role == "Analysis" else role)
         yield role, packages[name]["public_types"][name]["features"].values()
     yield "RobotBridge", packages["Managed_Platform"]["public_types"]["RobotBridge"]["features"].values()
+
+
+def test_transition_links_reach_the_refinement_annex_and_python_callback():
+    packages = model_packages()
+    process = packages["Adaptation"]["public_implementations"]["Adaptation.impl"]
+    for instance, part in process["subcomponents"].items():
+        if not part["component_implementation"]:
+            continue
+        name = part["component_type"].split("::")[-1]
+        machine = packages[name]["public_implementations"][name + ".impl"]["behavior"]
+        trace = json.loads((ROOT / "models/aadl" / f"{name}.trace.json").read_text())
+        assert trace["instance"] == instance and trace["initial"] == machine["initial_state"]
+        assert (ROOT / trace["roboarch"]).stem == name.removeprefix("Adaptation_")
+        assert (ROOT / trace["roboarch"]).is_file()
+        chart = (ROOT / trace["robochart"]).read_text()
+        assert chart.split() == (ROOT / trace["refinement"]).read_text().split()
+        annex = (ROOT / "models/aadl" / trace["aadl_file"]).read_text()
+        elements = trace["elements"]
+        assert len(elements) == len(machine["transitions"])
+        for i, transition in enumerate(machine["transitions"]):
+            edge = elements[f"{name}.impl.t{i}"]
+            start, end = edge["from"], edge["to"]
+            assert (start, end) == (transition["source"], transition["destination"])
+            assert re.search(rf"transition t{i}\s*{{\s*from {start}\s+to {end}\b", chart)
+            assert re.search(rf"\bt{i}: {start} -\[.*?\]-> {end}\b", annex)
+            guard = transition["guard"] or {}
+            assert edge.get("triggers", []) == guard.get("dispatch_events", [])
+            assert edge.get("guard") == ("else" if guard.get("$type") == "ElseGuard" else guard.get("condition"))
+            assert edge.get("publications", []) == [a["port"] for a in transition["actions"]]
+
+        source, = {edge["source"] for edge in elements.values()}
+        callback, = {edge["callback"] for edge in elements.values()}
+        role, method = callback.split(".")
+        module = ast.parse((ROOT / source).read_text())
+        cls, = [c for c in module.body if isinstance(c, ast.ClassDef) and c.name == role]
+        fn, = [f for f in cls.body if isinstance(f, ast.FunctionDef) and f.name == method]
+        calls = [c for c in ast.walk(fn) if isinstance(c, ast.Call)]
+        published = {getattr(events, c.args[1].attr) for c in calls if ast.unparse(c.func) == "corr.emit"}
+        assert published == {event for edge in elements.values() for event in edge.get("publications", [])}
+        decisions = {edge["decision"] for edge in elements.values() if "decision" in edge}
+        assert {c.func.attr for c in calls if ast.unparse(c.func).startswith("guards.")} == decisions
+        assert all(callable(getattr(guards, decision)) for decision in decisions)
 
 
 def test_event_and_knowledge_ports_match_deployment_configuration():

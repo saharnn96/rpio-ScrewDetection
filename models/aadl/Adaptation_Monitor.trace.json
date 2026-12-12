@@ -1,19 +1,30 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "aadl_file": "Adaptation_Monitor.aadl",
   "package": "Adaptation_Monitor",
+  "instance": "monitor_node",
+  "initial": "Idle",
+  "roboarch": "models/roboarch/components/Monitor.rac",
+  "refinement": "models/roboarch/components/Adaptation_Monitor.rct",
+  "robochart": "models/robochart/Adaptation_Monitor.rct",
   "elements": {
     "Adaptation_Monitor.impl.t0": {
       "source": "src/maplek/monitor.py",
       "callback": "Monitor.monitor",
       "from": "Idle",
-      "to": "CaptureFrame"
+      "to": "CaptureFrame",
+      "triggers": [
+        "sensor_data_received"
+      ]
     },
     "Adaptation_Monitor.impl.t1": {
       "source": "src/maplek/monitor.py",
       "callback": "Monitor.monitor",
       "from": "CaptureFrame",
-      "to": "Idle"
+      "to": "Idle",
+      "publications": [
+        "observation_recorded"
+      ]
     }
   }
 }

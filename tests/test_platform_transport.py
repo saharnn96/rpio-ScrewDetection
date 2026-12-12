@@ -5,8 +5,7 @@ import tempfile
 import unittest
 
 from detection.services import CoreServer
-from maplek.bindings.roles import ROLE_TYPES, subscriptions
-from maplek.runtime import subscribe
+from maplek.bindings.roles import ROLE_TYPES, register_subscriptions
 from maplek.observation_trial import ObservedTrial, driver_config, fresh_namespace, trial_config
 from screw_app.simulation import SensorPublisher, _load_managing_config, _simulated_core
 
@@ -29,8 +28,7 @@ def serve_role(role, config, policy, ready, stop):
         for name, value in policy.items():
             if hasattr(type(node), name):
                 setattr(node, name, value)
-        for event, callback in subscriptions(node):
-            subscribe(event, callback)
+        register_subscriptions(node)
         node.start()
         ready.set()
         if not stop.wait(90):

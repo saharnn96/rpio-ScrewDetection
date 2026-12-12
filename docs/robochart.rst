@@ -53,9 +53,9 @@ to regenerate in memory and check the packaged bindings for drift.
 
 Each MAPLE-K role inherits directly from ``rpclpy.node.Node``. Each has its own service
 client that receives correlated rpclpy replies while an event callback waits. The generated
-``subscriptions(node)`` function in ``src/maplek/bindings/roles.py`` pairs the
-role's modelled events with bound methods of that instance. At startup,
-``build_nodes`` registers those callbacks with rpclpy before starting any role. The binding modules also define
+``register_subscriptions(node)`` function in ``src/maplek/bindings/roles.py``
+subscribes the node's bound methods to its modelled events through rpclpy.
+``build_nodes`` calls it for each node before starting any role. The binding modules also define
 branch guards and the names of events and required services. Callbacks pass
 those names directly to the event publisher or service client. The generated package
 also defines the node construction order for all three deployments.

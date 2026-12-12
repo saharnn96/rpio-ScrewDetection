@@ -4,22 +4,23 @@ from maplek.analysis import Analysis
 from maplek.plan import Plan
 from maplek.legitimate import Legitimate
 from maplek.execute import Execute
+from maplek.runtime import subscribe
 
 ROLE_TYPES = (Monitor, Analysis, Plan, Legitimate, Execute,)
 
 
-def subscriptions(node):
+def register_subscriptions(node):
     match node:
         case Monitor():
-            yield "sensor_data_received", node.monitor
+            subscribe("sensor_data_received", node.monitor)
         case Analysis():
-            yield "observation_recorded", node.analysis
+            subscribe("observation_recorded", node.analysis)
         case Plan():
-            yield "anomaly_detected", node.planner
-            yield "plan_rejected", node.planner
+            subscribe("anomaly_detected", node.planner)
+            subscribe("plan_rejected", node.planner)
         case Legitimate():
-            yield "plan_generated", node.legitimizer
+            subscribe("plan_generated", node.legitimizer)
         case Execute():
-            yield "plan_validated", node.executer
+            subscribe("plan_validated", node.executer)
         case _:
             raise TypeError(f"Unknown MAPLE-K role: {type(node).__name__}")

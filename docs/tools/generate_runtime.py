@@ -150,8 +150,8 @@ _PORTS = {''']
         lines.append(f'    "{role}_Config": {{')
         for group, entries in groups.items():
             if not entries:
-                continue
-            if len(entries) == 1:
+                lines.append(f'        "{group}": (),')
+            elif len(entries) == 1:
                 lines.append(f'        "{group}": ({entries[0]},),')
             else:
                 lines.append(f'        "{group}": (')
@@ -161,26 +161,21 @@ _PORTS = {''']
     lines.append('''}
 
 
-def _knowledge(ports, overrides, default):
-    entries = [{"property": {"type": "data", "name": name, "class": name, "topic": topic,
-                             "QoS": overrides.get(name, default)}}
-               for name, topic in ports]
+def _group(ports, overrides, default):
+    """Expand event names and Knowledge (name, topic) pairs into rpclpy properties."""
+    entries = []
+    for port in ports:
+        if isinstance(port, str):
+            name = topic = port
+            kind, message_class = "event", "-"
+        else:
+            name, topic = port
+            kind, message_class = "data", name
+        entries.append({"property": {
+            "type": kind, "name": name, "class": message_class, "topic": topic,
+            "QoS": overrides.get(name, default),
+        }})
     return {"properties": entries or None}
-
-
-def _events(names, overrides, default):
-    entries = [{"property": {"type": "event", "name": name, "class": "-", "topic": name,
-                             "QoS": overrides.get(name, default)}}
-               for name in names]
-    return {"properties": entries or None}
-
-
-_GROUPS = {
-    "knowledgeIn": _knowledge,
-    "knowledgeOut": _knowledge,
-    "eventIn": _events,
-    "eventOut": _events,
-}
 
 
 def build_wiring(qos=None):
@@ -189,11 +184,11 @@ def build_wiring(qos=None):
     default = qos.get("default", 10)
     wiring = {}
 
-    for node, ports in _PORTS.items():
+    for node, groups in _PORTS.items():
         overrides = qos.get(node, {})
         wiring[node] = {
-            group: build(ports.get(group, ()), overrides.get(group, {}), default)
-            for group, build in _GROUPS.items()
+            group: _group(ports, overrides.get(group, {}), default)
+            for group, ports in groups.items()
         }
     return wiring
 ''')

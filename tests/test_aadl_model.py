@@ -121,6 +121,22 @@ def test_generated_qos_overrides_are_scoped_to_node_and_direction():
     assert wiring["Monitor_Config"]["knowledgeIn"]["properties"] is None
 
 
+def test_every_generated_port_uses_its_own_qos_override():
+    expected = build_wiring()
+    qos = {"default": -1}
+    level = 0
+    for node, groups in expected.items():
+        qos[node] = {}
+        for group, ports in groups.items():
+            qos[node][group] = {}
+            for entry in ports["properties"] or []:
+                port = entry["property"]
+                qos[node][group][port["name"]] = level
+                port["QoS"] = level
+                level += 1
+    assert build_wiring(qos) == expected
+
+
 def test_shared_event_has_independent_properties_per_node_and_deployment():
     wiring = build_wiring()
     output = wiring["Monitor_Config"]["eventOut"]["properties"][0]["property"]

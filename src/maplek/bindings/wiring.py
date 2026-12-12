@@ -23,45 +23,6 @@ _REPLANNING_COUNTER = {'type': 'data', 'name': 'ReplanningCounter', 'class': 'Re
 _RUNNING_AVG_ENTROPY = {'type': 'data', 'name': 'RunningAvgEntropy', 'class': 'RunningAvgEntropy', 'topic': '/running_avg_entropy'}
 _SENSOR_DATA_RECEIVED = {'type': 'event', 'name': events.SENSOR_DATA_RECEIVED, 'class': '-', 'topic': events.SENSOR_DATA_RECEIVED}
 
-_PORTS = {
-    "Monitor_Config": {
-        "knowledgeIn": (),
-        "knowledgeOut": (_FRAME_REF, _ACTIVE_MODEL, _ENTROPY_HISTORY, _RUNNING_AVG_ENTROPY, _IN_PLANNING, _REPLANNING_COUNTER),
-        "eventIn": (_SENSOR_DATA_RECEIVED,),
-        "eventOut": (_OBSERVATION_RECORDED,),
-    },
-    "Analysis_Config": {
-        "knowledgeIn": (_FRAME_REF, _ACTIVE_MODEL, _ENTROPY_HISTORY, _IN_PLANNING),
-        "knowledgeOut": (_DETECTIONS, _ENTROPY_HISTORY, _RUNNING_AVG_ENTROPY, _IN_PLANNING, _REPLANNING_COUNTER),
-        "eventIn": (_OBSERVATION_RECORDED,),
-        "eventOut": (_DETECTION_COMPLETED, _ANOMALY_DETECTED, _CYCLE_COMPLETED),
-    },
-    "Plan_Config": {
-        "knowledgeIn": (_ACTIVE_MODEL, _REPLANNING_COUNTER, _IN_PLANNING),
-        "knowledgeOut": (_IN_PLANNING, _CANDIDATE_MODEL),
-        "eventIn": (_ANOMALY_DETECTED, _PLAN_REJECTED),
-        "eventOut": (_PLAN_GENERATED, _ADAPTATION_ABORTED),
-    },
-    "Legitimate_Config": {
-        "knowledgeIn": (_CANDIDATE_MODEL, _RUNNING_AVG_ENTROPY, _REPLANNING_COUNTER, _ENTROPY_HISTORY, _IN_PLANNING),
-        "knowledgeOut": (_LEGIT_RESULT, _REPLANNING_COUNTER, _IN_PLANNING),
-        "eventIn": (_PLAN_GENERATED,),
-        "eventOut": (_PLAN_VALIDATED, _PLAN_REJECTED, _ADAPTATION_ABORTED),
-    },
-    "Execute_Config": {
-        "knowledgeIn": (_LEGIT_RESULT, _CANDIDATE_MODEL, _ACTION_COMMAND, _FRAME_REF, _DETECTIONS),
-        "knowledgeOut": (_ACTIVE_MODEL, _ACTION_COMMAND, _ENTROPY_HISTORY, _RUNNING_AVG_ENTROPY, _IN_PLANNING),
-        "eventIn": (_PLAN_VALIDATED,),
-        "eventOut": (_PLAN_EXECUTED,),
-    },
-    "RobotBridge_Config": {
-        "knowledgeIn": (_DETECTIONS, _FRAME_REF),
-        "knowledgeOut": (),
-        "eventIn": (_DETECTION_COMPLETED,),
-        "eventOut": (_SENSOR_DATA_RECEIVED,),
-    },
-}
-
 
 def build_wiring(qos=None):
     """Build fresh rpclpy port groups with this deployment's QoS settings."""
@@ -69,14 +30,153 @@ def build_wiring(qos=None):
     default = qos.get("default", 10)
     wiring = {}
 
-    for node, groups in _PORTS.items():
-        node_qos = qos.get(node, {})
-        wiring[node] = {}
-        for group, ports in groups.items():
-            overrides = node_qos.get(group, {})
-            entries = [
-                {"property": {**port, "QoS": overrides.get(port["name"], default)}}
-                for port in ports
-            ]
-            wiring[node][group] = {"properties": entries or None}
+    node_qos = qos.get("Monitor_Config", {})
+    knowledge_out = node_qos.get("knowledgeOut", {})
+    event_in = node_qos.get("eventIn", {})
+    event_out = node_qos.get("eventOut", {})
+    wiring["Monitor_Config"] = {
+        "knowledgeIn": {"properties": None},
+        "knowledgeOut": {"properties": [
+            {"property": {**_FRAME_REF, "QoS": knowledge_out.get(_FRAME_REF["name"], default)}},
+            {"property": {**_ACTIVE_MODEL, "QoS": knowledge_out.get(_ACTIVE_MODEL["name"], default)}},
+            {"property": {**_ENTROPY_HISTORY, "QoS": knowledge_out.get(_ENTROPY_HISTORY["name"], default)}},
+            {"property": {**_RUNNING_AVG_ENTROPY, "QoS": knowledge_out.get(_RUNNING_AVG_ENTROPY["name"], default)}},
+            {"property": {**_IN_PLANNING, "QoS": knowledge_out.get(_IN_PLANNING["name"], default)}},
+            {"property": {**_REPLANNING_COUNTER, "QoS": knowledge_out.get(_REPLANNING_COUNTER["name"], default)}},
+        ]},
+        "eventIn": {"properties": [
+            {"property": {**_SENSOR_DATA_RECEIVED, "QoS": event_in.get(_SENSOR_DATA_RECEIVED["name"], default)}},
+        ]},
+        "eventOut": {"properties": [
+            {"property": {**_OBSERVATION_RECORDED, "QoS": event_out.get(_OBSERVATION_RECORDED["name"], default)}},
+        ]},
+    }
+
+    node_qos = qos.get("Analysis_Config", {})
+    knowledge_in = node_qos.get("knowledgeIn", {})
+    knowledge_out = node_qos.get("knowledgeOut", {})
+    event_in = node_qos.get("eventIn", {})
+    event_out = node_qos.get("eventOut", {})
+    wiring["Analysis_Config"] = {
+        "knowledgeIn": {"properties": [
+            {"property": {**_FRAME_REF, "QoS": knowledge_in.get(_FRAME_REF["name"], default)}},
+            {"property": {**_ACTIVE_MODEL, "QoS": knowledge_in.get(_ACTIVE_MODEL["name"], default)}},
+            {"property": {**_ENTROPY_HISTORY, "QoS": knowledge_in.get(_ENTROPY_HISTORY["name"], default)}},
+            {"property": {**_IN_PLANNING, "QoS": knowledge_in.get(_IN_PLANNING["name"], default)}},
+        ]},
+        "knowledgeOut": {"properties": [
+            {"property": {**_DETECTIONS, "QoS": knowledge_out.get(_DETECTIONS["name"], default)}},
+            {"property": {**_ENTROPY_HISTORY, "QoS": knowledge_out.get(_ENTROPY_HISTORY["name"], default)}},
+            {"property": {**_RUNNING_AVG_ENTROPY, "QoS": knowledge_out.get(_RUNNING_AVG_ENTROPY["name"], default)}},
+            {"property": {**_IN_PLANNING, "QoS": knowledge_out.get(_IN_PLANNING["name"], default)}},
+            {"property": {**_REPLANNING_COUNTER, "QoS": knowledge_out.get(_REPLANNING_COUNTER["name"], default)}},
+        ]},
+        "eventIn": {"properties": [
+            {"property": {**_OBSERVATION_RECORDED, "QoS": event_in.get(_OBSERVATION_RECORDED["name"], default)}},
+        ]},
+        "eventOut": {"properties": [
+            {"property": {**_DETECTION_COMPLETED, "QoS": event_out.get(_DETECTION_COMPLETED["name"], default)}},
+            {"property": {**_ANOMALY_DETECTED, "QoS": event_out.get(_ANOMALY_DETECTED["name"], default)}},
+            {"property": {**_CYCLE_COMPLETED, "QoS": event_out.get(_CYCLE_COMPLETED["name"], default)}},
+        ]},
+    }
+
+    node_qos = qos.get("Plan_Config", {})
+    knowledge_in = node_qos.get("knowledgeIn", {})
+    knowledge_out = node_qos.get("knowledgeOut", {})
+    event_in = node_qos.get("eventIn", {})
+    event_out = node_qos.get("eventOut", {})
+    wiring["Plan_Config"] = {
+        "knowledgeIn": {"properties": [
+            {"property": {**_ACTIVE_MODEL, "QoS": knowledge_in.get(_ACTIVE_MODEL["name"], default)}},
+            {"property": {**_REPLANNING_COUNTER, "QoS": knowledge_in.get(_REPLANNING_COUNTER["name"], default)}},
+            {"property": {**_IN_PLANNING, "QoS": knowledge_in.get(_IN_PLANNING["name"], default)}},
+        ]},
+        "knowledgeOut": {"properties": [
+            {"property": {**_IN_PLANNING, "QoS": knowledge_out.get(_IN_PLANNING["name"], default)}},
+            {"property": {**_CANDIDATE_MODEL, "QoS": knowledge_out.get(_CANDIDATE_MODEL["name"], default)}},
+        ]},
+        "eventIn": {"properties": [
+            {"property": {**_ANOMALY_DETECTED, "QoS": event_in.get(_ANOMALY_DETECTED["name"], default)}},
+            {"property": {**_PLAN_REJECTED, "QoS": event_in.get(_PLAN_REJECTED["name"], default)}},
+        ]},
+        "eventOut": {"properties": [
+            {"property": {**_PLAN_GENERATED, "QoS": event_out.get(_PLAN_GENERATED["name"], default)}},
+            {"property": {**_ADAPTATION_ABORTED, "QoS": event_out.get(_ADAPTATION_ABORTED["name"], default)}},
+        ]},
+    }
+
+    node_qos = qos.get("Legitimate_Config", {})
+    knowledge_in = node_qos.get("knowledgeIn", {})
+    knowledge_out = node_qos.get("knowledgeOut", {})
+    event_in = node_qos.get("eventIn", {})
+    event_out = node_qos.get("eventOut", {})
+    wiring["Legitimate_Config"] = {
+        "knowledgeIn": {"properties": [
+            {"property": {**_CANDIDATE_MODEL, "QoS": knowledge_in.get(_CANDIDATE_MODEL["name"], default)}},
+            {"property": {**_RUNNING_AVG_ENTROPY, "QoS": knowledge_in.get(_RUNNING_AVG_ENTROPY["name"], default)}},
+            {"property": {**_REPLANNING_COUNTER, "QoS": knowledge_in.get(_REPLANNING_COUNTER["name"], default)}},
+            {"property": {**_ENTROPY_HISTORY, "QoS": knowledge_in.get(_ENTROPY_HISTORY["name"], default)}},
+            {"property": {**_IN_PLANNING, "QoS": knowledge_in.get(_IN_PLANNING["name"], default)}},
+        ]},
+        "knowledgeOut": {"properties": [
+            {"property": {**_LEGIT_RESULT, "QoS": knowledge_out.get(_LEGIT_RESULT["name"], default)}},
+            {"property": {**_REPLANNING_COUNTER, "QoS": knowledge_out.get(_REPLANNING_COUNTER["name"], default)}},
+            {"property": {**_IN_PLANNING, "QoS": knowledge_out.get(_IN_PLANNING["name"], default)}},
+        ]},
+        "eventIn": {"properties": [
+            {"property": {**_PLAN_GENERATED, "QoS": event_in.get(_PLAN_GENERATED["name"], default)}},
+        ]},
+        "eventOut": {"properties": [
+            {"property": {**_PLAN_VALIDATED, "QoS": event_out.get(_PLAN_VALIDATED["name"], default)}},
+            {"property": {**_PLAN_REJECTED, "QoS": event_out.get(_PLAN_REJECTED["name"], default)}},
+            {"property": {**_ADAPTATION_ABORTED, "QoS": event_out.get(_ADAPTATION_ABORTED["name"], default)}},
+        ]},
+    }
+
+    node_qos = qos.get("Execute_Config", {})
+    knowledge_in = node_qos.get("knowledgeIn", {})
+    knowledge_out = node_qos.get("knowledgeOut", {})
+    event_in = node_qos.get("eventIn", {})
+    event_out = node_qos.get("eventOut", {})
+    wiring["Execute_Config"] = {
+        "knowledgeIn": {"properties": [
+            {"property": {**_LEGIT_RESULT, "QoS": knowledge_in.get(_LEGIT_RESULT["name"], default)}},
+            {"property": {**_CANDIDATE_MODEL, "QoS": knowledge_in.get(_CANDIDATE_MODEL["name"], default)}},
+            {"property": {**_ACTION_COMMAND, "QoS": knowledge_in.get(_ACTION_COMMAND["name"], default)}},
+            {"property": {**_FRAME_REF, "QoS": knowledge_in.get(_FRAME_REF["name"], default)}},
+            {"property": {**_DETECTIONS, "QoS": knowledge_in.get(_DETECTIONS["name"], default)}},
+        ]},
+        "knowledgeOut": {"properties": [
+            {"property": {**_ACTIVE_MODEL, "QoS": knowledge_out.get(_ACTIVE_MODEL["name"], default)}},
+            {"property": {**_ACTION_COMMAND, "QoS": knowledge_out.get(_ACTION_COMMAND["name"], default)}},
+            {"property": {**_ENTROPY_HISTORY, "QoS": knowledge_out.get(_ENTROPY_HISTORY["name"], default)}},
+            {"property": {**_RUNNING_AVG_ENTROPY, "QoS": knowledge_out.get(_RUNNING_AVG_ENTROPY["name"], default)}},
+            {"property": {**_IN_PLANNING, "QoS": knowledge_out.get(_IN_PLANNING["name"], default)}},
+        ]},
+        "eventIn": {"properties": [
+            {"property": {**_PLAN_VALIDATED, "QoS": event_in.get(_PLAN_VALIDATED["name"], default)}},
+        ]},
+        "eventOut": {"properties": [
+            {"property": {**_PLAN_EXECUTED, "QoS": event_out.get(_PLAN_EXECUTED["name"], default)}},
+        ]},
+    }
+
+    node_qos = qos.get("RobotBridge_Config", {})
+    knowledge_in = node_qos.get("knowledgeIn", {})
+    event_in = node_qos.get("eventIn", {})
+    event_out = node_qos.get("eventOut", {})
+    wiring["RobotBridge_Config"] = {
+        "knowledgeIn": {"properties": [
+            {"property": {**_DETECTIONS, "QoS": knowledge_in.get(_DETECTIONS["name"], default)}},
+            {"property": {**_FRAME_REF, "QoS": knowledge_in.get(_FRAME_REF["name"], default)}},
+        ]},
+        "knowledgeOut": {"properties": None},
+        "eventIn": {"properties": [
+            {"property": {**_DETECTION_COMPLETED, "QoS": event_in.get(_DETECTION_COMPLETED["name"], default)}},
+        ]},
+        "eventOut": {"properties": [
+            {"property": {**_SENSOR_DATA_RECEIVED, "QoS": event_out.get(_SENSOR_DATA_RECEIVED["name"], default)}},
+        ]},
+    }
     return wiring

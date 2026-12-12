@@ -149,43 +149,39 @@ def port_wiring(features, definitions):
 
 
 def render_wiring(header, wiring):
+    """Emit the complete rpclpy layout with deployment-specific QoS lookups."""
     definitions = {}
-    nodes = []
+    body = []
     for role, features in wiring.items():
-        nodes.append(f'    "{role}_Config": {{')
-        for group, entries in port_wiring(features, definitions).items():
-            ports = ", ".join(entries) + ("," if len(entries) == 1 else "")
-            nodes.append(f'        "{group}": ({ports}),')
-        nodes.append("    },")
+        groups = port_wiring(features, definitions)
+        body.extend(["", f'    node_qos = qos.get("{role}_Config", {{}})'])
+        for group, ports in groups.items():
+            if ports:
+                body.append(f'    {snake_case(group)} = node_qos.get("{group}", {{}})')
+        body.append(f'    wiring["{role}_Config"] = {{')
+        for group, ports in groups.items():
+            if not ports:
+                body.append(f'        "{group}": {{"properties": None}},')
+                continue
+            body.append(f'        "{group}": {{"properties": [')
+            for port in ports:
+                level = f'{snake_case(group)}.get({port}["name"], default)'
+                body.append(f'            {{"property": {{**{port}, "QoS": {level}}}}},')
+            body.append("        ]},")
+        body.append("    }")
 
-    lines = [
+    return "\n".join([
         header, "from maplek.bindings import events", "",
         "# Shared rpclpy properties. Each deployment adds QoS to a fresh copy.",
         *(f"{symbol} = {entry}" for symbol, entry in sorted(definitions.items())),
-        "", "_PORTS = {", *nodes,
-    ]
-    lines.append('''}
-
-
-def build_wiring(qos=None):
-    """Build fresh rpclpy port groups with this deployment's QoS settings."""
-    qos = qos or {}
-    default = qos.get("default", 10)
-    wiring = {}
-
-    for node, groups in _PORTS.items():
-        node_qos = qos.get(node, {})
-        wiring[node] = {}
-        for group, ports in groups.items():
-            overrides = node_qos.get(group, {})
-            entries = [
-                {"property": {**port, "QoS": overrides.get(port["name"], default)}}
-                for port in ports
-            ]
-            wiring[node][group] = {"properties": entries or None}
-    return wiring
-''')
-    return "\n".join(lines)
+        "", "",
+        "def build_wiring(qos=None):",
+        '    """Build fresh rpclpy port groups with this deployment\'s QoS settings."""',
+        "    qos = qos or {}",
+        '    default = qos.get("default", 10)',
+        "    wiring = {}",
+        *body, "    return wiring", "",
+    ])
 
 
 def render_runtime(packages):

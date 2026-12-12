@@ -19,11 +19,10 @@ from contextlib import ExitStack
 import logging
 import os
 
-from detection.services import CoreServer
 from detection.core import ScrewDetectionCore
-from maplek.nodes import build_nodes, start_dashboard
-from screw_app.bridge import RobotBridge, build_server
+from screw_app.bridge import build_server
 from screw_app.config import load_config
+from screw_app.deployment import start_deployment
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 if not os.path.isfile(os.path.join(_HERE, "pyproject.toml")):
@@ -69,16 +68,7 @@ def main():
         )
 
         # --- MANAGING system: MAPLE-K nodes + bridge ----------------------------
-        platform = CoreServer(managing_cfg["Monitor_Config"], core).start()
-        resources.callback(platform.shutdown)
-        for node in build_nodes(managing_cfg):
-            resources.callback(node.shutdown)
-        bridge = RobotBridge(managing_cfg.get("RobotBridge_Config"))
-        resources.callback(bridge.shutdown)
-        bridge.register_callbacks()
-        bridge.start()
-
-        start_dashboard(host="127.0.0.1", port=8050, debug=False, start_trust=True)
+        bridge = start_deployment(resources, core, managing_cfg, pendant=True)
 
         # --- Serve the pendant ---------------------------------------------------
         xmlrpc_port = managed_cfg.get("xmlrpc_port", 50000)

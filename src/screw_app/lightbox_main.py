@@ -22,15 +22,13 @@ from contextlib import ExitStack
 import logging
 import time
 
-from detection.services import CoreServer
 from detection.core import ScrewDetectionCore
 from detection.adapters.lightbox import (
     LightboxCamera, LightboxRTDE, build_lightbox_detector,
 )
-from maplek.nodes import build_nodes, start_dashboard
 from maplek.messages import ActiveModel, RunningAvgEntropy
 from screw_app.config import load_config
-from screw_app.simulation import SensorPublisher
+from screw_app.deployment import start_deployment
 
 
 def main(num_ticks=None, interval=2.0, detection_type="pc_screen"):
@@ -57,15 +55,7 @@ def main(num_ticks=None, interval=2.0, detection_type="pc_screen"):
         config = load_config()
         # A short window reacts fast to hand-driven lighting changes.
         config.setdefault("Adaptation_Config", {})["entropy_window_size"] = 8
-        server = CoreServer(config["Monitor_Config"], core).start()
-        resources.callback(server.shutdown)
-        for node in build_nodes(config):
-            resources.callback(node.shutdown)
-        sensor = SensorPublisher(config.get("Monitor_Config"))
-        resources.callback(sensor.shutdown)
-        sensor.start()
-
-        start_dashboard(host="127.0.0.1", port=8050, debug=False, start_trust=True)
+        sensor = start_deployment(resources, core, config)
 
         print("\nPumping sensor_data_received ticks from the light box.")
         print("Tip: change the box lighting mid-run to trigger the MAPLE-K "

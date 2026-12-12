@@ -23,84 +23,19 @@ to run the same MAPLE-K loop against real hardware.
 """
 
 from contextlib import ExitStack
-import json
 import logging
 import os
-import threading
 import time
 
-from detection.services import CoreServer
 from detection.core import ScrewDetectionCore
 from detection.adapters.sim import (
     SimulatedCamera, SimulatedRTDE, SimulatedDetector,
 )
-from maplek.nodes import Node, build_nodes, start_dashboard, DEFAULT_ADAPTATION
+from maplek.policy import DEFAULT_ADAPTATION
 from maplek.messages import ActionCommand, ActiveModel
-from maplek import correlation as corr
 from screw_app.config import load_config
-
-
-# ---------------------------------------------------------------------------
-# Fake "sensor" that pumps the loop.
-#
-# In real deployment the UR robot's XMLRPC call plays this role - see
-# `bridge.py` for the RobotBridge. In sim, we just emit sensor_data_received
-# events on a fixed cadence.
-# ---------------------------------------------------------------------------
-class SensorPublisher(Node):
-    def __init__(self, config=None, verbose=True):
-        super().__init__(config=config, verbose=verbose)
-        self._name = "Sensor"
-        self.run_id = (config or {}).get("run_id") or corr.uuid.uuid4().hex
-        self._cycles = {}
-        self._terminals = {}
-        self._lock = threading.Lock()
-        self.active_model = 1
-        self.register_event_callback(event_key="cycle_completed", callback=self._finish)
-        for topic in ("plan_executed", "adaptation_aborted"):
-            self.register_event_callback(event_key=topic, callback=self._finish_episode)
-
-    def _finish(self, msg):
-        data = json.loads(msg) if isinstance(msg, str) else msg
-        with self._lock:
-            if data.get("run_id") == self.run_id and data.get("cycle_id") in self._cycles:
-                self._cycles[data["cycle_id"]] = data.get("episode_id", "")
-
-    def _finish_episode(self, msg):
-        data = json.loads(msg) if isinstance(msg, str) else msg
-        with self._lock:
-            if data.get("run_id") == self.run_id and data.get("cycle_id") in self._cycles:
-                self._terminals[(data["cycle_id"], data["episode_id"])] = data.get("model_id")
-
-    def emit(self, detection_type, tcp_pose):
-        payload = corr.identity(run_id=self.run_id, cycle_id=corr.uuid.uuid4().hex)
-        with self._lock:
-            self._cycles[payload["cycle_id"]] = None
-        corr.emit(self, "sensor_data_received", payload,
-                  detection_type=detection_type, tcp_pose=tcp_pose)
-        return payload["cycle_id"]
-
-    def wait_idle(self, timeout=125.0, failed=None, retry_held=None):
-        """Wait for cycle completion and, if requested, its matching terminal event."""
-        deadline = time.monotonic() + timeout
-        while time.monotonic() < deadline:
-            failures = failed() if failed is not None else []
-            if failures:
-                raise RuntimeError(f"the managing system failed: {failures}")
-            with self._lock:
-                for cycle, episode in tuple(self._cycles.items()):
-                    if episode == "" or (cycle, episode) in self._terminals:
-                        model = self._terminals.get((cycle, episode))
-                        if model is not None:
-                            self.active_model = model
-                        del self._cycles[cycle]
-                        self._terminals = {key: value for key, value in self._terminals.items() if key[0] != cycle}
-                if not self._cycles:
-                    return
-                if all(value is not None for value in self._cycles.values()) and retry_held and retry_held():
-                    return
-            time.sleep(0.01)
-        raise TimeoutError("MAPLE-K cycle/episode did not terminate")
+from screw_app.deployment import start_core, start_deployment
+from screw_app.sensor import SensorPublisher
 
 
 def validate_simulation_profile(config, core):
@@ -138,26 +73,22 @@ def observed_main(out, num_ticks=24, redis=None, on_open=None):
     trial_cfg = trial_config(config, namespace=fresh_namespace("screw-simulation"),
                              transport="redis" if redis else "local", redis=redis)
     trial = ObservedTrial.open(trial_cfg, out, "simulation")
-    server = CoreServer(trial_cfg["Monitor_Config"], core)
-    sensor = None
     try:
-        if on_open is not None:
-            on_open(trial)
-        server.start()
-        trial.build()
-        sensor = SensorPublisher(driver_config(trial_cfg), verbose=False)
-        sensor.start()
-        for _ in range(num_ticks):
-            sensor.emit(detection_type="pc_screen", tcp_pose=None)
-            sensor.wait_idle(failed=trial.failures)
+        with ExitStack() as resources:
+            if on_open is not None:
+                on_open(trial)
+            start_core(resources, core, trial_cfg)
+            trial.build()
+            sensor = SensorPublisher(driver_config(trial_cfg), verbose=False)
+            resources.callback(sensor.shutdown)
+            sensor.start()
+            for _ in range(num_ticks):
+                sensor.emit(detection_type="pc_screen", tcp_pose=None)
+                sensor.wait_idle(failed=trial.failures)
     except BaseException as exc:
         failures = trial.failures()
         trial.abandon()
         raise TrialFailed(f"simulation failed ({type(exc).__name__})", failures) from exc
-    finally:
-        server.shutdown()
-        if sensor is not None:
-            sensor.shutdown()
     record = trial.finish({"name": "simulation", "ticks": num_ticks,
                            "final_model": sensor.active_model})
     print(f"Journal {record.journal_file}: {record.record_count} records, "
@@ -183,15 +114,7 @@ def main(num_ticks=24, interval=0.05):
     # The monitored deterministic profile uses the configured N=10, threshold=.35.
     print("Checker profile:", validate_simulation_profile(config, core))
     with ExitStack() as resources:
-        server = CoreServer(config["Monitor_Config"], core).start()
-        resources.callback(server.shutdown)
-        for node in build_nodes(config):
-            resources.callback(node.shutdown)
-        sensor = SensorPublisher(config.get("Monitor_Config"))
-        resources.callback(sensor.shutdown)
-        sensor.start()
-
-        start_dashboard(host="127.0.0.1", port=8050, debug=False, start_trust=True)
+        sensor = start_deployment(resources, core, config)
 
         print("\nDriving sensor_data_received ticks (lighting goes dim at tick 12)...\n")
         for tick in range(num_ticks):

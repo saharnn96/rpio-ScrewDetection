@@ -30,7 +30,7 @@ def serve_role(role, config, policy, ready, stop):
             if hasattr(type(node), name):
                 setattr(node, name, value)
         for event, callback in subscriptions(node):
-            subscribe(node, event, callback)
+            subscribe(event, callback)
         node.start()
         ready.set()
         if not stop.wait(90):

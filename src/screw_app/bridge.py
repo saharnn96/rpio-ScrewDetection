@@ -146,11 +146,7 @@ class RobotBridge(Node):
     def register_callbacks(self):
         # Analysis publishes this on EVERY cycle right after the Detections
         # knowledge is written (plan_executed only fires on a model swap).
-        subscribe(
-            self,
-            event_key="detection_completed",
-            callback=self._on_detection,
-        )
+        subscribe("detection_completed", self._on_detection)
 
     def _on_detection(self, message):
         data = json.loads(message) if isinstance(message, str) else message

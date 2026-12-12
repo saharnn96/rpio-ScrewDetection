@@ -113,7 +113,7 @@ def build_nodes(config, **node_options):
                 if hasattr(type(node), param):
                     setattr(node, param, adaptation[param])
             for event, callback in subscriptions(node):
-                subscribe(node, event, callback)
+                subscribe(event, callback)
         for node in nodes:
             node.start()
     except BaseException:

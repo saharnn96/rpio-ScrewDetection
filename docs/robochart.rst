@@ -89,9 +89,9 @@ and outputs from their AADL ports. Edit the model to change these ports.
 Edit ``src/maplek/config.yaml`` for transport, logging, observation, adaptation
 and QoS settings. Generation leaves this file untouched.
 ``screw_app.config.load_config()`` passes ``QoS_Config`` to the generated
-``build_wiring(qos)`` in ``bindings/wiring.py``. The generator writes the full
-rpclpy input and output lists for each node. At startup each port gets a
-fresh copy of its properties with the default QoS or its per-port override.
+``build_wiring(qos)`` in ``bindings/wiring.py``. Each generated ``with add_node(...)``
+block lists one node's ports by type and direction. At startup, each port gets a
+fresh copy of its rpclpy properties with the default QoS or its per-port override.
 
 ``Node_Defaults`` applies to every MAPLE-K role and RobotBridge. The loader
 replaces ``{node}`` in the Redis channel with the node name. To change one

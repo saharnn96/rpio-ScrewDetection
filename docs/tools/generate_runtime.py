@@ -157,19 +157,15 @@ def render_wiring(header, wiring):
     body = []
     for role, features in wiring.items():
         groups = port_wiring(features, definitions)
-        body.extend(["", f'    add_node("{role}_Config", lambda ports: {{'])
+        body.extend(["", f'    with add_node("{role}_Config") as ports:'])
+        if not any(groups.values()):
+            body.append("        pass")
         for group, ports in groups.items():
-            if not ports:
-                body.append(f'        "{group}": {{"properties": None}},')
-                continue
-            body.append(f'        "{group}": {{"properties": [')
             builder = snake_case(group)
-            body.extend(f"            ports.{builder}({port})," for port in ports)
-            body.append("        ]},")
-        body.append("    })")
+            body.extend(f"        ports.{builder}({port})" for port in ports)
 
     return "\n".join([
-        header, "from types import SimpleNamespace", "",
+        header, "from contextlib import contextmanager", "from types import SimpleNamespace", "",
         "from maplek.bindings import events", "",
         "# Shared rpclpy properties. Each deployment adds QoS to a fresh copy.",
         *(f"{symbol} = {entry}" for symbol, entry in sorted(definitions.items())),
@@ -180,19 +176,24 @@ def render_wiring(header, wiring):
         '    default = qos.get("default", 10)',
         "    wiring = {}",
         "",
-        "    def with_qos(overrides):",
-        "        def _port(template):",
+        "    def with_qos(overrides, properties):",
+        "        def add(template):",
         '            level = overrides.get(template["name"], default) if overrides else default',
-        '            return {"property": {**template, "QoS": level}}',
-        "        return _port",
+        '            properties.append({"property": {**template, "QoS": level}})',
+        "        return add",
         "",
-        "    def add_node(key, layout):",
+        "    @contextmanager",
+        "    def add_node(key):",
         "        settings = qos.get(key, {})",
-        "        ports = SimpleNamespace(",
-        *(f'            {snake_case(group)}=with_qos(settings.get("{group}")),' for group in PORT_GROUPS),
+        *(f"        {snake_case(group)} = []" for group in PORT_GROUPS),
+        "        yield SimpleNamespace(",
+        *(f'            {snake_case(group)}=with_qos(settings.get("{group}"), {snake_case(group)}),'
+          for group in PORT_GROUPS),
         "        )",
-        "        wiring[key] = layout(ports)",
-        *body, "    return wiring", "",
+        "        wiring[key] = {",
+        *(f'            "{group}": {{"properties": {snake_case(group)} or None}},' for group in PORT_GROUPS),
+        "        }",
+        *body, "", "    return wiring", "",
     ])
 
 

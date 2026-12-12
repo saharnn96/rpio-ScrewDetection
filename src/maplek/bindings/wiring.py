@@ -1,4 +1,6 @@
 """Generated from AADL by docs/tools/check_robochart.py --write-python. Do not edit."""
+from types import SimpleNamespace
+
 from maplek.bindings import events
 
 # Shared rpclpy properties. Each deployment adds QoS to a fresh copy.
@@ -24,54 +26,6 @@ _RUNNING_AVG_ENTROPY = {'type': 'data', 'name': 'RunningAvgEntropy', 'class': 'R
 _SENSOR_DATA_RECEIVED = {'type': 'event', 'name': events.SENSOR_DATA_RECEIVED, 'class': '-', 'topic': events.SENSOR_DATA_RECEIVED}
 
 
-def _ports_1(port, t1):
-    return [port(t1)]
-
-
-def _ports_2(port, t1, t2):
-    return [port(t1), port(t2)]
-
-
-def _ports_3(port, t1, t2, t3):
-    return [port(t1), port(t2), port(t3)]
-
-
-def _ports_4(port, t1, t2, t3, t4):
-    return [port(t1), port(t2), port(t3), port(t4)]
-
-
-def _ports_5(port, t1, t2, t3, t4, t5):
-    return [port(t1), port(t2), port(t3), port(t4), port(t5)]
-
-
-def _ports_6(port, t1, t2, t3, t4, t5, t6):
-    return [port(t1), port(t2), port(t3), port(t4), port(t5), port(t6)]
-
-
-_BUILDERS = (None, _ports_1, _ports_2, _ports_3, _ports_4, _ports_5, _ports_6,)
-
-
-class _Ports:
-    def __init__(self, settings, default):
-        self.settings = settings
-        self.default = default
-        self.groups = {}
-
-    def group(self, name, *templates):
-        count = len(templates)
-        if count >= len(_BUILDERS):
-            raise ValueError(f"{name} has {count} ports, expected at most {len(_BUILDERS) - 1}")
-        overrides = self.settings.get(name) or {}
-
-        def port(template):
-            level = overrides.get(template["name"], self.default)
-            return {"property": {**template, "QoS": level}}
-
-        properties = _BUILDERS[count](port, *templates) if count else None
-        self.groups[name] = {"properties": properties}
-        return self
-
-
 def build_wiring(qos=None):
     """Build fresh rpclpy port groups with this deployment's QoS settings."""
     qos = qos or {}
@@ -79,92 +33,98 @@ def build_wiring(qos=None):
     wiring = {}
 
     def add_node(key):
-        ports = _Ports(qos.get(key, {}), default)
-        wiring[key] = ports.groups
-        return ports
+        settings = qos.get(key, {})
+        groups = {}
+        wiring[key] = groups
 
-    (
-        add_node("Monitor_Config")
-        .group("knowledgeIn")
-        .group(
-            "knowledgeOut",
-            _FRAME_REF,
-            _ACTIVE_MODEL,
-            _ENTROPY_HISTORY,
-            _RUNNING_AVG_ENTROPY,
-            _IN_PLANNING,
-            _REPLANNING_COUNTER,
+        def group(name):
+            overrides = settings.get(name) or {}
+            target = {"properties": None}
+            groups[name] = target
+
+            def port(template):
+                level = overrides.get(template["name"], default)
+                if target["properties"] is None:
+                    target["properties"] = []
+                target["properties"].append({"property": {**template, "QoS": level}})
+
+            return port
+
+        return SimpleNamespace(
+            knowledge_in=group("knowledgeIn"),
+            knowledge_out=group("knowledgeOut"),
+            event_in=group("eventIn"),
+            event_out=group("eventOut"),
         )
-        .group("eventIn", _SENSOR_DATA_RECEIVED)
-        .group("eventOut", _OBSERVATION_RECORDED)
-    )
 
-    (
-        add_node("Analysis_Config")
-        .group("knowledgeIn", _FRAME_REF, _ACTIVE_MODEL, _ENTROPY_HISTORY, _IN_PLANNING)
-        .group(
-            "knowledgeOut",
-            _DETECTIONS,
-            _ENTROPY_HISTORY,
-            _RUNNING_AVG_ENTROPY,
-            _IN_PLANNING,
-            _REPLANNING_COUNTER,
-        )
-        .group("eventIn", _OBSERVATION_RECORDED)
-        .group("eventOut", _DETECTION_COMPLETED, _ANOMALY_DETECTED, _CYCLE_COMPLETED)
-    )
+    monitor = add_node("Monitor_Config")
+    monitor.knowledge_out(_FRAME_REF)
+    monitor.knowledge_out(_ACTIVE_MODEL)
+    monitor.knowledge_out(_ENTROPY_HISTORY)
+    monitor.knowledge_out(_RUNNING_AVG_ENTROPY)
+    monitor.knowledge_out(_IN_PLANNING)
+    monitor.knowledge_out(_REPLANNING_COUNTER)
+    monitor.event_in(_SENSOR_DATA_RECEIVED)
+    monitor.event_out(_OBSERVATION_RECORDED)
 
-    (
-        add_node("Plan_Config")
-        .group("knowledgeIn", _ACTIVE_MODEL, _REPLANNING_COUNTER, _IN_PLANNING)
-        .group("knowledgeOut", _IN_PLANNING, _CANDIDATE_MODEL)
-        .group("eventIn", _ANOMALY_DETECTED, _PLAN_REJECTED)
-        .group("eventOut", _PLAN_GENERATED, _ADAPTATION_ABORTED)
-    )
+    analysis = add_node("Analysis_Config")
+    analysis.knowledge_in(_FRAME_REF)
+    analysis.knowledge_in(_ACTIVE_MODEL)
+    analysis.knowledge_in(_ENTROPY_HISTORY)
+    analysis.knowledge_in(_IN_PLANNING)
+    analysis.knowledge_out(_DETECTIONS)
+    analysis.knowledge_out(_ENTROPY_HISTORY)
+    analysis.knowledge_out(_RUNNING_AVG_ENTROPY)
+    analysis.knowledge_out(_IN_PLANNING)
+    analysis.knowledge_out(_REPLANNING_COUNTER)
+    analysis.event_in(_OBSERVATION_RECORDED)
+    analysis.event_out(_DETECTION_COMPLETED)
+    analysis.event_out(_ANOMALY_DETECTED)
+    analysis.event_out(_CYCLE_COMPLETED)
 
-    (
-        add_node("Legitimate_Config")
-        .group(
-            "knowledgeIn",
-            _CANDIDATE_MODEL,
-            _RUNNING_AVG_ENTROPY,
-            _REPLANNING_COUNTER,
-            _ENTROPY_HISTORY,
-            _IN_PLANNING,
-        )
-        .group("knowledgeOut", _LEGIT_RESULT, _REPLANNING_COUNTER, _IN_PLANNING)
-        .group("eventIn", _PLAN_GENERATED)
-        .group("eventOut", _PLAN_VALIDATED, _PLAN_REJECTED, _ADAPTATION_ABORTED)
-    )
+    plan = add_node("Plan_Config")
+    plan.knowledge_in(_ACTIVE_MODEL)
+    plan.knowledge_in(_REPLANNING_COUNTER)
+    plan.knowledge_in(_IN_PLANNING)
+    plan.knowledge_out(_IN_PLANNING)
+    plan.knowledge_out(_CANDIDATE_MODEL)
+    plan.event_in(_ANOMALY_DETECTED)
+    plan.event_in(_PLAN_REJECTED)
+    plan.event_out(_PLAN_GENERATED)
+    plan.event_out(_ADAPTATION_ABORTED)
 
-    (
-        add_node("Execute_Config")
-        .group(
-            "knowledgeIn",
-            _LEGIT_RESULT,
-            _CANDIDATE_MODEL,
-            _ACTION_COMMAND,
-            _FRAME_REF,
-            _DETECTIONS,
-        )
-        .group(
-            "knowledgeOut",
-            _ACTIVE_MODEL,
-            _ACTION_COMMAND,
-            _ENTROPY_HISTORY,
-            _RUNNING_AVG_ENTROPY,
-            _IN_PLANNING,
-        )
-        .group("eventIn", _PLAN_VALIDATED)
-        .group("eventOut", _PLAN_EXECUTED)
-    )
+    legitimate = add_node("Legitimate_Config")
+    legitimate.knowledge_in(_CANDIDATE_MODEL)
+    legitimate.knowledge_in(_RUNNING_AVG_ENTROPY)
+    legitimate.knowledge_in(_REPLANNING_COUNTER)
+    legitimate.knowledge_in(_ENTROPY_HISTORY)
+    legitimate.knowledge_in(_IN_PLANNING)
+    legitimate.knowledge_out(_LEGIT_RESULT)
+    legitimate.knowledge_out(_REPLANNING_COUNTER)
+    legitimate.knowledge_out(_IN_PLANNING)
+    legitimate.event_in(_PLAN_GENERATED)
+    legitimate.event_out(_PLAN_VALIDATED)
+    legitimate.event_out(_PLAN_REJECTED)
+    legitimate.event_out(_ADAPTATION_ABORTED)
 
-    (
-        add_node("RobotBridge_Config")
-        .group("knowledgeIn", _DETECTIONS, _FRAME_REF)
-        .group("knowledgeOut")
-        .group("eventIn", _DETECTION_COMPLETED)
-        .group("eventOut", _SENSOR_DATA_RECEIVED)
-    )
+    execute = add_node("Execute_Config")
+    execute.knowledge_in(_LEGIT_RESULT)
+    execute.knowledge_in(_CANDIDATE_MODEL)
+    execute.knowledge_in(_ACTION_COMMAND)
+    execute.knowledge_in(_FRAME_REF)
+    execute.knowledge_in(_DETECTIONS)
+    execute.knowledge_out(_ACTIVE_MODEL)
+    execute.knowledge_out(_ACTION_COMMAND)
+    execute.knowledge_out(_ENTROPY_HISTORY)
+    execute.knowledge_out(_RUNNING_AVG_ENTROPY)
+    execute.knowledge_out(_IN_PLANNING)
+    execute.event_in(_PLAN_VALIDATED)
+    execute.event_out(_PLAN_EXECUTED)
+
+    robot_bridge = add_node("RobotBridge_Config")
+    robot_bridge.knowledge_in(_DETECTIONS)
+    robot_bridge.knowledge_in(_FRAME_REF)
+    robot_bridge.event_in(_DETECTION_COMPLETED)
+    robot_bridge.event_out(_SENSOR_DATA_RECEIVED)
 
     return wiring

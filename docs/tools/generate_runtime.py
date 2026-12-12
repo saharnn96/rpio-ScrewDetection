@@ -151,67 +151,22 @@ def port_wiring(features, definitions):
     return groups
 
 
-def property_builders(max_ports):
-    """Emit straight-line constructors so a group visits only its own ports."""
-    builders = []
-    for size in range(1, max_ports + 1):
-        name = f"_ports_{size}"
-        builders.append(name)
-        args = [f"t{i + 1}" for i in range(size)]
-        yield ""
-        yield ""
-        yield f'def {name}(port, {", ".join(args)}):'
-        yield '    return [' + ", ".join(f"port({arg})" for arg in args) + "]"
-    yield ""
-    yield ""
-    yield f'_BUILDERS = ({", ".join(["None", *builders])},)'
-
-
 def render_wiring(header, wiring):
     """Emit the complete rpclpy layout with deployment-specific QoS lookups."""
     definitions = {}
-    max_ports = 0
     body = []
     for role, features in wiring.items():
         groups = port_wiring(features, definitions)
-        body.extend(["", "    (", f'        add_node("{role}_Config")'])
+        node = snake_case(role)
+        body.extend(["", f'    {node} = add_node("{role}_Config")'])
         for group, ports in groups.items():
-            max_ports = max(max_ports, len(ports))
-            args = [f'"{group}"', *ports]
-            call = f'        .group({", ".join(args)})'
-            if len(call) <= 96:
-                body.append(call)
-            else:
-                body.append("        .group(")
-                body.extend(f"            {arg}," for arg in args)
-                body.append("        )")
-        body.append("    )")
+            body.extend(f"    {node}.{snake_case(group)}({port})" for port in ports)
 
     return "\n".join([
-        header, "from maplek.bindings import events", "",
+        header, "from types import SimpleNamespace", "",
+        "from maplek.bindings import events", "",
         "# Shared rpclpy properties. Each deployment adds QoS to a fresh copy.",
         *(f"{symbol} = {entry}" for symbol, entry in sorted(definitions.items())),
-        *property_builders(max_ports),
-        "", "",
-        "class _Ports:",
-        "    def __init__(self, settings, default):",
-        "        self.settings = settings",
-        "        self.default = default",
-        "        self.groups = {}",
-        "",
-        "    def group(self, name, *templates):",
-        "        count = len(templates)",
-        "        if count >= len(_BUILDERS):",
-        '            raise ValueError(f"{name} has {count} ports, expected at most {len(_BUILDERS) - 1}")',
-        "        overrides = self.settings.get(name) or {}",
-        "",
-        "        def port(template):",
-        '            level = overrides.get(template["name"], self.default)',
-        '            return {"property": {**template, "QoS": level}}',
-        "",
-        "        properties = _BUILDERS[count](port, *templates) if count else None",
-        '        self.groups[name] = {"properties": properties}',
-        "        return self",
         "", "",
         "def build_wiring(qos=None):",
         '    """Build fresh rpclpy port groups with this deployment\'s QoS settings."""',
@@ -220,9 +175,26 @@ def render_wiring(header, wiring):
         "    wiring = {}",
         "",
         "    def add_node(key):",
-        "        ports = _Ports(qos.get(key, {}), default)",
-        "        wiring[key] = ports.groups",
-        "        return ports",
+        "        settings = qos.get(key, {})",
+        "        groups = {}",
+        "        wiring[key] = groups",
+        "",
+        "        def group(name):",
+        "            overrides = settings.get(name) or {}",
+        '            target = {"properties": None}',
+        "            groups[name] = target",
+        "",
+        "            def port(template):",
+        '                level = overrides.get(template["name"], default)',
+        '                if target["properties"] is None:',
+        '                    target["properties"] = []',
+        '                target["properties"].append({"property": {**template, "QoS": level}})',
+        "",
+        "            return port",
+        "",
+        "        return SimpleNamespace(",
+        *(f'            {snake_case(name)}=group("{name}"),' for name in PORT_GROUPS),
+        "        )",
         *body, "", "    return wiring", "",
     ])
 

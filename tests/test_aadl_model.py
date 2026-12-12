@@ -93,6 +93,12 @@ def test_event_and_knowledge_ports_match_deployment_configuration():
             assert actual == expected, (role, direction)
 
 
+def test_generated_wiring_is_loop_free():
+    source = (ROOT / "src/maplek/bindings/wiring.py").read_text()
+    loops = (ast.For, ast.AsyncFor, ast.While, ast.comprehension)
+    assert not any(isinstance(node, loops) for node in ast.walk(ast.parse(source)))
+
+
 def test_deployment_settings_and_generated_wiring_are_separate():
     settings = yaml.safe_load((ROOT / "src/maplek/config.yaml").read_text())
     wiring = build_wiring()

@@ -6,7 +6,7 @@ from maplek import correlation as corr
 from rpio_observation.outcomes import Aborted, Applied, NotApplied
 from rpclpy.node import Node
 from maplek.runtime import ServiceClient, safe_callback
-from maplek.bindings import execute as ports
+from maplek.bindings import events, execute as ports
 
 
 class Execute(Node):
@@ -71,7 +71,7 @@ class Execute(Node):
 
         self.logger.info("EXECUTE: swapped to model %s and reset entropy window",
                          result.candidate_model_id)
-        corr.emit(self, ports.PLAN_EXECUTED, cmd, model_id=cmd.effect_model_id,
+        corr.emit(self, events.PLAN_EXECUTED, cmd, model_id=cmd.effect_model_id,
                   evidence={"plan": candidate, "command": cmd, "active": active})
         self.service_completed("SV-10")
         return Applied(candidate, cmd)

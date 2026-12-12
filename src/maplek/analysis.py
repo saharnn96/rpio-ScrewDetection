@@ -5,7 +5,7 @@ from maplek import correlation as corr
 from rpio_observation.outcomes import Anomaly, Nominal
 from rpclpy.node import Node
 from maplek.runtime import ServiceClient, safe_callback
-from maplek.bindings import analysis as ports
+from maplek.bindings import events, analysis as ports
 from maplek.policy import DEFAULT_ADAPTATION
 
 
@@ -51,7 +51,7 @@ class Analysis(Node):
         # (e.g. the XMLRPC bridge serving the UR pendant) can proceed now.
         # The entropy/adaptation logic below is MAPLE-K-internal and must not
         # gate the pendant's synchronous call.
-        corr.emit(self, ports.DETECTION_COMPLETED, det_msg,
+        corr.emit(self, events.DETECTION_COMPLETED, det_msg,
                   evidence={"frame": frame_ref, "result": det_msg, "active": active})
         self.service_completed("SV-03")
 
@@ -64,7 +64,7 @@ class Analysis(Node):
             average=run_avg.value if run_avg is not None else 0.0, threshold=self.entropy_threshold,
             planning=bool(in_planning and in_planning.in_planning),
         )
-        anomaly = decision == ports.ANOMALY_DETECTED
+        anomaly = decision == events.ANOMALY_DETECTED
         episode_id = ""
         if anomaly:
             self.service_started("SV-04")
@@ -77,10 +77,10 @@ class Analysis(Node):
             self.write_knowledge(in_planning)
             self.logger.warning("ANALYZE: anomaly! avg %.3f > threshold %.3f -> trigger Plan",
                                 run_avg.value, self.entropy_threshold)
-            corr.emit(self, ports.ANOMALY_DETECTED, in_planning,
+            corr.emit(self, events.ANOMALY_DETECTED, in_planning,
                       evidence={"history": hist, "average": run_avg, "counter": counter})
             self.service_completed("SV-04")
-        corr.emit(self, ports.CYCLE_COMPLETED, det_msg, evidence={"result": det_msg},
+        corr.emit(self, events.CYCLE_COMPLETED, det_msg, evidence={"result": det_msg},
                              episode_id=episode_id)
         return Anomaly(run_avg) if anomaly else Nominal()
 

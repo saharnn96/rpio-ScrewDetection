@@ -6,7 +6,7 @@ from maplek import correlation as corr
 from rpio_observation.outcomes import Monitored
 from rpclpy.node import Node
 from maplek.runtime import ServiceClient, safe_callback
-from maplek.bindings import monitor as ports
+from maplek.bindings import events, monitor as ports
 
 
 class Monitor(Node):
@@ -47,6 +47,6 @@ class Monitor(Node):
 
         self.logger.info("MONITOR: captured %s (brightness=%.1f)",
                          os.path.basename(ref["frame_path"]), ref["brightness"])
-        corr.emit(self, ports.OBSERVATION_RECORDED, frame_ref, evidence={"frame": frame_ref})
+        corr.emit(self, events.OBSERVATION_RECORDED, frame_ref, evidence={"frame": frame_ref})
         self.service_completed("SV-01")
         return Monitored(frame_ref)

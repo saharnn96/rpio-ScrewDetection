@@ -48,13 +48,18 @@ def decisions(machine):
     states = dict.fromkeys(t.source for t in machine.transitions
                            if isinstance(t.guard, ElseGuard) or getattr(t.guard, "condition", None))
     lines = []
+    uses_events = False
     for state in states:
         exits = [t for t in machine.transitions if t.source == state]
         fallback, = [t for t in exits if isinstance(t.guard, ElseGuard)]
         method = re.sub(r"(?<!^)(?=[A-Z])", "_", state).lower()
         lines.extend(["", "", f"def {method}(*, {', '.join(variables)}):"])
         for t in [*(t for t in exits if t is not fallback), fallback]:
-            result = t.actions[0].port.upper() if t.actions else repr(t.destination)
+            if t.actions:
+                uses_events = True
+                result = f"events.{t.actions[0].port.upper()}"
+            else:
+                result = repr(t.destination)
             if t is fallback:
                 lines.append(f"    return {result}")
                 continue
@@ -68,7 +73,7 @@ def decisions(machine):
                 if isinstance(node, ast.Name) and node.id not in variables:
                     raise ValueError(f"Unknown guard input: {node.id}")
             lines.extend([f"    if {ast.unparse(tree)}:", f"        return {result}"])
-    return lines
+    return lines, uses_events
 
 
 def service_constants(features):
@@ -101,11 +106,11 @@ def render_runtime(packages):
         roles.append(role)
         events.update(dispatch)
         events.update(sends)
+        guards, uses_events = decisions(machine)
         lines = [header]
-        if sends:
-            names = ", ".join(event.upper() for event in sorted(sends))
-            lines.append(f"from maplek.bindings.events import {names}")
-        lines.extend(["", *service_constants(features)])
+        if uses_events:
+            lines.append("from maplek.bindings import events")
+        lines.extend(["", *service_constants(features), *guards])
         bindings.extend([
             f'        if only in (None, "{role}"):',
             f'            node = {role}(section("{role}_Config"), **node_options)',
@@ -117,7 +122,6 @@ def render_runtime(packages):
             if sources != {event}:
                 raise ValueError(f"Expected a matching rpclpy topic for {instance}.{event}")
             bindings.append(f"            subscribe(events.{event.upper()}, node.{method})")
-        lines.extend(decisions(machine))
         files[f"{role.lower()}.py"] = "\n".join(lines) + "\n"
     files["events.py"] = "\n".join([
         header, "", *(f'{event.upper()} = "{event}"' for event in sorted(events)), "",

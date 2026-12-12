@@ -5,7 +5,7 @@ from maplek import correlation as corr
 from rpio_observation.outcomes import Aborted, Accepted, BudgetExhausted, Rejected
 from rpclpy.node import Node
 from maplek.runtime import ServiceClient, safe_callback
-from maplek.bindings import legitimate as ports
+from maplek.bindings import events, legitimate as ports
 from maplek.policy import DEFAULT_ADAPTATION
 
 
@@ -68,7 +68,7 @@ class Legitimate(Node):
 
         cur = f"{run_avg.value:.3f}" if run_avg.value is not None else "n/a"
         verdict = {"plan": candidate, "result": result, "counter": replans}
-        if decision == ports.PLAN_VALIDATED:
+        if decision == events.PLAN_VALIDATED:
             self.service_started("SV-07")
             result.is_legit = True
             self.write_knowledge(result)
@@ -79,7 +79,7 @@ class Legitimate(Node):
             self.logger.info("LEGITIMATE: candidate avg %.3f (current %s, "
                              "threshold %.3f) -> ACCEPT (%s)",
                              candidate_avg, cur, self.entropy_threshold, reason)
-            corr.emit(self, ports.PLAN_VALIDATED, result, evidence=verdict)
+            corr.emit(self, events.PLAN_VALIDATED, result, evidence=verdict)
             self.service_completed("SV-07")
             return Accepted(candidate, result)
         else:
@@ -88,12 +88,12 @@ class Legitimate(Node):
             replans.count += 1
             self.write_knowledge(replans)
             ca = f"{candidate_avg:.3f}" if candidate_avg is not None else "n/a"
-            if decision == ports.PLAN_REJECTED:
+            if decision == events.PLAN_REJECTED:
                 self.service_started("SV-08")
                 self.logger.warning("LEGITIMATE: reject (cand %s >= cur %s and >= "
                                     "threshold %.3f) -> re-plan #%d",
                                     ca, cur, self.entropy_threshold, replans.count)
-                corr.emit(self, ports.PLAN_REJECTED, result, evidence=verdict)
+                corr.emit(self, events.PLAN_REJECTED, result, evidence=verdict)
                 self.service_completed("SV-08")
                 return Rejected(candidate, result)
             self.service_started("SV-10")
@@ -102,7 +102,7 @@ class Legitimate(Node):
             self.write_knowledge(in_planning)
             self.logger.error("LEGITIMATE: reject and max replans (%d) reached -> abort",
                               self.max_replans)
-            corr.emit(self, ports.ADAPTATION_ABORTED, result, evidence=verdict,
+            corr.emit(self, events.ADAPTATION_ABORTED, result, evidence=verdict,
                       reason="replan_budget_exhausted")
             self.service_completed("SV-10")
             return Aborted(BudgetExhausted())

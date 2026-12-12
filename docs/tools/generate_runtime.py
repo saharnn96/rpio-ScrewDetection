@@ -157,11 +157,7 @@ def render_wiring(header, wiring):
     body = []
     for role, features in wiring.items():
         groups = port_wiring(features, definitions)
-        body.extend([
-            "",
-            f'    ports = node_ports("{role}_Config")',
-            f'    wiring["{role}_Config"] = {{',
-        ])
+        body.extend(["", f'    add_node("{role}_Config", lambda ports: {{'])
         for group, ports in groups.items():
             if not ports:
                 body.append(f'        "{group}": {{"properties": None}},')
@@ -170,7 +166,7 @@ def render_wiring(header, wiring):
             builder = snake_case(group)
             body.extend(f"            ports.{builder}({port})," for port in ports)
             body.append("        ]},")
-        body.append("    }")
+        body.append("    })")
 
     return "\n".join([
         header, "from types import SimpleNamespace", "",
@@ -190,11 +186,12 @@ def render_wiring(header, wiring):
         '            return {"property": {**template, "QoS": level}}',
         "        return _port",
         "",
-        "    def node_ports(key):",
+        "    def add_node(key, layout):",
         "        settings = qos.get(key, {})",
-        "        return SimpleNamespace(",
+        "        ports = SimpleNamespace(",
         *(f'            {snake_case(group)}=with_qos(settings.get("{group}")),' for group in PORT_GROUPS),
         "        )",
+        "        wiring[key] = layout(ports)",
         *body, "    return wiring", "",
     ])
 

@@ -90,7 +90,8 @@ Edit ``src/maplek/config.yaml`` for transport, logging, observation, adaptation
 and QoS settings. Generation leaves this file untouched.
 ``screw_app.config.load_config()`` passes ``QoS_Config`` to the generated
 ``build_wiring(qos)`` in ``bindings/wiring.py``. The generator emits one call per
-AADL port in model order. Each ``group(...)`` call reads the group's QoS
+AADL port in model order. Each ``add_node(...)`` starts a new node section.
+Within that section, ``group(...)`` reads the group's QoS
 overrides once and returns a function that registers ports in that group.
 Each port gets a fresh copy of its rpclpy properties with the default QoS
 or its per-port override.

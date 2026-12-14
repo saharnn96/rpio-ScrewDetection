@@ -29,28 +29,28 @@ def build_wiring(qos=None):
     qos = qos or {}
     default = qos.get("default", 10)
     wiring = {}
+    settings = groups = None
 
     def add_node(key):
+        nonlocal settings, groups
         settings = qos.get(key, {})
         groups = {}
         wiring[key] = groups
 
-        def group(name):
-            overrides = settings.get(name) or {}
-            target = {"properties": None}
-            groups[name] = target
+    def group(name):
+        overrides = settings.get(name) or {}
+        target = {"properties": None}
+        groups[name] = target
 
-            def port(template):
-                level = overrides.get(template["name"], default)
-                if target["properties"] is None:
-                    target["properties"] = []
-                target["properties"].append({"property": {**template, "QoS": level}})
+        def port(template):
+            level = overrides.get(template["name"], default)
+            if target["properties"] is None:
+                target["properties"] = []
+            target["properties"].append({"property": {**template, "QoS": level}})
 
-            return port
+        return port
 
-        return group
-
-    group = add_node("Monitor_Config")
+    add_node("Monitor_Config")
     group("knowledgeIn")
     knowledge_out = group("knowledgeOut")
     knowledge_out(_FRAME_REF)
@@ -64,7 +64,7 @@ def build_wiring(qos=None):
     event_out = group("eventOut")
     event_out(_OBSERVATION_RECORDED)
 
-    group = add_node("Analysis_Config")
+    add_node("Analysis_Config")
     knowledge_in = group("knowledgeIn")
     knowledge_in(_FRAME_REF)
     knowledge_in(_ACTIVE_MODEL)
@@ -83,7 +83,7 @@ def build_wiring(qos=None):
     event_out(_ANOMALY_DETECTED)
     event_out(_CYCLE_COMPLETED)
 
-    group = add_node("Plan_Config")
+    add_node("Plan_Config")
     knowledge_in = group("knowledgeIn")
     knowledge_in(_ACTIVE_MODEL)
     knowledge_in(_REPLANNING_COUNTER)
@@ -98,7 +98,7 @@ def build_wiring(qos=None):
     event_out(_PLAN_GENERATED)
     event_out(_ADAPTATION_ABORTED)
 
-    group = add_node("Legitimate_Config")
+    add_node("Legitimate_Config")
     knowledge_in = group("knowledgeIn")
     knowledge_in(_CANDIDATE_MODEL)
     knowledge_in(_RUNNING_AVG_ENTROPY)
@@ -116,7 +116,7 @@ def build_wiring(qos=None):
     event_out(_PLAN_REJECTED)
     event_out(_ADAPTATION_ABORTED)
 
-    group = add_node("Execute_Config")
+    add_node("Execute_Config")
     knowledge_in = group("knowledgeIn")
     knowledge_in(_LEGIT_RESULT)
     knowledge_in(_CANDIDATE_MODEL)
@@ -134,7 +134,7 @@ def build_wiring(qos=None):
     event_out = group("eventOut")
     event_out(_PLAN_EXECUTED)
 
-    group = add_node("RobotBridge_Config")
+    add_node("RobotBridge_Config")
     knowledge_in = group("knowledgeIn")
     knowledge_in(_DETECTIONS)
     knowledge_in(_FRAME_REF)

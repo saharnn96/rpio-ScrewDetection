@@ -157,7 +157,7 @@ def render_wiring(header, wiring):
     body = []
     for role, features in wiring.items():
         groups = port_wiring(features, definitions)
-        body.extend(["", f'    group = add_node("{role}_Config")'])
+        body.extend(["", f'    add_node("{role}_Config")'])
         for group, ports in groups.items():
             if not ports:
                 body.append(f'    group("{group}")')
@@ -176,26 +176,26 @@ def render_wiring(header, wiring):
         "    qos = qos or {}",
         '    default = qos.get("default", 10)',
         "    wiring = {}",
+        "    settings = groups = None",
         "",
         "    def add_node(key):",
+        "        nonlocal settings, groups",
         "        settings = qos.get(key, {})",
         "        groups = {}",
         "        wiring[key] = groups",
         "",
-        "        def group(name):",
-        "            overrides = settings.get(name) or {}",
-        '            target = {"properties": None}',
-        "            groups[name] = target",
+        "    def group(name):",
+        "        overrides = settings.get(name) or {}",
+        '        target = {"properties": None}',
+        "        groups[name] = target",
         "",
-        "            def port(template):",
-        '                level = overrides.get(template["name"], default)',
-        '                if target["properties"] is None:',
-        '                    target["properties"] = []',
-        '                target["properties"].append({"property": {**template, "QoS": level}})',
+        "        def port(template):",
+        '            level = overrides.get(template["name"], default)',
+        '            if target["properties"] is None:',
+        '                target["properties"] = []',
+        '            target["properties"].append({"property": {**template, "QoS": level}})',
         "",
-        "            return port",
-        "",
-        "        return group",
+        "        return port",
         *body, "", "    return wiring", "",
     ])
 

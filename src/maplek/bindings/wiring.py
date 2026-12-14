@@ -24,40 +24,41 @@ _RUNNING_AVG_ENTROPY = {'type': 'data', 'name': 'RunningAvgEntropy', 'class': 'R
 _SENSOR_DATA_RECEIVED = {'type': 'event', 'name': events.SENSOR_DATA_RECEIVED, 'class': '-', 'topic': events.SENSOR_DATA_RECEIVED}
 
 
-class _PortGroup:
-    def __init__(self, default):
-        self.default = default
-
-    def start(self, overrides):
-        self.overrides = overrides or {}
-        self.target = {"properties": None}
-        return self.target
-
-    def __call__(self, template):
-        level = self.overrides.get(template["name"], self.default)
-        if self.target["properties"] is None:
-            self.target["properties"] = []
-        self.target["properties"].append({"property": {**template, "QoS": level}})
-
-
 def build_wiring(qos=None):
     """Build fresh rpclpy port groups with this deployment's QoS settings."""
     qos = qos or {}
     default = qos.get("default", 10)
     wiring = {}
-    knowledge_in = _PortGroup(default)
-    knowledge_out = _PortGroup(default)
-    event_in = _PortGroup(default)
-    event_out = _PortGroup(default)
+    active = {}
 
     def add_node(key):
         settings = qos.get(key, {})
-        wiring[key] = {
-            "knowledgeIn": knowledge_in.start(settings.get("knowledgeIn")),
-            "knowledgeOut": knowledge_out.start(settings.get("knowledgeOut")),
-            "eventIn": event_in.start(settings.get("eventIn")),
-            "eventOut": event_out.start(settings.get("eventOut")),
-        }
+        groups = {}
+        wiring[key] = groups
+
+        def group(name):
+            target = {"properties": None}
+            groups[name] = target
+            active[name] = target, settings.get(name) or {}
+
+        group("knowledgeIn")
+        group("knowledgeOut")
+        group("eventIn")
+        group("eventOut")
+
+    def register(name):
+        def port(template):
+            target, overrides = active[name]
+            level = overrides.get(template["name"], default)
+            if target["properties"] is None:
+                target["properties"] = []
+            target["properties"].append({"property": {**template, "QoS": level}})
+        return port
+
+    knowledge_in = register("knowledgeIn")
+    knowledge_out = register("knowledgeOut")
+    event_in = register("eventIn")
+    event_out = register("eventOut")
 
     add_node("Monitor_Config")
     knowledge_out(_FRAME_REF)

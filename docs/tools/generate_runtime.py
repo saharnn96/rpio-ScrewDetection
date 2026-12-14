@@ -154,20 +154,16 @@ def port_wiring(features, definitions):
 def render_wiring(header, wiring):
     """Emit the complete rpclpy layout with deployment-specific QoS lookups."""
     definitions = {}
-    registers = " ".join(snake_case(name) for name in PORT_GROUPS)
     body = []
     for role, features in wiring.items():
         groups = port_wiring(features, definitions)
         node = snake_case(role)
         body.extend(["", f'    {node} = add_node("{role}_Config")'])
         for group, ports in groups.items():
-            register = snake_case(group)
-            body.extend(f"    {node}.{register}({port})" for port in ports)
+            body.extend(f'    {node}["{group}"]({port})' for port in ports)
 
     return "\n".join([
-        header, "from collections import namedtuple", "",
-        "from maplek.bindings import events", "",
-        f'_Registrations = namedtuple("_Registrations", "{registers}")', "",
+        header, "from maplek.bindings import events", "",
         "# Shared rpclpy properties. Each deployment adds QoS to a fresh copy.",
         *(f"{symbol} = {entry}" for symbol, entry in sorted(definitions.items())),
         "", "",
@@ -195,9 +191,9 @@ def render_wiring(header, wiring):
         "",
         "            return port",
         "",
-        "        return _Registrations(",
-        *(f'            {snake_case(name)}=group("{name}"),' for name in PORT_GROUPS),
-        "        )",
+        "        return {",
+        *(f'            "{name}": group("{name}"),' for name in PORT_GROUPS),
+        "        }",
         *body, "", "    return wiring", "",
     ])
 

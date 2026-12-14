@@ -154,25 +154,19 @@ def port_wiring(features, definitions):
 def render_wiring(header, wiring):
     """Emit the complete rpclpy layout with deployment-specific QoS lookups."""
     definitions = {}
-    registers = {name: snake_case(name) for name in PORT_GROUPS}
-    parameters = ", ".join(registers.values())
-    layouts = []
+    registers = ", ".join(snake_case(name) for name in PORT_GROUPS)
     body = []
     for role, features in wiring.items():
         groups = port_wiring(features, definitions)
-        layout = "_wire_" + snake_case(role)
-        layouts.extend(["", "", f"def {layout}(*, {parameters}):"])
-        if not any(groups.values()):
-            layouts.append("    pass")
+        body.extend(["", f'    {registers} = add_node("{role}_Config")'])
         for group, ports in groups.items():
-            layouts.extend(f"    {registers[group]}({port})" for port in ports)
-        body.append(f'    add_node("{role}_Config", {layout})')
+            register = snake_case(group)
+            body.extend(f"    {register}({port})" for port in ports)
 
     return "\n".join([
         header, "from maplek.bindings import events", "",
         "# Shared rpclpy properties. Each deployment adds QoS to a fresh copy.",
         *(f"{symbol} = {entry}" for symbol, entry in sorted(definitions.items())),
-        *layouts,
         "", "",
         "def build_wiring(qos=None):",
         '    """Build fresh rpclpy port groups with this deployment\'s QoS settings."""',
@@ -180,7 +174,7 @@ def render_wiring(header, wiring):
         '    default = qos.get("default", 10)',
         "    wiring = {}",
         "",
-        "    def add_node(key, layout):",
+        "    def add_node(key):",
         "        settings = qos.get(key, {})",
         "        groups = {}",
         "        wiring[key] = groups",
@@ -198,10 +192,9 @@ def render_wiring(header, wiring):
         "",
         "            return port",
         "",
-        "        layout(",
-        *(f'            {register}=group("{name}"),' for name, register in registers.items()),
+        "        return (",
+        *(f'            group("{name}"),' for name in PORT_GROUPS),
         "        )",
-        "",
         *body, "", "    return wiring", "",
     ])
 

@@ -24,89 +24,13 @@ _RUNNING_AVG_ENTROPY = {'type': 'data', 'name': 'RunningAvgEntropy', 'class': 'R
 _SENSOR_DATA_RECEIVED = {'type': 'event', 'name': events.SENSOR_DATA_RECEIVED, 'class': '-', 'topic': events.SENSOR_DATA_RECEIVED}
 
 
-def _wire_monitor(*, knowledge_in, knowledge_out, event_in, event_out):
-    knowledge_out(_FRAME_REF)
-    knowledge_out(_ACTIVE_MODEL)
-    knowledge_out(_ENTROPY_HISTORY)
-    knowledge_out(_RUNNING_AVG_ENTROPY)
-    knowledge_out(_IN_PLANNING)
-    knowledge_out(_REPLANNING_COUNTER)
-    event_in(_SENSOR_DATA_RECEIVED)
-    event_out(_OBSERVATION_RECORDED)
-
-
-def _wire_analysis(*, knowledge_in, knowledge_out, event_in, event_out):
-    knowledge_in(_FRAME_REF)
-    knowledge_in(_ACTIVE_MODEL)
-    knowledge_in(_ENTROPY_HISTORY)
-    knowledge_in(_IN_PLANNING)
-    knowledge_out(_DETECTIONS)
-    knowledge_out(_ENTROPY_HISTORY)
-    knowledge_out(_RUNNING_AVG_ENTROPY)
-    knowledge_out(_IN_PLANNING)
-    knowledge_out(_REPLANNING_COUNTER)
-    event_in(_OBSERVATION_RECORDED)
-    event_out(_DETECTION_COMPLETED)
-    event_out(_ANOMALY_DETECTED)
-    event_out(_CYCLE_COMPLETED)
-
-
-def _wire_plan(*, knowledge_in, knowledge_out, event_in, event_out):
-    knowledge_in(_ACTIVE_MODEL)
-    knowledge_in(_REPLANNING_COUNTER)
-    knowledge_in(_IN_PLANNING)
-    knowledge_out(_IN_PLANNING)
-    knowledge_out(_CANDIDATE_MODEL)
-    event_in(_ANOMALY_DETECTED)
-    event_in(_PLAN_REJECTED)
-    event_out(_PLAN_GENERATED)
-    event_out(_ADAPTATION_ABORTED)
-
-
-def _wire_legitimate(*, knowledge_in, knowledge_out, event_in, event_out):
-    knowledge_in(_CANDIDATE_MODEL)
-    knowledge_in(_RUNNING_AVG_ENTROPY)
-    knowledge_in(_REPLANNING_COUNTER)
-    knowledge_in(_ENTROPY_HISTORY)
-    knowledge_in(_IN_PLANNING)
-    knowledge_out(_LEGIT_RESULT)
-    knowledge_out(_REPLANNING_COUNTER)
-    knowledge_out(_IN_PLANNING)
-    event_in(_PLAN_GENERATED)
-    event_out(_PLAN_VALIDATED)
-    event_out(_PLAN_REJECTED)
-    event_out(_ADAPTATION_ABORTED)
-
-
-def _wire_execute(*, knowledge_in, knowledge_out, event_in, event_out):
-    knowledge_in(_LEGIT_RESULT)
-    knowledge_in(_CANDIDATE_MODEL)
-    knowledge_in(_ACTION_COMMAND)
-    knowledge_in(_FRAME_REF)
-    knowledge_in(_DETECTIONS)
-    knowledge_out(_ACTIVE_MODEL)
-    knowledge_out(_ACTION_COMMAND)
-    knowledge_out(_ENTROPY_HISTORY)
-    knowledge_out(_RUNNING_AVG_ENTROPY)
-    knowledge_out(_IN_PLANNING)
-    event_in(_PLAN_VALIDATED)
-    event_out(_PLAN_EXECUTED)
-
-
-def _wire_robot_bridge(*, knowledge_in, knowledge_out, event_in, event_out):
-    knowledge_in(_DETECTIONS)
-    knowledge_in(_FRAME_REF)
-    event_in(_DETECTION_COMPLETED)
-    event_out(_SENSOR_DATA_RECEIVED)
-
-
 def build_wiring(qos=None):
     """Build fresh rpclpy port groups with this deployment's QoS settings."""
     qos = qos or {}
     default = qos.get("default", 10)
     wiring = {}
 
-    def add_node(key, layout):
+    def add_node(key):
         settings = qos.get(key, {})
         groups = {}
         wiring[key] = groups
@@ -124,18 +48,81 @@ def build_wiring(qos=None):
 
             return port
 
-        layout(
-            knowledge_in=group("knowledgeIn"),
-            knowledge_out=group("knowledgeOut"),
-            event_in=group("eventIn"),
-            event_out=group("eventOut"),
+        return (
+            group("knowledgeIn"),
+            group("knowledgeOut"),
+            group("eventIn"),
+            group("eventOut"),
         )
 
-    add_node("Monitor_Config", _wire_monitor)
-    add_node("Analysis_Config", _wire_analysis)
-    add_node("Plan_Config", _wire_plan)
-    add_node("Legitimate_Config", _wire_legitimate)
-    add_node("Execute_Config", _wire_execute)
-    add_node("RobotBridge_Config", _wire_robot_bridge)
+    knowledge_in, knowledge_out, event_in, event_out = add_node("Monitor_Config")
+    knowledge_out(_FRAME_REF)
+    knowledge_out(_ACTIVE_MODEL)
+    knowledge_out(_ENTROPY_HISTORY)
+    knowledge_out(_RUNNING_AVG_ENTROPY)
+    knowledge_out(_IN_PLANNING)
+    knowledge_out(_REPLANNING_COUNTER)
+    event_in(_SENSOR_DATA_RECEIVED)
+    event_out(_OBSERVATION_RECORDED)
+
+    knowledge_in, knowledge_out, event_in, event_out = add_node("Analysis_Config")
+    knowledge_in(_FRAME_REF)
+    knowledge_in(_ACTIVE_MODEL)
+    knowledge_in(_ENTROPY_HISTORY)
+    knowledge_in(_IN_PLANNING)
+    knowledge_out(_DETECTIONS)
+    knowledge_out(_ENTROPY_HISTORY)
+    knowledge_out(_RUNNING_AVG_ENTROPY)
+    knowledge_out(_IN_PLANNING)
+    knowledge_out(_REPLANNING_COUNTER)
+    event_in(_OBSERVATION_RECORDED)
+    event_out(_DETECTION_COMPLETED)
+    event_out(_ANOMALY_DETECTED)
+    event_out(_CYCLE_COMPLETED)
+
+    knowledge_in, knowledge_out, event_in, event_out = add_node("Plan_Config")
+    knowledge_in(_ACTIVE_MODEL)
+    knowledge_in(_REPLANNING_COUNTER)
+    knowledge_in(_IN_PLANNING)
+    knowledge_out(_IN_PLANNING)
+    knowledge_out(_CANDIDATE_MODEL)
+    event_in(_ANOMALY_DETECTED)
+    event_in(_PLAN_REJECTED)
+    event_out(_PLAN_GENERATED)
+    event_out(_ADAPTATION_ABORTED)
+
+    knowledge_in, knowledge_out, event_in, event_out = add_node("Legitimate_Config")
+    knowledge_in(_CANDIDATE_MODEL)
+    knowledge_in(_RUNNING_AVG_ENTROPY)
+    knowledge_in(_REPLANNING_COUNTER)
+    knowledge_in(_ENTROPY_HISTORY)
+    knowledge_in(_IN_PLANNING)
+    knowledge_out(_LEGIT_RESULT)
+    knowledge_out(_REPLANNING_COUNTER)
+    knowledge_out(_IN_PLANNING)
+    event_in(_PLAN_GENERATED)
+    event_out(_PLAN_VALIDATED)
+    event_out(_PLAN_REJECTED)
+    event_out(_ADAPTATION_ABORTED)
+
+    knowledge_in, knowledge_out, event_in, event_out = add_node("Execute_Config")
+    knowledge_in(_LEGIT_RESULT)
+    knowledge_in(_CANDIDATE_MODEL)
+    knowledge_in(_ACTION_COMMAND)
+    knowledge_in(_FRAME_REF)
+    knowledge_in(_DETECTIONS)
+    knowledge_out(_ACTIVE_MODEL)
+    knowledge_out(_ACTION_COMMAND)
+    knowledge_out(_ENTROPY_HISTORY)
+    knowledge_out(_RUNNING_AVG_ENTROPY)
+    knowledge_out(_IN_PLANNING)
+    event_in(_PLAN_VALIDATED)
+    event_out(_PLAN_EXECUTED)
+
+    knowledge_in, knowledge_out, event_in, event_out = add_node("RobotBridge_Config")
+    knowledge_in(_DETECTIONS)
+    knowledge_in(_FRAME_REF)
+    event_in(_DETECTION_COMPLETED)
+    event_out(_SENSOR_DATA_RECEIVED)
 
     return wiring

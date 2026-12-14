@@ -154,17 +154,13 @@ def port_wiring(features, definitions):
 def render_wiring(header, wiring):
     """Emit the complete rpclpy layout with deployment-specific QoS lookups."""
     definitions = {}
+    registers = {name: snake_case(name) for name in PORT_GROUPS}
     body = []
     for role, features in wiring.items():
         groups = port_wiring(features, definitions)
         body.extend(["", f'    add_node("{role}_Config")'])
         for group, ports in groups.items():
-            if not ports:
-                body.append(f'    group("{group}")')
-                continue
-            register = snake_case(group)
-            body.append(f'    {register} = group("{group}")')
-            body.extend(f"    {register}({port})" for port in ports)
+            body.extend(f"    {registers[group]}({port})" for port in ports)
 
     return "\n".join([
         header, "from maplek.bindings import events", "",
@@ -176,26 +172,28 @@ def render_wiring(header, wiring):
         "    qos = qos or {}",
         '    default = qos.get("default", 10)',
         "    wiring = {}",
-        "    settings = groups = None",
+        f'    {" = ".join(registers.values())} = None',
         "",
         "    def add_node(key):",
-        "        nonlocal settings, groups",
+        f'        nonlocal {", ".join(registers.values())}',
         "        settings = qos.get(key, {})",
         "        groups = {}",
         "        wiring[key] = groups",
         "",
-        "    def group(name):",
-        "        overrides = settings.get(name) or {}",
-        '        target = {"properties": None}',
-        "        groups[name] = target",
+        "        def group(name):",
+        "            overrides = settings.get(name) or {}",
+        '            target = {"properties": None}',
+        "            groups[name] = target",
         "",
-        "        def port(template):",
-        '            level = overrides.get(template["name"], default)',
-        '            if target["properties"] is None:',
-        '                target["properties"] = []',
-        '            target["properties"].append({"property": {**template, "QoS": level}})',
+        "            def port(template):",
+        '                level = overrides.get(template["name"], default)',
+        '                if target["properties"] is None:',
+        '                    target["properties"] = []',
+        '                target["properties"].append({"property": {**template, "QoS": level}})',
         "",
-        "        return port",
+        "            return port",
+        "",
+        *(f'        {register} = group("{name}")' for name, register in registers.items()),
         *body, "", "    return wiring", "",
     ])
 

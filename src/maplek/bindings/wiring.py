@@ -29,119 +29,100 @@ def build_wiring(qos=None):
     qos = qos or {}
     default = qos.get("default", 10)
     wiring = {}
-    settings = groups = None
+    knowledge_in = knowledge_out = event_in = event_out = None
 
     def add_node(key):
-        nonlocal settings, groups
+        nonlocal knowledge_in, knowledge_out, event_in, event_out
         settings = qos.get(key, {})
         groups = {}
         wiring[key] = groups
 
-    def group(name):
-        overrides = settings.get(name) or {}
-        target = {"properties": None}
-        groups[name] = target
+        def group(name):
+            overrides = settings.get(name) or {}
+            target = {"properties": None}
+            groups[name] = target
 
-        def port(template):
-            level = overrides.get(template["name"], default)
-            if target["properties"] is None:
-                target["properties"] = []
-            target["properties"].append({"property": {**template, "QoS": level}})
+            def port(template):
+                level = overrides.get(template["name"], default)
+                if target["properties"] is None:
+                    target["properties"] = []
+                target["properties"].append({"property": {**template, "QoS": level}})
 
-        return port
+            return port
+
+        knowledge_in = group("knowledgeIn")
+        knowledge_out = group("knowledgeOut")
+        event_in = group("eventIn")
+        event_out = group("eventOut")
 
     add_node("Monitor_Config")
-    group("knowledgeIn")
-    knowledge_out = group("knowledgeOut")
     knowledge_out(_FRAME_REF)
     knowledge_out(_ACTIVE_MODEL)
     knowledge_out(_ENTROPY_HISTORY)
     knowledge_out(_RUNNING_AVG_ENTROPY)
     knowledge_out(_IN_PLANNING)
     knowledge_out(_REPLANNING_COUNTER)
-    event_in = group("eventIn")
     event_in(_SENSOR_DATA_RECEIVED)
-    event_out = group("eventOut")
     event_out(_OBSERVATION_RECORDED)
 
     add_node("Analysis_Config")
-    knowledge_in = group("knowledgeIn")
     knowledge_in(_FRAME_REF)
     knowledge_in(_ACTIVE_MODEL)
     knowledge_in(_ENTROPY_HISTORY)
     knowledge_in(_IN_PLANNING)
-    knowledge_out = group("knowledgeOut")
     knowledge_out(_DETECTIONS)
     knowledge_out(_ENTROPY_HISTORY)
     knowledge_out(_RUNNING_AVG_ENTROPY)
     knowledge_out(_IN_PLANNING)
     knowledge_out(_REPLANNING_COUNTER)
-    event_in = group("eventIn")
     event_in(_OBSERVATION_RECORDED)
-    event_out = group("eventOut")
     event_out(_DETECTION_COMPLETED)
     event_out(_ANOMALY_DETECTED)
     event_out(_CYCLE_COMPLETED)
 
     add_node("Plan_Config")
-    knowledge_in = group("knowledgeIn")
     knowledge_in(_ACTIVE_MODEL)
     knowledge_in(_REPLANNING_COUNTER)
     knowledge_in(_IN_PLANNING)
-    knowledge_out = group("knowledgeOut")
     knowledge_out(_IN_PLANNING)
     knowledge_out(_CANDIDATE_MODEL)
-    event_in = group("eventIn")
     event_in(_ANOMALY_DETECTED)
     event_in(_PLAN_REJECTED)
-    event_out = group("eventOut")
     event_out(_PLAN_GENERATED)
     event_out(_ADAPTATION_ABORTED)
 
     add_node("Legitimate_Config")
-    knowledge_in = group("knowledgeIn")
     knowledge_in(_CANDIDATE_MODEL)
     knowledge_in(_RUNNING_AVG_ENTROPY)
     knowledge_in(_REPLANNING_COUNTER)
     knowledge_in(_ENTROPY_HISTORY)
     knowledge_in(_IN_PLANNING)
-    knowledge_out = group("knowledgeOut")
     knowledge_out(_LEGIT_RESULT)
     knowledge_out(_REPLANNING_COUNTER)
     knowledge_out(_IN_PLANNING)
-    event_in = group("eventIn")
     event_in(_PLAN_GENERATED)
-    event_out = group("eventOut")
     event_out(_PLAN_VALIDATED)
     event_out(_PLAN_REJECTED)
     event_out(_ADAPTATION_ABORTED)
 
     add_node("Execute_Config")
-    knowledge_in = group("knowledgeIn")
     knowledge_in(_LEGIT_RESULT)
     knowledge_in(_CANDIDATE_MODEL)
     knowledge_in(_ACTION_COMMAND)
     knowledge_in(_FRAME_REF)
     knowledge_in(_DETECTIONS)
-    knowledge_out = group("knowledgeOut")
     knowledge_out(_ACTIVE_MODEL)
     knowledge_out(_ACTION_COMMAND)
     knowledge_out(_ENTROPY_HISTORY)
     knowledge_out(_RUNNING_AVG_ENTROPY)
     knowledge_out(_IN_PLANNING)
-    event_in = group("eventIn")
     event_in(_PLAN_VALIDATED)
-    event_out = group("eventOut")
     event_out(_PLAN_EXECUTED)
 
     add_node("RobotBridge_Config")
-    knowledge_in = group("knowledgeIn")
     knowledge_in(_DETECTIONS)
     knowledge_in(_FRAME_REF)
-    group("knowledgeOut")
-    event_in = group("eventIn")
     event_in(_DETECTION_COMPLETED)
-    event_out = group("eventOut")
     event_out(_SENSOR_DATA_RECEIVED)
 
     return wiring

@@ -91,9 +91,10 @@ and QoS settings. Generation leaves this file untouched.
 ``screw_app.config.load_config()`` passes ``QoS_Config`` to the generated
 ``build_wiring(qos)`` in ``bindings/wiring.py``. The generator emits one call per
 AADL port in model order. Each node creates its four rpclpy groups once,
-including empty groups. For example, ``register = monitor("knowledgeOut")``
-selects Monitor's Knowledge outputs. The following ``register(_FRAME_REF)``
-call adds FrameRef using Monitor's QoS settings.
+including empty groups. For example,
+``monitor("knowledgeOut")(_FRAME_REF)(_ACTIVE_MODEL)`` adds two Knowledge
+outputs using Monitor's QoS settings. Each call returns the same registration
+function so the next port joins that group.
 Each port gets a fresh copy of its rpclpy properties with the default QoS
 or its per-port override.
 

@@ -160,9 +160,8 @@ def render_wiring(header, wiring):
         node = snake_case(role)
         body.extend(["", f'    {node} = add_node("{role}_Config")'])
         for group, ports in groups.items():
-            assignment = "register = " if ports else ""
-            body.append(f'    {assignment}{node}("{group}")')
-            body.extend(f"    register({port})" for port in ports)
+            calls = "".join(f"({port})" for port in ports)
+            body.append(f'    {node}("{group}"){calls}')
 
     return "\n".join([
         header, "from maplek.bindings import events", "",
@@ -190,6 +189,7 @@ def render_wiring(header, wiring):
         '                if target["properties"] is None:',
         '                    target["properties"] = []',
         '                target["properties"].append({"property": {**template, "QoS": level}})',
+        "                return port",
         "",
         "            return port",
         "",

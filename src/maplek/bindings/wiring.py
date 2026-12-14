@@ -1,6 +1,4 @@
 """Generated from AADL by docs/tools/check_robochart.py --write-python. Do not edit."""
-from types import SimpleNamespace
-
 from maplek.bindings import events
 
 # Shared rpclpy properties. Each deployment adds QoS to a fresh copy.
@@ -36,6 +34,7 @@ def build_wiring(qos=None):
         settings = qos.get(key, {})
         groups = {}
         wiring[key] = groups
+        ports = {}
 
         def group(name):
             overrides = settings.get(name) or {}
@@ -48,83 +47,82 @@ def build_wiring(qos=None):
                     target["properties"] = []
                 target["properties"].append({"property": {**template, "QoS": level}})
 
-            return port
+            ports[name] = port
 
-        return SimpleNamespace(
-            knowledge_in=group("knowledgeIn"),
-            knowledge_out=group("knowledgeOut"),
-            event_in=group("eventIn"),
-            event_out=group("eventOut"),
-        )
+        group("knowledgeIn")
+        group("knowledgeOut")
+        group("eventIn")
+        group("eventOut")
+        return ports
 
     monitor = add_node("Monitor_Config")
-    monitor.knowledge_out(_FRAME_REF)
-    monitor.knowledge_out(_ACTIVE_MODEL)
-    monitor.knowledge_out(_ENTROPY_HISTORY)
-    monitor.knowledge_out(_RUNNING_AVG_ENTROPY)
-    monitor.knowledge_out(_IN_PLANNING)
-    monitor.knowledge_out(_REPLANNING_COUNTER)
-    monitor.event_in(_SENSOR_DATA_RECEIVED)
-    monitor.event_out(_OBSERVATION_RECORDED)
+    monitor["knowledgeOut"](_FRAME_REF)
+    monitor["knowledgeOut"](_ACTIVE_MODEL)
+    monitor["knowledgeOut"](_ENTROPY_HISTORY)
+    monitor["knowledgeOut"](_RUNNING_AVG_ENTROPY)
+    monitor["knowledgeOut"](_IN_PLANNING)
+    monitor["knowledgeOut"](_REPLANNING_COUNTER)
+    monitor["eventIn"](_SENSOR_DATA_RECEIVED)
+    monitor["eventOut"](_OBSERVATION_RECORDED)
 
     analysis = add_node("Analysis_Config")
-    analysis.knowledge_in(_FRAME_REF)
-    analysis.knowledge_in(_ACTIVE_MODEL)
-    analysis.knowledge_in(_ENTROPY_HISTORY)
-    analysis.knowledge_in(_IN_PLANNING)
-    analysis.knowledge_out(_DETECTIONS)
-    analysis.knowledge_out(_ENTROPY_HISTORY)
-    analysis.knowledge_out(_RUNNING_AVG_ENTROPY)
-    analysis.knowledge_out(_IN_PLANNING)
-    analysis.knowledge_out(_REPLANNING_COUNTER)
-    analysis.event_in(_OBSERVATION_RECORDED)
-    analysis.event_out(_DETECTION_COMPLETED)
-    analysis.event_out(_ANOMALY_DETECTED)
-    analysis.event_out(_CYCLE_COMPLETED)
+    analysis["knowledgeIn"](_FRAME_REF)
+    analysis["knowledgeIn"](_ACTIVE_MODEL)
+    analysis["knowledgeIn"](_ENTROPY_HISTORY)
+    analysis["knowledgeIn"](_IN_PLANNING)
+    analysis["knowledgeOut"](_DETECTIONS)
+    analysis["knowledgeOut"](_ENTROPY_HISTORY)
+    analysis["knowledgeOut"](_RUNNING_AVG_ENTROPY)
+    analysis["knowledgeOut"](_IN_PLANNING)
+    analysis["knowledgeOut"](_REPLANNING_COUNTER)
+    analysis["eventIn"](_OBSERVATION_RECORDED)
+    analysis["eventOut"](_DETECTION_COMPLETED)
+    analysis["eventOut"](_ANOMALY_DETECTED)
+    analysis["eventOut"](_CYCLE_COMPLETED)
 
     plan = add_node("Plan_Config")
-    plan.knowledge_in(_ACTIVE_MODEL)
-    plan.knowledge_in(_REPLANNING_COUNTER)
-    plan.knowledge_in(_IN_PLANNING)
-    plan.knowledge_out(_IN_PLANNING)
-    plan.knowledge_out(_CANDIDATE_MODEL)
-    plan.event_in(_ANOMALY_DETECTED)
-    plan.event_in(_PLAN_REJECTED)
-    plan.event_out(_PLAN_GENERATED)
-    plan.event_out(_ADAPTATION_ABORTED)
+    plan["knowledgeIn"](_ACTIVE_MODEL)
+    plan["knowledgeIn"](_REPLANNING_COUNTER)
+    plan["knowledgeIn"](_IN_PLANNING)
+    plan["knowledgeOut"](_IN_PLANNING)
+    plan["knowledgeOut"](_CANDIDATE_MODEL)
+    plan["eventIn"](_ANOMALY_DETECTED)
+    plan["eventIn"](_PLAN_REJECTED)
+    plan["eventOut"](_PLAN_GENERATED)
+    plan["eventOut"](_ADAPTATION_ABORTED)
 
     legitimate = add_node("Legitimate_Config")
-    legitimate.knowledge_in(_CANDIDATE_MODEL)
-    legitimate.knowledge_in(_RUNNING_AVG_ENTROPY)
-    legitimate.knowledge_in(_REPLANNING_COUNTER)
-    legitimate.knowledge_in(_ENTROPY_HISTORY)
-    legitimate.knowledge_in(_IN_PLANNING)
-    legitimate.knowledge_out(_LEGIT_RESULT)
-    legitimate.knowledge_out(_REPLANNING_COUNTER)
-    legitimate.knowledge_out(_IN_PLANNING)
-    legitimate.event_in(_PLAN_GENERATED)
-    legitimate.event_out(_PLAN_VALIDATED)
-    legitimate.event_out(_PLAN_REJECTED)
-    legitimate.event_out(_ADAPTATION_ABORTED)
+    legitimate["knowledgeIn"](_CANDIDATE_MODEL)
+    legitimate["knowledgeIn"](_RUNNING_AVG_ENTROPY)
+    legitimate["knowledgeIn"](_REPLANNING_COUNTER)
+    legitimate["knowledgeIn"](_ENTROPY_HISTORY)
+    legitimate["knowledgeIn"](_IN_PLANNING)
+    legitimate["knowledgeOut"](_LEGIT_RESULT)
+    legitimate["knowledgeOut"](_REPLANNING_COUNTER)
+    legitimate["knowledgeOut"](_IN_PLANNING)
+    legitimate["eventIn"](_PLAN_GENERATED)
+    legitimate["eventOut"](_PLAN_VALIDATED)
+    legitimate["eventOut"](_PLAN_REJECTED)
+    legitimate["eventOut"](_ADAPTATION_ABORTED)
 
     execute = add_node("Execute_Config")
-    execute.knowledge_in(_LEGIT_RESULT)
-    execute.knowledge_in(_CANDIDATE_MODEL)
-    execute.knowledge_in(_ACTION_COMMAND)
-    execute.knowledge_in(_FRAME_REF)
-    execute.knowledge_in(_DETECTIONS)
-    execute.knowledge_out(_ACTIVE_MODEL)
-    execute.knowledge_out(_ACTION_COMMAND)
-    execute.knowledge_out(_ENTROPY_HISTORY)
-    execute.knowledge_out(_RUNNING_AVG_ENTROPY)
-    execute.knowledge_out(_IN_PLANNING)
-    execute.event_in(_PLAN_VALIDATED)
-    execute.event_out(_PLAN_EXECUTED)
+    execute["knowledgeIn"](_LEGIT_RESULT)
+    execute["knowledgeIn"](_CANDIDATE_MODEL)
+    execute["knowledgeIn"](_ACTION_COMMAND)
+    execute["knowledgeIn"](_FRAME_REF)
+    execute["knowledgeIn"](_DETECTIONS)
+    execute["knowledgeOut"](_ACTIVE_MODEL)
+    execute["knowledgeOut"](_ACTION_COMMAND)
+    execute["knowledgeOut"](_ENTROPY_HISTORY)
+    execute["knowledgeOut"](_RUNNING_AVG_ENTROPY)
+    execute["knowledgeOut"](_IN_PLANNING)
+    execute["eventIn"](_PLAN_VALIDATED)
+    execute["eventOut"](_PLAN_EXECUTED)
 
     robot_bridge = add_node("RobotBridge_Config")
-    robot_bridge.knowledge_in(_DETECTIONS)
-    robot_bridge.knowledge_in(_FRAME_REF)
-    robot_bridge.event_in(_DETECTION_COMPLETED)
-    robot_bridge.event_out(_SENSOR_DATA_RECEIVED)
+    robot_bridge["knowledgeIn"](_DETECTIONS)
+    robot_bridge["knowledgeIn"](_FRAME_REF)
+    robot_bridge["eventIn"](_DETECTION_COMPLETED)
+    robot_bridge["eventOut"](_SENSOR_DATA_RECEIVED)
 
     return wiring

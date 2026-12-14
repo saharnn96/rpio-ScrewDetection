@@ -160,7 +160,9 @@ def render_wiring(header, wiring):
         node = snake_case(role)
         body.extend(["", f'    {node} = add_node("{role}_Config")'])
         for group, ports in groups.items():
-            body.extend(f'    {node}["{group}"]({port})' for port in ports)
+            assignment = "register = " if ports else ""
+            body.append(f'    {assignment}{node}("{group}")')
+            body.extend(f"    register({port})" for port in ports)
 
     return "\n".join([
         header, "from maplek.bindings import events", "",
@@ -191,9 +193,7 @@ def render_wiring(header, wiring):
         "",
         "            return port",
         "",
-        "        return {",
-        *(f'            "{name}": group("{name}"),' for name in PORT_GROUPS),
-        "        }",
+        "        return group",
         *body, "", "    return wiring", "",
     ])
 

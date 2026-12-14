@@ -92,7 +92,7 @@ and QoS settings. Generation leaves this file untouched.
 ``build_wiring(qos)`` in ``bindings/wiring.py``. The generator emits one call per
 AADL port in model order. Each ``add_node(...)`` call sets up four port groups
 and returns a registration function for each group. Each function uses
-that node's QoS overrides. For example, ``knowledge_out(_FRAME_REF)``
+that node's QoS overrides. For example, ``monitor.knowledge_out(_FRAME_REF)``
 registers Monitor's FrameRef output in the Monitor section.
 Each port gets a fresh copy of its rpclpy properties with the default QoS
 or its per-port override.

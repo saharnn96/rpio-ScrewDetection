@@ -24,43 +24,7 @@ _RUNNING_AVG_ENTROPY = {'type': 'data', 'name': 'RunningAvgEntropy', 'class': 'R
 _SENSOR_DATA_RECEIVED = {'type': 'event', 'name': events.SENSOR_DATA_RECEIVED, 'class': '-', 'topic': events.SENSOR_DATA_RECEIVED}
 
 
-def build_wiring(qos=None):
-    """Build fresh rpclpy port groups with this deployment's QoS settings."""
-    qos = qos or {}
-    default = qos.get("default", 10)
-    wiring = {}
-    active = {}
-
-    def add_node(key):
-        settings = qos.get(key, {})
-        groups = {}
-        wiring[key] = groups
-
-        def group(name):
-            target = {"properties": None}
-            groups[name] = target
-            active[name] = target, settings.get(name) or {}
-
-        group("knowledgeIn")
-        group("knowledgeOut")
-        group("eventIn")
-        group("eventOut")
-
-    def register(name):
-        def port(template):
-            target, overrides = active[name]
-            level = overrides.get(template["name"], default)
-            if target["properties"] is None:
-                target["properties"] = []
-            target["properties"].append({"property": {**template, "QoS": level}})
-        return port
-
-    knowledge_in = register("knowledgeIn")
-    knowledge_out = register("knowledgeOut")
-    event_in = register("eventIn")
-    event_out = register("eventOut")
-
-    add_node("Monitor_Config")
+def _wire_monitor(*, knowledge_in, knowledge_out, event_in, event_out):
     knowledge_out(_FRAME_REF)
     knowledge_out(_ACTIVE_MODEL)
     knowledge_out(_ENTROPY_HISTORY)
@@ -70,7 +34,8 @@ def build_wiring(qos=None):
     event_in(_SENSOR_DATA_RECEIVED)
     event_out(_OBSERVATION_RECORDED)
 
-    add_node("Analysis_Config")
+
+def _wire_analysis(*, knowledge_in, knowledge_out, event_in, event_out):
     knowledge_in(_FRAME_REF)
     knowledge_in(_ACTIVE_MODEL)
     knowledge_in(_ENTROPY_HISTORY)
@@ -85,7 +50,8 @@ def build_wiring(qos=None):
     event_out(_ANOMALY_DETECTED)
     event_out(_CYCLE_COMPLETED)
 
-    add_node("Plan_Config")
+
+def _wire_plan(*, knowledge_in, knowledge_out, event_in, event_out):
     knowledge_in(_ACTIVE_MODEL)
     knowledge_in(_REPLANNING_COUNTER)
     knowledge_in(_IN_PLANNING)
@@ -96,7 +62,8 @@ def build_wiring(qos=None):
     event_out(_PLAN_GENERATED)
     event_out(_ADAPTATION_ABORTED)
 
-    add_node("Legitimate_Config")
+
+def _wire_legitimate(*, knowledge_in, knowledge_out, event_in, event_out):
     knowledge_in(_CANDIDATE_MODEL)
     knowledge_in(_RUNNING_AVG_ENTROPY)
     knowledge_in(_REPLANNING_COUNTER)
@@ -110,7 +77,8 @@ def build_wiring(qos=None):
     event_out(_PLAN_REJECTED)
     event_out(_ADAPTATION_ABORTED)
 
-    add_node("Execute_Config")
+
+def _wire_execute(*, knowledge_in, knowledge_out, event_in, event_out):
     knowledge_in(_LEGIT_RESULT)
     knowledge_in(_CANDIDATE_MODEL)
     knowledge_in(_ACTION_COMMAND)
@@ -124,10 +92,50 @@ def build_wiring(qos=None):
     event_in(_PLAN_VALIDATED)
     event_out(_PLAN_EXECUTED)
 
-    add_node("RobotBridge_Config")
+
+def _wire_robot_bridge(*, knowledge_in, knowledge_out, event_in, event_out):
     knowledge_in(_DETECTIONS)
     knowledge_in(_FRAME_REF)
     event_in(_DETECTION_COMPLETED)
     event_out(_SENSOR_DATA_RECEIVED)
+
+
+def build_wiring(qos=None):
+    """Build fresh rpclpy port groups with this deployment's QoS settings."""
+    qos = qos or {}
+    default = qos.get("default", 10)
+    wiring = {}
+
+    def add_node(key, layout):
+        settings = qos.get(key, {})
+        groups = {}
+        wiring[key] = groups
+
+        def group(name):
+            target = {"properties": None}
+            groups[name] = target
+            overrides = settings.get(name) or {}
+
+            def port(template):
+                level = overrides.get(template["name"], default)
+                if target["properties"] is None:
+                    target["properties"] = []
+                target["properties"].append({"property": {**template, "QoS": level}})
+
+            return port
+
+        layout(
+            knowledge_in=group("knowledgeIn"),
+            knowledge_out=group("knowledgeOut"),
+            event_in=group("eventIn"),
+            event_out=group("eventOut"),
+        )
+
+    add_node("Monitor_Config", _wire_monitor)
+    add_node("Analysis_Config", _wire_analysis)
+    add_node("Plan_Config", _wire_plan)
+    add_node("Legitimate_Config", _wire_legitimate)
+    add_node("Execute_Config", _wire_execute)
+    add_node("RobotBridge_Config", _wire_robot_bridge)
 
     return wiring

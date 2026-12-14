@@ -167,19 +167,18 @@ def render_wiring(header, wiring):
 
     layouts = []
     for size in sorted(sizes):
-        entries = ", ".join(f"port(t[{i}])" for i in range(size))
+        names = [f"p{i}" for i in range(size)]
+        entries = ", ".join(f"port({name})" for name in names)
         properties = f"[{entries}]" if entries else "None"
-        layouts.append(f"    {size}: lambda port, t: {properties},")
+        layouts.extend([
+            f"                case [{', '.join(names)}]:",
+            f"                    properties = {properties}",
+        ])
 
     return "\n".join([
         header, "from maplek.bindings import events", "",
         "# Shared rpclpy properties. Each deployment adds QoS to a fresh copy.",
         *(f"{symbol} = {entry}" for symbol, entry in sorted(definitions.items())),
-        "",
-        "# One property list per group size used in the model.",
-        "_PROPERTIES = {",
-        *layouts,
-        "}",
         "", "",
         "def build_wiring(qos=None):",
         '    """Build fresh rpclpy port groups with this deployment\'s QoS settings."""',
@@ -199,7 +198,10 @@ def render_wiring(header, wiring):
         '                level = overrides.get(template["name"], default)',
         '                return {"property": {**template, "QoS": level}}',
         "",
-        "            properties = _PROPERTIES[len(templates)](port, templates)",
+        "            match templates:",
+        *layouts,
+        "                case _:",
+        '                    raise ValueError(f"Unexpected port count for {key}.{name}")',
         '            groups[name] = {"properties": properties}',
         "",
         "        return group",

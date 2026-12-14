@@ -93,8 +93,8 @@ and QoS settings. Generation leaves this file untouched.
 rpclpy group with the AADL ports in model order. For example,
 ``monitor("knowledgeOut", _FRAME_REF, _ACTIVE_MODEL)`` adds two Knowledge
 outputs. A call with just the group name creates an empty group.
-The generator emits a property list builder for each group size in the model.
-One lookup selects the builder for each call.
+The generated group function matches the port arguments and builds the
+property list directly.
 Each port gets a fresh copy of its rpclpy properties with the default QoS
 or its per-port override.
 

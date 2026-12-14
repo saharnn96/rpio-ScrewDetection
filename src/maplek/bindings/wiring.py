@@ -23,17 +23,6 @@ _REPLANNING_COUNTER = {'type': 'data', 'name': 'ReplanningCounter', 'class': 'Re
 _RUNNING_AVG_ENTROPY = {'type': 'data', 'name': 'RunningAvgEntropy', 'class': 'RunningAvgEntropy', 'topic': '/running_avg_entropy'}
 _SENSOR_DATA_RECEIVED = {'type': 'event', 'name': events.SENSOR_DATA_RECEIVED, 'class': '-', 'topic': events.SENSOR_DATA_RECEIVED}
 
-# One property list per group size used in the model.
-_PROPERTIES = {
-    0: lambda port, t: None,
-    1: lambda port, t: [port(t[0])],
-    2: lambda port, t: [port(t[0]), port(t[1])],
-    3: lambda port, t: [port(t[0]), port(t[1]), port(t[2])],
-    4: lambda port, t: [port(t[0]), port(t[1]), port(t[2]), port(t[3])],
-    5: lambda port, t: [port(t[0]), port(t[1]), port(t[2]), port(t[3]), port(t[4])],
-    6: lambda port, t: [port(t[0]), port(t[1]), port(t[2]), port(t[3]), port(t[4]), port(t[5])],
-}
-
 
 def build_wiring(qos=None):
     """Build fresh rpclpy port groups with this deployment's QoS settings."""
@@ -53,7 +42,23 @@ def build_wiring(qos=None):
                 level = overrides.get(template["name"], default)
                 return {"property": {**template, "QoS": level}}
 
-            properties = _PROPERTIES[len(templates)](port, templates)
+            match templates:
+                case []:
+                    properties = None
+                case [p0]:
+                    properties = [port(p0)]
+                case [p0, p1]:
+                    properties = [port(p0), port(p1)]
+                case [p0, p1, p2]:
+                    properties = [port(p0), port(p1), port(p2)]
+                case [p0, p1, p2, p3]:
+                    properties = [port(p0), port(p1), port(p2), port(p3)]
+                case [p0, p1, p2, p3, p4]:
+                    properties = [port(p0), port(p1), port(p2), port(p3), port(p4)]
+                case [p0, p1, p2, p3, p4, p5]:
+                    properties = [port(p0), port(p1), port(p2), port(p3), port(p4), port(p5)]
+                case _:
+                    raise ValueError(f"Unexpected port count for {key}.{name}")
             groups[name] = {"properties": properties}
 
         return group

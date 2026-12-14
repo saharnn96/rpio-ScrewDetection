@@ -154,14 +154,16 @@ def port_wiring(features, definitions):
 def render_wiring(header, wiring):
     """Emit the complete rpclpy layout with deployment-specific QoS lookups."""
     definitions = {}
+    max_ports = 0
     body = []
     for role, features in wiring.items():
         groups = port_wiring(features, definitions)
         node = snake_case(role)
         body.extend(["", f'    {node} = add_node("{role}_Config")'])
         for group, ports in groups.items():
-            calls = "".join(f"({port})" for port in ports)
-            body.append(f'    {node}("{group}"){calls}')
+            max_ports = max(max_ports, len(ports))
+            arguments = ", ".join([f'"{group}"', *ports])
+            body.append(f"    {node}({arguments})")
 
     return "\n".join([
         header, "from maplek.bindings import events", "",
@@ -179,19 +181,19 @@ def render_wiring(header, wiring):
         "        groups = {}",
         "        wiring[key] = groups",
         "",
-        "        def group(name):",
-        '            target = {"properties": None}',
-        "            groups[name] = target",
+        "        def group(name, *templates):",
         "            overrides = settings.get(name) or {}",
+        "            properties = []",
         "",
         "            def port(template):",
         '                level = overrides.get(template["name"], default)',
-        '                if target["properties"] is None:',
-        '                    target["properties"] = []',
-        '                target["properties"].append({"property": {**template, "QoS": level}})',
-        "                return port",
+        '                return {"property": {**template, "QoS": level}}',
         "",
-        "            return port",
+        "            # Unrolled to the largest port group in the model.",
+        "            count = len(templates)",
+        *(f"            if count > {i}:\n                properties.append(port(templates[{i}]))"
+          for i in range(max_ports)),
+        '            groups[name] = {"properties": properties or None}',
         "",
         "        return group",
         *body, "", "    return wiring", "",

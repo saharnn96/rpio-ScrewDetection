@@ -35,56 +35,66 @@ def build_wiring(qos=None):
         groups = {}
         wiring[key] = groups
 
-        def group(name):
-            target = {"properties": None}
-            groups[name] = target
+        def group(name, *templates):
             overrides = settings.get(name) or {}
+            properties = []
 
             def port(template):
                 level = overrides.get(template["name"], default)
-                if target["properties"] is None:
-                    target["properties"] = []
-                target["properties"].append({"property": {**template, "QoS": level}})
-                return port
+                return {"property": {**template, "QoS": level}}
 
-            return port
+            # Unrolled to the largest port group in the model.
+            count = len(templates)
+            if count > 0:
+                properties.append(port(templates[0]))
+            if count > 1:
+                properties.append(port(templates[1]))
+            if count > 2:
+                properties.append(port(templates[2]))
+            if count > 3:
+                properties.append(port(templates[3]))
+            if count > 4:
+                properties.append(port(templates[4]))
+            if count > 5:
+                properties.append(port(templates[5]))
+            groups[name] = {"properties": properties or None}
 
         return group
 
     monitor = add_node("Monitor_Config")
     monitor("knowledgeIn")
-    monitor("knowledgeOut")(_FRAME_REF)(_ACTIVE_MODEL)(_ENTROPY_HISTORY)(_RUNNING_AVG_ENTROPY)(_IN_PLANNING)(_REPLANNING_COUNTER)
-    monitor("eventIn")(_SENSOR_DATA_RECEIVED)
-    monitor("eventOut")(_OBSERVATION_RECORDED)
+    monitor("knowledgeOut", _FRAME_REF, _ACTIVE_MODEL, _ENTROPY_HISTORY, _RUNNING_AVG_ENTROPY, _IN_PLANNING, _REPLANNING_COUNTER)
+    monitor("eventIn", _SENSOR_DATA_RECEIVED)
+    monitor("eventOut", _OBSERVATION_RECORDED)
 
     analysis = add_node("Analysis_Config")
-    analysis("knowledgeIn")(_FRAME_REF)(_ACTIVE_MODEL)(_ENTROPY_HISTORY)(_IN_PLANNING)
-    analysis("knowledgeOut")(_DETECTIONS)(_ENTROPY_HISTORY)(_RUNNING_AVG_ENTROPY)(_IN_PLANNING)(_REPLANNING_COUNTER)
-    analysis("eventIn")(_OBSERVATION_RECORDED)
-    analysis("eventOut")(_DETECTION_COMPLETED)(_ANOMALY_DETECTED)(_CYCLE_COMPLETED)
+    analysis("knowledgeIn", _FRAME_REF, _ACTIVE_MODEL, _ENTROPY_HISTORY, _IN_PLANNING)
+    analysis("knowledgeOut", _DETECTIONS, _ENTROPY_HISTORY, _RUNNING_AVG_ENTROPY, _IN_PLANNING, _REPLANNING_COUNTER)
+    analysis("eventIn", _OBSERVATION_RECORDED)
+    analysis("eventOut", _DETECTION_COMPLETED, _ANOMALY_DETECTED, _CYCLE_COMPLETED)
 
     plan = add_node("Plan_Config")
-    plan("knowledgeIn")(_ACTIVE_MODEL)(_REPLANNING_COUNTER)(_IN_PLANNING)
-    plan("knowledgeOut")(_IN_PLANNING)(_CANDIDATE_MODEL)
-    plan("eventIn")(_ANOMALY_DETECTED)(_PLAN_REJECTED)
-    plan("eventOut")(_PLAN_GENERATED)(_ADAPTATION_ABORTED)
+    plan("knowledgeIn", _ACTIVE_MODEL, _REPLANNING_COUNTER, _IN_PLANNING)
+    plan("knowledgeOut", _IN_PLANNING, _CANDIDATE_MODEL)
+    plan("eventIn", _ANOMALY_DETECTED, _PLAN_REJECTED)
+    plan("eventOut", _PLAN_GENERATED, _ADAPTATION_ABORTED)
 
     legitimate = add_node("Legitimate_Config")
-    legitimate("knowledgeIn")(_CANDIDATE_MODEL)(_RUNNING_AVG_ENTROPY)(_REPLANNING_COUNTER)(_ENTROPY_HISTORY)(_IN_PLANNING)
-    legitimate("knowledgeOut")(_LEGIT_RESULT)(_REPLANNING_COUNTER)(_IN_PLANNING)
-    legitimate("eventIn")(_PLAN_GENERATED)
-    legitimate("eventOut")(_PLAN_VALIDATED)(_PLAN_REJECTED)(_ADAPTATION_ABORTED)
+    legitimate("knowledgeIn", _CANDIDATE_MODEL, _RUNNING_AVG_ENTROPY, _REPLANNING_COUNTER, _ENTROPY_HISTORY, _IN_PLANNING)
+    legitimate("knowledgeOut", _LEGIT_RESULT, _REPLANNING_COUNTER, _IN_PLANNING)
+    legitimate("eventIn", _PLAN_GENERATED)
+    legitimate("eventOut", _PLAN_VALIDATED, _PLAN_REJECTED, _ADAPTATION_ABORTED)
 
     execute = add_node("Execute_Config")
-    execute("knowledgeIn")(_LEGIT_RESULT)(_CANDIDATE_MODEL)(_ACTION_COMMAND)(_FRAME_REF)(_DETECTIONS)
-    execute("knowledgeOut")(_ACTIVE_MODEL)(_ACTION_COMMAND)(_ENTROPY_HISTORY)(_RUNNING_AVG_ENTROPY)(_IN_PLANNING)
-    execute("eventIn")(_PLAN_VALIDATED)
-    execute("eventOut")(_PLAN_EXECUTED)
+    execute("knowledgeIn", _LEGIT_RESULT, _CANDIDATE_MODEL, _ACTION_COMMAND, _FRAME_REF, _DETECTIONS)
+    execute("knowledgeOut", _ACTIVE_MODEL, _ACTION_COMMAND, _ENTROPY_HISTORY, _RUNNING_AVG_ENTROPY, _IN_PLANNING)
+    execute("eventIn", _PLAN_VALIDATED)
+    execute("eventOut", _PLAN_EXECUTED)
 
     robot_bridge = add_node("RobotBridge_Config")
-    robot_bridge("knowledgeIn")(_DETECTIONS)(_FRAME_REF)
+    robot_bridge("knowledgeIn", _DETECTIONS, _FRAME_REF)
     robot_bridge("knowledgeOut")
-    robot_bridge("eventIn")(_DETECTION_COMPLETED)
-    robot_bridge("eventOut")(_SENSOR_DATA_RECEIVED)
+    robot_bridge("eventIn", _DETECTION_COMPLETED)
+    robot_bridge("eventOut", _SENSOR_DATA_RECEIVED)
 
     return wiring

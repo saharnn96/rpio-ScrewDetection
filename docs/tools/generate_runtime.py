@@ -154,21 +154,32 @@ def port_wiring(features, definitions):
 def render_wiring(header, wiring):
     """Emit the complete rpclpy layout with deployment-specific QoS lookups."""
     definitions = {}
-    max_ports = 0
+    sizes = set()
     body = []
     for role, features in wiring.items():
         groups = port_wiring(features, definitions)
         node = snake_case(role)
         body.extend(["", f'    {node} = add_node("{role}_Config")'])
         for group, ports in groups.items():
-            max_ports = max(max_ports, len(ports))
+            sizes.add(len(ports))
             arguments = ", ".join([f'"{group}"', *ports])
             body.append(f"    {node}({arguments})")
+
+    layouts = []
+    for size in sorted(sizes):
+        entries = ", ".join(f"port(t[{i}])" for i in range(size))
+        properties = f"[{entries}]" if entries else "None"
+        layouts.append(f"    {size}: lambda port, t: {properties},")
 
     return "\n".join([
         header, "from maplek.bindings import events", "",
         "# Shared rpclpy properties. Each deployment adds QoS to a fresh copy.",
         *(f"{symbol} = {entry}" for symbol, entry in sorted(definitions.items())),
+        "",
+        "# One property list per group size used in the model.",
+        "_PROPERTIES = {",
+        *layouts,
+        "}",
         "", "",
         "def build_wiring(qos=None):",
         '    """Build fresh rpclpy port groups with this deployment\'s QoS settings."""',
@@ -183,17 +194,13 @@ def render_wiring(header, wiring):
         "",
         "        def group(name, *templates):",
         "            overrides = settings.get(name) or {}",
-        "            properties = []",
         "",
         "            def port(template):",
         '                level = overrides.get(template["name"], default)',
         '                return {"property": {**template, "QoS": level}}',
         "",
-        "            # Unrolled to the largest port group in the model.",
-        "            count = len(templates)",
-        *(f"            if count > {i}:\n                properties.append(port(templates[{i}]))"
-          for i in range(max_ports)),
-        '            groups[name] = {"properties": properties or None}',
+        "            properties = _PROPERTIES[len(templates)](port, templates)",
+        '            groups[name] = {"properties": properties}',
         "",
         "        return group",
         *body, "", "    return wiring", "",

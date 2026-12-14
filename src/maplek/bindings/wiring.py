@@ -23,6 +23,17 @@ _REPLANNING_COUNTER = {'type': 'data', 'name': 'ReplanningCounter', 'class': 'Re
 _RUNNING_AVG_ENTROPY = {'type': 'data', 'name': 'RunningAvgEntropy', 'class': 'RunningAvgEntropy', 'topic': '/running_avg_entropy'}
 _SENSOR_DATA_RECEIVED = {'type': 'event', 'name': events.SENSOR_DATA_RECEIVED, 'class': '-', 'topic': events.SENSOR_DATA_RECEIVED}
 
+# One property list per group size used in the model.
+_PROPERTIES = {
+    0: lambda port, t: None,
+    1: lambda port, t: [port(t[0])],
+    2: lambda port, t: [port(t[0]), port(t[1])],
+    3: lambda port, t: [port(t[0]), port(t[1]), port(t[2])],
+    4: lambda port, t: [port(t[0]), port(t[1]), port(t[2]), port(t[3])],
+    5: lambda port, t: [port(t[0]), port(t[1]), port(t[2]), port(t[3]), port(t[4])],
+    6: lambda port, t: [port(t[0]), port(t[1]), port(t[2]), port(t[3]), port(t[4]), port(t[5])],
+}
+
 
 def build_wiring(qos=None):
     """Build fresh rpclpy port groups with this deployment's QoS settings."""
@@ -37,27 +48,13 @@ def build_wiring(qos=None):
 
         def group(name, *templates):
             overrides = settings.get(name) or {}
-            properties = []
 
             def port(template):
                 level = overrides.get(template["name"], default)
                 return {"property": {**template, "QoS": level}}
 
-            # Unrolled to the largest port group in the model.
-            count = len(templates)
-            if count > 0:
-                properties.append(port(templates[0]))
-            if count > 1:
-                properties.append(port(templates[1]))
-            if count > 2:
-                properties.append(port(templates[2]))
-            if count > 3:
-                properties.append(port(templates[3]))
-            if count > 4:
-                properties.append(port(templates[4]))
-            if count > 5:
-                properties.append(port(templates[5]))
-            groups[name] = {"properties": properties or None}
+            properties = _PROPERTIES[len(templates)](port, templates)
+            groups[name] = {"properties": properties}
 
         return group
 

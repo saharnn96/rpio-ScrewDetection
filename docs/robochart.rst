@@ -143,25 +143,5 @@ Run ``screw-detection-managing`` to start only the managing nodes.
 Generated bindings import each RPIO class directly. Transition traces link
 to the same Python source file.
 
-Optional deployment export
-~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-After checking the model, run this from the repository root with the project
-environment active. Choose an empty output directory to protect local edits.
-
-.. code-block:: console
-
-   python -m docs.tools.export --rpio build/rpio
-   cd build/rpio
-   python -m Resources.main
-
-The export follows the `RPIO node template <https://github.com/INTO-CPS-Association/rpio/blob/a08d5cdc083aa62aecfef5c6f5349003fd7a69a6/rpio/transformations/templates/swc_py.template>`_.
-Each folder under ``Realization/ManagingSystem/Nodes`` contains a role module
-and its resolved ``config.yaml``. Shared policy, observation and bridge settings
-are saved in ``Realization/ManagingSystem/config.yaml``.
-The module marks the handwritten callback
-bodies and registers the triggers from the checked AADL traces.
-
-The launcher starts the five managing nodes. It needs the installed project
-for shared messages, runtime helpers and the pinned rpclpy runtime.
+The managing launcher uses the packaged node files and configuration directly.
 Run Redis and the managed system separately.

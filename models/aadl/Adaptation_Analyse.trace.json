@@ -9,7 +9,7 @@
   "robochart": "models/robochart/Adaptation_Analyse.rct",
   "elements": {
     "Adaptation_Analyse.impl.t0": {
-      "source": "src/maplek/analysis.py",
+      "source": "src/Realization/ManagingSystem/Nodes/Analysis/Analysis.py",
       "callback": "Analysis.analysis",
       "from": "Idle",
       "to": "DetectFrame",
@@ -18,7 +18,7 @@
       ]
     },
     "Adaptation_Analyse.impl.t1": {
-      "source": "src/maplek/analysis.py",
+      "source": "src/Realization/ManagingSystem/Nodes/Analysis/Analysis.py",
       "callback": "Analysis.analysis",
       "from": "DetectFrame",
       "to": "EvaluateWindow",
@@ -27,7 +27,7 @@
       ]
     },
     "Adaptation_Analyse.impl.t2": {
-      "source": "src/maplek/analysis.py",
+      "source": "src/Realization/ManagingSystem/Nodes/Analysis/Analysis.py",
       "callback": "Analysis.analysis",
       "from": "EvaluateWindow",
       "to": "Idle",
@@ -38,7 +38,7 @@
       ]
     },
     "Adaptation_Analyse.impl.t3": {
-      "source": "src/maplek/analysis.py",
+      "source": "src/Realization/ManagingSystem/Nodes/Analysis/Analysis.py",
       "callback": "Analysis.analysis",
       "from": "EvaluateWindow",
       "to": "Idle",

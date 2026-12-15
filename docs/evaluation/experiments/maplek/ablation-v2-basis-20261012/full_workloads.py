@@ -17,7 +17,7 @@ import time
 import types
 
 STUDY = Path(__file__).resolve().parents[5]
-from detection.services import CoreServer
+from Realization.ManagedSystem.Nodes.ScrewDetectionCore.services import CoreServer
 from maplek.observation_trial import ObservedTrial, driver_config, fresh_namespace, trial_config
 from screw_app.config import load_config
 from screw_app.simulation import SensorPublisher

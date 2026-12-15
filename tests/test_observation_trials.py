@@ -25,7 +25,7 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from detection.services import CoreServer
+from Realization.ManagedSystem.Nodes.ScrewDetectionCore.services import CoreServer
 from docs.tools.simulator_coverage import run_case
 from docs.tools.trace_journal import trace_records, trace_trial
 from maplek import messages as m  # noqa: E402

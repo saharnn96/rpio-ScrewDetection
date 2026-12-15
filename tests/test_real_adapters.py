@@ -82,7 +82,7 @@ def check_detection_class_order():
     """Label ids MUST stay in the trained models' class order (0=holder,
     1=noscrew, 2=screw) or get_detected_object_coords sends the robot to the
     wrong holes. Guard against the SCREW<->NOSCREW swap regression."""
-    from detection.core import DetectionClasses
+    from Realization.ManagedSystem.Nodes.ScrewDetectionCore.ScrewDetectionCore import DetectionClasses
     assert DetectionClasses.HOLDER.value == 0
     assert DetectionClasses.NOSCREW.value == 1
     assert DetectionClasses.SCREW.value == 2
@@ -133,7 +133,7 @@ def check_original_modules_importable():
 def check_calibration_data():
     """The default hand-eye calibration must load and be a rigid transform."""
     from screw_app.real_main import DEFAULT_CALIB_FOLDER
-    from detection.core import ScrewDetectionCore
+    from Realization.ManagedSystem.Nodes.ScrewDetectionCore.ScrewDetectionCore import ScrewDetectionCore
 
     path = os.path.join(DEFAULT_CALIB_FOLDER, "FinalTransforms",
                         "T_cam2gripper_Method_1.npz")
@@ -165,7 +165,7 @@ def check_calibration_data():
 def check_real_detector_class_names():
     """The deployed weights' own class names must agree with DetectionClasses.
     This is the definitive label-order guard against the actual model files."""
-    from detection.core import DetectionClasses
+    from Realization.ManagedSystem.Nodes.ScrewDetectionCore.ScrewDetectionCore import DetectionClasses
     det = _get_real_detector()
 
     for mid in sorted(det.CLOSEUP_MODEL_IDS):
@@ -182,7 +182,7 @@ def check_real_detector_class_names():
 
 def check_real_detector_contract():
     """detect() contract + the inside-holder filter postcondition."""
-    from detection.core import DetectionResult, DetectionClasses
+    from Realization.ManagedSystem.Nodes.ScrewDetectionCore.ScrewDetectionCore import DetectionResult, DetectionClasses
     det = _get_real_detector()
     _require_uq_stack()
 
@@ -210,7 +210,7 @@ def check_real_detector_contract():
 
 def check_real_detector_seg_model():
     """model_id=4 (screen/screen_frame) returns oriented bboxes, no UQ."""
-    from detection.core import DetectionResult
+    from Realization.ManagedSystem.Nodes.ScrewDetectionCore.ScrewDetectionCore import DetectionResult
     det = _get_real_detector()
 
     image = np.full((720, 1280, 3), 128, dtype=np.uint8)

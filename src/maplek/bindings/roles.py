@@ -5,14 +5,14 @@ from maplek.bindings import events
 from maplek.runtime import shutdown_nodes, subscribe
 
 # Handwritten rpclpy nodes in model order.
-from maplek.monitor import Monitor
-from maplek.analysis import Analysis
-from maplek.plan import Plan
-from maplek.legitimate import Legitimate
-from maplek.execute import Execute
+from Realization.ManagingSystem.Nodes.Monitor.Monitor import Monitor
+from Realization.ManagingSystem.Nodes.Analysis.Analysis import Analysis
+from Realization.ManagingSystem.Nodes.Plan.Plan import Plan
+from Realization.ManagingSystem.Nodes.Legitimate.Legitimate import Legitimate
+from Realization.ManagingSystem.Nodes.Execute.Execute import Execute
 
 ROLES = ('Monitor', 'Analysis', 'Plan', 'Legitimate', 'Execute')
-MODEL_SHA256 = "688b2a1d68b52f71783c523c6c2031d6b4a7fad48d7b2ae0081621793b368f7a"
+MODEL_SHA256 = "3a749a07daee952c5b45b71e0ee6f566f68c4bb59a55083c75a7b3f499a4da19"
 ROLE_CONFIG_KEYS = {role: f"{role}_Config" for role in ROLES}
 INPUT_CONFIG_KEY = ROLE_CONFIG_KEYS["Monitor"]
 BRIDGE_CONFIG_KEY = "RobotBridge_Config"

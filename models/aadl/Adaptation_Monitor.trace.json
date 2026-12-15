@@ -9,7 +9,7 @@
   "robochart": "models/robochart/Adaptation_Monitor.rct",
   "elements": {
     "Adaptation_Monitor.impl.t0": {
-      "source": "src/maplek/monitor.py",
+      "source": "src/Realization/ManagingSystem/Nodes/Monitor/Monitor.py",
       "callback": "Monitor.monitor",
       "from": "Idle",
       "to": "CaptureFrame",
@@ -18,7 +18,7 @@
       ]
     },
     "Adaptation_Monitor.impl.t1": {
-      "source": "src/maplek/monitor.py",
+      "source": "src/Realization/ManagingSystem/Nodes/Monitor/Monitor.py",
       "callback": "Monitor.monitor",
       "from": "CaptureFrame",
       "to": "Idle",

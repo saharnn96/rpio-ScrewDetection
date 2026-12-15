@@ -4,7 +4,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from detection.services import CoreServer
+from Realization.ManagedSystem.Nodes.ScrewDetectionCore.services import CoreServer
 from maplek.bindings.roles import INPUT_CONFIG_KEY, ROLES
 from maplek.nodes import build_nodes
 from maplek.observation_trial import ObservedTrial, driver_config, fresh_namespace, trial_config

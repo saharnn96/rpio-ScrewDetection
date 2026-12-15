@@ -12,7 +12,7 @@ from screw_app.config import load_config
 
 
 def node_source(source, subscriptions):
-    """Keep the original callback bodies and mark RPIO's user-code regions."""
+    """Add standalone callback registration to the RPIO node."""
     lines = source.splitlines()
     imports = max(item.end_lineno for item in ast.parse(source).body
                   if isinstance(item, (ast.Import, ast.ImportFrom)))
@@ -32,7 +32,8 @@ def export_rpio(output):
     for text in traces.values():
         handlers = [e for e in json.loads(text)["elements"].values() if e.get("triggers")]
         role, = {e["callback"].split(".")[0] for e in handlers}
-        source = ROOT / "src/Realization/ManagingSystem/Nodes" / role / f"{role}.py"
+        path, = {e["source"] for e in handlers}
+        source = ROOT / path
         subscriptions = {event: e["callback"].split(".")[1]
                          for e in handlers for event in e["triggers"]}
         modules[role] = node_source(source.read_text(encoding="utf-8"), subscriptions)

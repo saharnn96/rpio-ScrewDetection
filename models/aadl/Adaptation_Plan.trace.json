@@ -9,7 +9,7 @@
   "robochart": "models/robochart/Adaptation_Plan.rct",
   "elements": {
     "Adaptation_Plan.impl.t0": {
-      "source": "src/maplek/plan.py",
+      "source": "src/Realization/ManagingSystem/Nodes/Plan/Plan.py",
       "callback": "Plan.planner",
       "from": "Idle",
       "to": "SelectCandidate",
@@ -18,7 +18,7 @@
       ]
     },
     "Adaptation_Plan.impl.t1": {
-      "source": "src/maplek/plan.py",
+      "source": "src/Realization/ManagingSystem/Nodes/Plan/Plan.py",
       "callback": "Plan.planner",
       "from": "Idle",
       "to": "SelectCandidate",
@@ -27,7 +27,7 @@
       ]
     },
     "Adaptation_Plan.impl.t2": {
-      "source": "src/maplek/plan.py",
+      "source": "src/Realization/ManagingSystem/Nodes/Plan/Plan.py",
       "callback": "Plan.planner",
       "from": "SelectCandidate",
       "to": "Idle",
@@ -38,7 +38,7 @@
       ]
     },
     "Adaptation_Plan.impl.t3": {
-      "source": "src/maplek/plan.py",
+      "source": "src/Realization/ManagingSystem/Nodes/Plan/Plan.py",
       "callback": "Plan.planner",
       "from": "SelectCandidate",
       "to": "Idle",

@@ -21,11 +21,6 @@ from maplek.bindings.roles import ADAPTATION_CONFIG_KEY, build_roles
 from maplek.policy import DEFAULT_ADAPTATION
 from maplek.runtime import shutdown_nodes
 
-# Preserve the original public imports for callers of maplek.nodes.
-from maplek.bindings.roles import Analysis, Execute, Legitimate, Monitor, Plan
-from rpclpy.node import Node
-from rpclpy.utils import timeit_callback
-
 
 def start_dashboard(**kwargs):
     """Run the rpclpy dashboard without blocking.

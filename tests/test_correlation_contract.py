@@ -21,12 +21,13 @@ import uuid
 
 from rpclpy.node import Node
 
-from detection.core import ScrewDetectionCore
-from detection.services import CoreServer
+from Realization.ManagedSystem.Nodes.ScrewDetectionCore.ScrewDetectionCore import ScrewDetectionCore
+from Realization.ManagedSystem.Nodes.ScrewDetectionCore.services import CoreServer
 from maplek import correlation as corr
 from maplek import messages as m
 from maplek.bindings.roles import ADAPTATION_CONFIG_KEY, INPUT_CONFIG_KEY, ROLE_CONFIG_KEYS
-from maplek.nodes import Analysis, Execute, Legitimate, Monitor, Plan, build_nodes
+from maplek.bindings.roles import Analysis, Execute, Legitimate, Monitor, Plan
+from maplek.nodes import build_nodes
 from screw_app.bridge import RobotBridge
 from screw_app.config import load_config
 from screw_app.sensor import SensorPublisher

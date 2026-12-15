@@ -32,7 +32,7 @@ import os
 import numpy as np
 
 from detection.adapters.camera import RealSenseCamera as LightboxCamera
-from detection.core import (
+from Realization.ManagedSystem.Nodes.ScrewDetectionCore.ScrewDetectionCore import (
     DetectionResult, DetectionClasses, filter_detections_within_holders,
 )
 

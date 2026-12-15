@@ -12,7 +12,7 @@ needs the hardware dependencies listed in docs/overview.md.
 TODO for the field:
   * Point `detector.model_paths` in `detection/config.yaml` at the
     robot-local closeup weights (`RealDetector.MODEL_PATHS` holds stand-ins).
-  * The interfaces here must match those documented in `detection/core.py`.
+  * The interfaces here must match those documented in `Realization/ManagedSystem/Nodes/ScrewDetectionCore/ScrewDetectionCore.py`.
 """
 
 import os
@@ -21,7 +21,7 @@ import sys
 import numpy as np
 
 from detection.adapters.camera import RealSenseCamera as RealCamera
-from detection.core import (
+from Realization.ManagedSystem.Nodes.ScrewDetectionCore.ScrewDetectionCore import (
     DetectionResult, DetectionClasses, filter_detections_within_holders,
 )
 

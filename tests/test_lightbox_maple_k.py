@@ -29,8 +29,8 @@ from testutil import (
     EventCounter, flush_redis, shutdown_nodes, track_nodes,
 )
 
-from detection.services import CoreServer
-from detection.core import ScrewDetectionCore, DetectionResult, DetectionClasses
+from Realization.ManagedSystem.Nodes.ScrewDetectionCore.services import CoreServer
+from Realization.ManagedSystem.Nodes.ScrewDetectionCore.ScrewDetectionCore import ScrewDetectionCore, DetectionResult, DetectionClasses
 from detection.adapters.lightbox import LightboxRTDE, build_lightbox_detector
 from maplek.messages import (
     FrameRef, Detections, EntropyHistory, ActiveModel, ActionCommand,

@@ -7,7 +7,13 @@ import re
 from robotransform.aadl.model import ElseGuard, Port, Send, SubprogramAccess
 from trace_journal import model_digest
 
-# AADL entry state -> handwritten rpclpy node and callback in src/maplek/.
+
+def role_module(role):
+    """Use the same RPIO module for generated imports and transition traces."""
+    return f"Realization.ManagingSystem.Nodes.{role}.{role}"
+
+
+# AADL entry state -> handwritten rpclpy node and callback.
 # The model supplies the triggers, publications, instances and their order.
 CALLBACKS = {
     "CaptureFrame": ("Monitor", "monitor"),
@@ -53,7 +59,7 @@ def transition_trace(classifier, instance, machine, role, method):
     """Keep AADL transition identities alongside the callback chosen for dispatch."""
     elements = {}
     for i, t in enumerate(machine.transitions):
-        entry = {"source": f"src/maplek/{role.lower()}.py", "callback": f"{role}.{method}",
+        entry = {"source": f"src/{role_module(role).replace('.', '/')}.py", "callback": f"{role}.{method}",
                  "from": t.source, "to": t.destination}
         if t.guard and t.guard.dispatch_events:
             entry["triggers"] = list(t.guard.dispatch_events)
@@ -281,7 +287,7 @@ def render_runtime(packages):
         "from maplek.bindings import events",
         "from maplek.runtime import shutdown_nodes, subscribe",
         "", "# Handwritten rpclpy nodes in model order.",
-        *(f"from maplek.{role.lower()} import {role}" for role in roles),
+        *(f"from {role_module(role)} import {role}" for role in roles),
         "",
         f"ROLES = {roles!r}",
         f'MODEL_SHA256 = "{model_digest(traces)}"',

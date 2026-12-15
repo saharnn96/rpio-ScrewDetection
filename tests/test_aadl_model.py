@@ -1,12 +1,13 @@
 """Check deployment wiring against the AADL interfaces."""
 import ast
+import inspect
 import json
 import re
 from pathlib import Path
 
 import yaml
 
-from maplek.bindings import events, guards, services
+from maplek.bindings import events, guards, roles, services
 from maplek.bindings.wiring import build_wiring
 from screw_app.config import load_config
 
@@ -56,10 +57,9 @@ def test_transition_links_reach_the_refinement_annex_and_python_callback():
         source, = {edge["source"] for edge in elements.values()}
         callback, = {edge["callback"] for edge in elements.values()}
         role, method = callback.split(".")
-        link = ast.parse((ROOT / source).read_text())
-        target, = [item.module for item in link.body if isinstance(item, ast.ImportFrom)]
-        assert target == f"Realization.ManagingSystem.Nodes.{role}.{role}"
-        module = ast.parse((ROOT / "src" / (target.replace(".", "/") + ".py")).read_text())
+        assert source == f"src/Realization/ManagingSystem/Nodes/{role}/{role}.py"
+        assert Path(inspect.getfile(getattr(roles, role))).resolve() == (ROOT / source).resolve()
+        module = ast.parse((ROOT / source).read_text())
         cls, = [c for c in module.body if isinstance(c, ast.ClassDef) and c.name == role]
         fn, = [f for f in cls.body if isinstance(f, ast.FunctionDef) and f.name == method]
         calls = [c for c in ast.walk(fn) if isinstance(c, ast.Call)]

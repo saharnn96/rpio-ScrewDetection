@@ -78,7 +78,7 @@ the triggers. Keep subscription registration in the generated builder.
    events using the names in ``events.py``. The callback supplies the payload,
    evidence and observation outcome.
 4. For a managed operation, the node's ``ServiceClient`` sends an rpclpy
-   message to ``detection.services.CoreServer``. Both use the operation names
+   message to the managed system’s ``CoreServer``. Both use the operation names
    in the generated ``services.py``. The core calls the selected adapters.
 
 Deployment settings
@@ -140,8 +140,8 @@ precedence. Generated wiring supplies the ports.
 ``src/Realization/ManagedSystem/Nodes/ScrewDetectionCore/`` contains the
 core and its rpclpy service. ``src/Resources/deployment.py`` starts both sides.
 Run ``screw-detection-managing`` to start only the managing nodes.
-Generated traces still link to the public modules in ``src/maplek/``.
-Each imports the corresponding RPIO class.
+Generated bindings import each RPIO class directly. Transition traces link
+to the same Python source file.
 
 Optional deployment export
 ~~~~~~~~~~~~~~~~~~~~~~~~~~

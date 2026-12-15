@@ -35,8 +35,8 @@ import numpy as np
 
 from testutil import SkipCheck, run_checks, flush_redis, track_nodes, shutdown_nodes
 
-from detection.services import CoreServer
-from detection.core import ScrewDetectionCore, DetectionResult, DetectionClasses
+from Realization.ManagedSystem.Nodes.ScrewDetectionCore.services import CoreServer
+from Realization.ManagedSystem.Nodes.ScrewDetectionCore.ScrewDetectionCore import ScrewDetectionCore, DetectionResult, DetectionClasses
 from detection.adapters.sim import SimulatedRTDE
 
 # The synchronous UR pendant surface (original screwSegmentation.py, port 50000).

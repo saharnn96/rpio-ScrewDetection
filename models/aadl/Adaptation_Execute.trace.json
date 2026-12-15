@@ -9,7 +9,7 @@
   "robochart": "models/robochart/Adaptation_Execute.rct",
   "elements": {
     "Adaptation_Execute.impl.t0": {
-      "source": "src/maplek/execute.py",
+      "source": "src/Realization/ManagingSystem/Nodes/Execute/Execute.py",
       "callback": "Execute.executer",
       "from": "Idle",
       "to": "CheckAuthorization",
@@ -18,7 +18,7 @@
       ]
     },
     "Adaptation_Execute.impl.t1": {
-      "source": "src/maplek/execute.py",
+      "source": "src/Realization/ManagingSystem/Nodes/Execute/Execute.py",
       "callback": "Execute.executer",
       "from": "CheckAuthorization",
       "to": "Idle",
@@ -26,7 +26,7 @@
       "decision": "check_authorization"
     },
     "Adaptation_Execute.impl.t2": {
-      "source": "src/maplek/execute.py",
+      "source": "src/Realization/ManagingSystem/Nodes/Execute/Execute.py",
       "callback": "Execute.executer",
       "from": "CheckAuthorization",
       "to": "SwapModel",
@@ -34,7 +34,7 @@
       "decision": "check_authorization"
     },
     "Adaptation_Execute.impl.t3": {
-      "source": "src/maplek/execute.py",
+      "source": "src/Realization/ManagingSystem/Nodes/Execute/Execute.py",
       "callback": "Execute.executer",
       "from": "SwapModel",
       "to": "Idle",

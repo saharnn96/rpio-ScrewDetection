@@ -19,7 +19,7 @@ import numpy as np
 
 from testutil import SkipCheck, run_checks, get_camera, close_camera, REPO_ROOT
 
-from detection.core import DetectionResult
+from Realization.ManagedSystem.Nodes.ScrewDetectionCore.ScrewDetectionCore import DetectionResult
 from detection.adapters.lightbox import LightboxRTDE, build_lightbox_detector
 
 SNAPSHOT_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),

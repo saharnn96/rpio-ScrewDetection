@@ -53,10 +53,11 @@ def start_dashboard(**kwargs):
     return t
 
 
-def build_nodes(config, *, only=None, run_id=None, **node_options):
+def build_nodes(config, *, only=None, run_id=None, role_builder=build_roles, **node_options):
     """Build and start all MAPLE-K roles or just the role named by `only`.
 
     For a split deployment, pass the same `run_id` to each process.
+    The optional RPIO launcher supplies its exported nodes through `role_builder`.
 
     `config` is the managing-system config from screw_app.config.load_config():
     per-node sections plus the `Adaptation_Config` policy block, which is
@@ -75,7 +76,7 @@ def build_nodes(config, *, only=None, run_id=None, **node_options):
         raise ValueError(f"Unknown {ADAPTATION_CONFIG_KEY} keys: {sorted(unknown)}; "
                          f"valid: {sorted(DEFAULT_ADAPTATION)}")
 
-    nodes = build_roles(config, only=only, run_id=run_id, **node_options)
+    nodes = role_builder(config, only=only, run_id=run_id, **node_options)
     try:
         for node in nodes:
             for param, value in adaptation.items():

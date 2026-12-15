@@ -1,0 +1,49 @@
+"""Run the exported managing system with python -m Resources.main."""
+from pathlib import Path
+from threading import Event
+from uuid import uuid4
+
+import yaml
+
+from maplek.bindings.roles import BRIDGE_CONFIG_KEY, ROLE_CONFIG_KEYS
+from maplek.nodes import build_nodes
+from maplek.runtime import shutdown_nodes
+from screw_app.config import load_config
+# NODE_IMPORTS
+
+NODES = Path(__file__).resolve().parents[1] / "Realization/ManagingSystem/Nodes"
+
+
+def deployment():
+    config = load_config()
+    for role, key in ROLE_CONFIG_KEYS.items():
+        config[key] = yaml.safe_load((NODES / role / "config.yaml").read_text(encoding="utf-8"))
+    return config
+
+
+def build_roles(config, *, only=None, run_id=None, **options):
+    run_id = run_id or uuid4().hex
+    config[BRIDGE_CONFIG_KEY]["run_id"] = run_id
+    nodes = []
+    try:
+        for cls in (NODE_TYPES,):
+            if only is None or only == cls.__name__:
+                key = ROLE_CONFIG_KEYS[cls.__name__]
+                config[key] = dict(config[key], run_id=run_id)
+                nodes.append(cls(config[key], **options))
+        for node in nodes:
+            node.register_callbacks()
+    except BaseException:
+        shutdown_nodes(nodes)
+        raise
+    return nodes
+
+
+if __name__ == "__main__":
+    nodes = build_nodes(deployment(), role_builder=build_roles)
+    try:
+        Event().wait()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        shutdown_nodes(nodes)

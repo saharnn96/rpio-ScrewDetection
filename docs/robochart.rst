@@ -127,3 +127,25 @@ To exercise the generated runtime with a simulated camera and an in-process
 journal, choose a fresh output directory and run::
 
    uv run --locked screw-detection-sim --observe build/forward-trial --ticks 24
+
+Optional RPIO layout
+--------------------
+
+After checking the model, run this from the repository root with the project
+environment active. Choose an empty output directory to protect local edits.
+
+.. code-block:: console
+
+   python -m docs.tools.export --rpio build/rpio
+   cd build/rpio
+   python -m Resources.main
+
+The export follows the `RPIO node template <https://github.com/INTO-CPS-Association/rpio/blob/a08d5cdc083aa62aecfef5c6f5349003fd7a69a6/rpio/transformations/templates/swc_py.template>`_.
+Each folder under ``Realization/ManagingSystem/Nodes`` contains a role module
+and its resolved ``config.yaml``. The module marks the handwritten callback
+bodies and registers the triggers from the checked AADL traces.
+
+The launcher starts the five managing nodes. It needs the installed project
+for shared messages, adaptation policy and the pinned rpclpy runtime.
+Run Redis and the managed system separately. The normal simulator and
+the default model generator keep their existing layout.

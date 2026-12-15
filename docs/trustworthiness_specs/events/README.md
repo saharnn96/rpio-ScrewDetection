@@ -40,7 +40,7 @@ The event profile below describes the JSON contract of the TC driver.
 ### Events → pub/sub input streams
 
 rpclpy publishes each event to the **bare event-key pub/sub channel**
-defined in `src/maplek/bindings/events.py` (for example,
+defined in `src/Realization/ManagingSystem/Bindings/events.py` (for example,
 `anomaly_detected`) with a JSON
 `{uid, timestamp}` payload. The spec declares each as
 `Struct<uid: Str, timestamp: Str, ...>` and derives a "fired this tick"
@@ -137,7 +137,7 @@ sees the values that event refers to.
 ## 3. Parameters
 
 The first block of `out` constants in `maple_k.dsrv` **must mirror
-`Adaptation_Config` in `src/maplek/config.yaml`** (they are the
+`Adaptation_Config` in `src/Realization/ManagingSystem/config.yaml`** (they are the
 deployed adaptation policy):
 
 | `.dsrv` constant | config.yaml key | current value |

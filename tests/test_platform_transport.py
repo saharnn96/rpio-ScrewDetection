@@ -5,11 +5,11 @@ import tempfile
 import unittest
 
 from Realization.ManagedSystem.Nodes.ScrewDetectionCore.services import CoreServer
-from maplek.bindings.roles import INPUT_CONFIG_KEY, ROLES
-from maplek.nodes import build_nodes
-from maplek.observation_trial import ObservedTrial, driver_config, fresh_namespace, trial_config
-from screw_app.config import load_config
-from screw_app.simulation import SensorPublisher, _simulated_core
+from Realization.ManagingSystem.Bindings.roles import INPUT_CONFIG_KEY, ROLES
+from Realization.ManagingSystem.startup import build_nodes
+from Realization.ManagingSystem.observation_trial import ObservedTrial, driver_config, fresh_namespace, trial_config
+from Resources.config import load_config
+from Resources.simulation import SensorPublisher, _simulated_core
 
 
 def serve_core(bus, directory, ready, stop):

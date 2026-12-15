@@ -4,8 +4,8 @@ Same wiring as `simulation.py` / `real_main.py`, but for the educational
 light-box setup: REAL RealSense camera, MOCKED robot, real detector when the
 ML stack is installed.
 
-    maplek/   the five MAPLE-K Nodes + adaptation policy
-    detection/    ScrewDetectionCore + LightboxCamera (real) /
+    Realization/ManagingSystem/   the five MAPLE-K Nodes + adaptation policy
+    Realization/ManagedSystem/    ScrewDetectionCore + LightboxCamera (real) /
                        LightboxRTDE (mock) / RealDetector or sim fallback
 
 Run:    uv run screw-detection-lightbox
@@ -23,13 +23,13 @@ import logging
 import time
 
 from Realization.ManagedSystem.Nodes.ScrewDetectionCore.ScrewDetectionCore import ScrewDetectionCore
-from detection.adapters.lightbox import (
+from Realization.ManagedSystem.Adapters.lightbox import (
     LightboxCamera, LightboxRTDE, build_lightbox_detector,
 )
-from maplek.bindings import events
-from maplek.bindings.roles import ADAPTATION_CONFIG_KEY
-from maplek.messages import ActiveModel, RunningAvgEntropy
-from screw_app.config import load_config
+from Realization.ManagingSystem.Bindings import events
+from Realization.ManagingSystem.Bindings.roles import ADAPTATION_CONFIG_KEY
+from Realization.ManagingSystem.Messages.messages import ActiveModel, RunningAvgEntropy
+from Resources.config import load_config
 from Resources.deployment import start_deployment
 
 

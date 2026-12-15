@@ -1,8 +1,8 @@
 """Generated from AADL by docs/tools/check_robochart.py --write-python. Do not edit."""
 from uuid import uuid4
 
-from maplek.bindings import events
-from maplek.runtime import shutdown_nodes, subscribe
+from Realization.ManagingSystem.Bindings import events
+from Realization.ManagingSystem.runtime import shutdown_nodes, subscribe
 
 # Handwritten rpclpy nodes in model order.
 from Realization.ManagingSystem.Nodes.Monitor.Monitor import Monitor

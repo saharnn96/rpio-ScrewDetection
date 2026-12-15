@@ -1,9 +1,9 @@
 """Launch the managing system against a separate managed system."""
 from threading import Event
 
-from maplek.nodes import build_nodes
-from maplek.runtime import shutdown_nodes
-from screw_app.config import load_config
+from Realization.ManagingSystem.startup import build_nodes
+from Realization.ManagingSystem.runtime import shutdown_nodes
+from Resources.config import load_config
 
 
 def main():

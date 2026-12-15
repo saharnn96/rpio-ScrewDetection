@@ -23,15 +23,15 @@ from rpclpy.node import Node
 
 from Realization.ManagedSystem.Nodes.ScrewDetectionCore.ScrewDetectionCore import ScrewDetectionCore
 from Realization.ManagedSystem.Nodes.ScrewDetectionCore.services import CoreServer
-from maplek import correlation as corr
-from maplek import messages as m
-from maplek.bindings.roles import ADAPTATION_CONFIG_KEY, INPUT_CONFIG_KEY, ROLE_CONFIG_KEYS
-from maplek.bindings.roles import Analysis, Execute, Legitimate, Monitor, Plan
-from maplek.nodes import build_nodes
-from screw_app.bridge import RobotBridge
-from screw_app.config import load_config
-from screw_app.sensor import SensorPublisher
-from screw_app.simulation import validate_simulation_profile
+from Realization.ManagingSystem import correlation as corr
+from Realization.ManagingSystem.Messages import messages as m
+from Realization.ManagingSystem.Bindings.roles import ADAPTATION_CONFIG_KEY, INPUT_CONFIG_KEY, ROLE_CONFIG_KEYS
+from Realization.ManagingSystem.Bindings.roles import Analysis, Execute, Legitimate, Monitor, Plan
+from Realization.ManagingSystem.startup import build_nodes
+from Resources.bridge import RobotBridge
+from Resources.config import load_config
+from Resources.sensor import SensorPublisher
+from Resources.simulation import validate_simulation_profile
 
 TOPICS = ("sensor_data_received", "observation_recorded", "detection_completed",
           "anomaly_detected", "cycle_completed", "plan_generated", "plan_rejected",

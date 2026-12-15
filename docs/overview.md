@@ -16,7 +16,7 @@ reference.
 ## Where to make changes
 
 [RoboArch](roboarch.rst) → [RoboChart](robochart.rst) → [AADL](aadl.rst)
-→ **generated Python** in `src/maplek/bindings/`. Regenerating replaces
+→ **generated Python** in `src/Realization/ManagingSystem/Bindings/`. Regenerating replaces
 the files in this directory. The handwritten callbacks live in the RPIO node folders.
 
 | Change | Edit |
@@ -24,10 +24,10 @@ the files in this directory. The handwritten callbacks live in the RPIO node fol
 | Components, ports and connections | `models/roboarch/` |
 | Triggers, guards and publications | The callback refinements in `models/roboarch/components/*.rct` |
 | What a callback does with its inputs | The role module in `src/Realization/ManagingSystem/Nodes/` |
-| Shared Knowledge records | `src/maplek/messages.py` and the corresponding model types |
-| Transport, logging, QoS and policy values | `src/maplek/config.yaml` |
-| Detection, coordinates or hardware access | `src/Realization/ManagedSystem/Nodes/ScrewDetectionCore/ScrewDetectionCore.py` and `src/detection/adapters/` |
-| Sensor ticks or pendant XML-RPC calls | `src/screw_app/sensor.py` or `src/screw_app/bridge.py` |
+| Shared Knowledge records | `src/Realization/ManagingSystem/Messages/messages.py` and the corresponding model types |
+| Transport, logging, QoS and policy values | `src/Realization/ManagingSystem/config.yaml` |
+| Detection, coordinates or hardware access | `src/Realization/ManagedSystem/Nodes/ScrewDetectionCore/ScrewDetectionCore.py` and `src/Realization/ManagedSystem/Adapters/` |
+| Sensor ticks or pendant XML-RPC calls | `src/Resources/sensor.py` or `src/Resources/bridge.py` |
 
 For example, the generated `build_roles()` subscribes `Analysis.analysis`
 to `observation_recorded`. The handwritten callback requests detection
@@ -35,7 +35,7 @@ through rpclpy, writes `Detections` to Knowledge and publishes
 `detection_completed`. It passes the window statistics and policy values
 to the generated `evaluate_window()` guard to decide whether to start planning.
 
-The three entry points in `src/screw_app/` select the adapters.
+The three entry points in `src/Resources/` select the adapters.
 `simulation.py` uses simulated hardware, `lightbox_main.py` uses a real camera
 with a simulated robot, and `real_main.py` serves the robot pendant.
 For a pendant error, look up its `[rpc:xxxxxxxx]` ID in `xmlrpc_errors.log`.
@@ -87,7 +87,7 @@ Change the box lighting by hand mid-run to trigger the adaptation.
    * the hand-eye calibration
      (`screw_detection/python/camera_robot_calibration/screwdriver_tcp/CalibData/`),
    * the model weights.
-3. **Configure** `src/detection/config.yaml`: set `robot_ip`, check
+3. **Configure** `src/Realization/ManagedSystem/config.yaml`: set `robot_ip`, check
    `xmlrpc_port`, and point `detector.model_paths` ids 1 and 2 at your two
    lighting-calibrated closeup `.pt` files (the in-code defaults are
    fixture-weight stand-ins).
@@ -154,7 +154,7 @@ only when its nodes carry an `Observation_Config`; the default simulation is not
 
 ## Simulation notes
 
-The sim adapters (`src/detection/adapters/sim.py`) satisfy the same
+The sim adapters (`src/Realization/ManagedSystem/Adapters/sim.py`) satisfy the same
 interfaces as the real ones. `SimulatedCamera` renders a synthetic scene
 whose background dims after tick 12 — that brightness swing is the "lighting
 change" driving the adaptation. `SimulatedDetector` computes screw entropy
@@ -191,10 +191,10 @@ delivery. The sensor waits for the matching cycle and adaptation events.
 Knowledge is the shared rpclpy store. Monitor seeds it at startup. The
 five nodes use `read_knowledge()` and `write_knowledge()` for records such
 as `FrameRef`, `CandidateModel` and `ActionCommand`. The generated port
-table in `src/maplek/bindings/wiring.py` lists each role's inputs and outputs.
+table in `src/Realization/ManagingSystem/Bindings/wiring.py` lists each role's inputs and outputs.
 
 The adaptation parameters each node uses (window, threshold, candidate id,
-budget) come from `Adaptation_Config` in `src/maplek/config.yaml`,
+budget) come from `Adaptation_Config` in `src/Realization/ManagingSystem/config.yaml`,
 applied by `build_nodes()`.
 
 ---
@@ -203,7 +203,7 @@ applied by `build_nodes()`.
 
 | # | Task | Files to touch |
 |---|---|---|
-| 1 | Point ids 1/2 at the real closeup weights (in-code defaults are fixture stand-ins) | `src/detection/config.yaml` |
-| 2 | Segmentation model (screen/screen_frame obj_types) not ported — those pendant calls raise a Fault | `src/detection/adapters/real.py`, `core.py` |
-| 3 | Brightness-variant closeup models + auto-exposure from the original are not ported | `src/detection/adapters/real.py` |
+| 1 | Point ids 1/2 at the real closeup weights (in-code defaults are fixture stand-ins) | `src/Realization/ManagedSystem/config.yaml` |
+| 2 | Segmentation model (screen/screen_frame obj_types) not ported — those pendant calls raise a Fault | `src/Realization/ManagedSystem/Adapters/real.py`, `core.py` |
+| 3 | Brightness-variant closeup models + auto-exposure from the original are not ported | `src/Realization/ManagedSystem/Adapters/real.py` |
 | 4 | (Optional) smarter Plan policy with more than one candidate model | `src/Realization/ManagingSystem/Nodes/Plan/Plan.py` |

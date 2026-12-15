@@ -6,12 +6,12 @@ import json
 from pathlib import Path
 
 from docs.tools.trace_journal import trace_trial
-from maplek.bindings import events, services
-from maplek.bindings.roles import ADAPTATION_CONFIG_KEY, INPUT_CONFIG_KEY
-from maplek.observation_trial import ObservedTrial, driver_config, fresh_namespace, trial_config
-from maplek.transport import service_topic
-from screw_app import simulation
-from screw_app.config import load_config
+from Realization.ManagingSystem.Bindings import events, services
+from Realization.ManagingSystem.Bindings.roles import ADAPTATION_CONFIG_KEY, INPUT_CONFIG_KEY
+from Realization.ManagingSystem.observation_trial import ObservedTrial, driver_config, fresh_namespace, trial_config
+from Realization.ManagingSystem.transport import service_topic
+from Resources import simulation
+from Resources.config import load_config
 
 
 CASES = ("no_candidate", "retry", "redelivery")

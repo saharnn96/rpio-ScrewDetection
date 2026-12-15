@@ -48,7 +48,7 @@ From the repository root, run::
 
 This command transforms both RoboChart models, reloads the refined AADL,
 checks it against the reference, and writes the Python bindings to
-``src/maplek/bindings/``. Omit ``--write-python`` to check the generated
+``src/Realization/ManagingSystem/Bindings/``. Omit ``--write-python`` to check the generated
 files for drift without changing them.
 
 The deployment refinement connects the required operations to their
@@ -70,8 +70,8 @@ maps to ``Analysis.analysis`` in ``src/Realization/ManagingSystem/Nodes/Analysis
 the triggers. Keep subscription registration in the generated builder.
 
 1. Generated ``roles.build_roles()`` constructs the nodes in model order and
-   subscribes their bound callbacks through ``maplek.runtime.subscribe()``.
-2. Handwritten ``maplek.nodes.build_nodes()`` applies the configured policy
+   subscribes their bound callbacks through ``Realization.ManagingSystem.runtime.subscribe()``.
+2. Handwritten ``Realization.ManagingSystem.startup.build_nodes()`` applies the configured policy
    and starts the nodes once all subscriptions are ready.
 3. Each callback reads and writes Knowledge through rpclpy, supplies inputs
    to the generated functions in ``guards.py`` and publishes the selected
@@ -86,10 +86,10 @@ Deployment settings
 
 The five MAPLE-K roles and RobotBridge get their event and Knowledge inputs
 and outputs from their AADL ports. Edit the model to change these ports.
-Edit ``src/maplek/config.yaml`` for transport, logging, observation, adaptation
+Edit ``src/Realization/ManagingSystem/config.yaml`` for transport, logging, observation, adaptation
 and QoS settings. Generation leaves this file untouched.
-``screw_app.config.load_config()`` passes ``QoS_Config`` to the generated
-``build_wiring(qos)`` in ``bindings/wiring.py``. The generator emits one call per
+``Resources.config.load_config()`` passes ``QoS_Config`` to the generated
+``build_wiring(qos)`` in ``Bindings/wiring.py``. The generator emits one call per
 rpclpy group with the AADL ports in model order. For example,
 ``monitor("knowledgeOut", _FRAME_REF, _ACTIVE_MODEL)`` adds two Knowledge
 outputs. A call with just the group name creates an empty group.
@@ -157,10 +157,11 @@ environment active. Choose an empty output directory to protect local edits.
 
 The export follows the `RPIO node template <https://github.com/INTO-CPS-Association/rpio/blob/a08d5cdc083aa62aecfef5c6f5349003fd7a69a6/rpio/transformations/templates/swc_py.template>`_.
 Each folder under ``Realization/ManagingSystem/Nodes`` contains a role module
-and its resolved ``config.yaml``. The module marks the handwritten callback
+and its resolved ``config.yaml``. Shared policy, observation and bridge settings
+are saved in ``Realization/ManagingSystem/config.yaml``.
+The module marks the handwritten callback
 bodies and registers the triggers from the checked AADL traces.
 
 The launcher starts the five managing nodes. It needs the installed project
-for shared messages, adaptation policy and the pinned rpclpy runtime.
-Run Redis and the managed system separately. The normal simulator and
-the default model generator keep their existing layout.
+for shared messages, runtime helpers and the pinned rpclpy runtime.
+Run Redis and the managed system separately.

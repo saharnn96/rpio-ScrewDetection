@@ -9,8 +9,8 @@ from uuid import uuid4
 
 from rpclpy.node import Node
 
-from maplek.transport import service_topic
-from maplek.correlation import identity
+from Realization.ManagingSystem.transport import service_topic
+from Realization.ManagingSystem.correlation import identity
 
 
 def safe_callback(fn):

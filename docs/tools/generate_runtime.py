@@ -182,7 +182,7 @@ def render_wiring(header, wiring):
         ])
 
     return "\n".join([
-        header, "from maplek.bindings import events", "",
+        header, "from Realization.ManagingSystem.Bindings import events", "",
         "# Shared rpclpy properties. Each deployment adds QoS to a fresh copy.",
         *(f"{symbol} = {entry}" for symbol, entry in sorted(definitions.items())),
         "", "",
@@ -224,7 +224,7 @@ def render_runtime(packages):
     wiring = {}
     input_roles = set()
     bindings = []
-    guards = [header, "from maplek.bindings import events"]
+    guards = [header, "from Realization.ManagingSystem.Bindings import events"]
     guard_names = set()
     system = by_name["ScrewDetection"].public_types["ScrewDetection"]
     events = {name for name, feature in system.features.items()
@@ -284,8 +284,8 @@ def render_runtime(packages):
     roles = tuple(wiring)
     files["roles.py"] = "\n".join([
         header, "from uuid import uuid4", "",
-        "from maplek.bindings import events",
-        "from maplek.runtime import shutdown_nodes, subscribe",
+        "from Realization.ManagingSystem.Bindings import events",
+        "from Realization.ManagingSystem.runtime import shutdown_nodes, subscribe",
         "", "# Handwritten rpclpy nodes in model order.",
         *(f"from {role_module(role)} import {role}" for role in roles),
         "",

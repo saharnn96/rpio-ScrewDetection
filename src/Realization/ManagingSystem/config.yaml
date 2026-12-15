@@ -1,13 +1,13 @@
 # ============================================================
 # MANAGING SYSTEM config - MAPLE-K deployment settings.
 #
-# The model supplies event and Knowledge ports in bindings/wiring.py.
+# The model supplies event and Knowledge ports in Bindings/wiring.py.
 #
 # All hosts are 127.0.0.1 on purpose: "localhost" resolves to ::1 first on
 # Windows and stalls ~21s per connection when redis only listens on IPv4.
 #
 # Managed-system deployment facts (robot IP, ports, model paths, camera) live
-# in detection/config.yaml, NOT here.
+# in Realization/ManagedSystem/config.yaml, NOT here.
 # ============================================================
 
 # Per-port overrides go under QoS_Config by node, port group and name.
@@ -29,7 +29,7 @@ Adaptation_Config:
 
 # Observation journal (rpio_observation, classic reference journal). This is the
 # template of one observed trial, not a node setting: an observed trial
-# (maplek/observation_trial.py) copies it into every node section with
+# (Realization/ManagingSystem/observation_trial.py) copies it into every node section with
 # a fresh `namespace` (role and producer default to the node class name).
 # Nodes built from this file directly are not observed. The value types of the
 # Knowledge keys and messages are declared in observation_schema.json, which
@@ -37,7 +37,7 @@ Adaptation_Config:
 Observation_Config:
   loop: [screw_detection]
 
-# All nodes in bindings/wiring.py inherit these settings.
+# All nodes in Bindings/wiring.py inherit these settings.
 # Override individual values at the top level, for example
 # Monitor_Config:
 #   Logger_Config:

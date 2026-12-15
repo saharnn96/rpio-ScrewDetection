@@ -3,7 +3,7 @@
 One real simulation trial (the sensor, the five nodes and the simulated
 managed system) feeds many checks of the journal it dumps: record shapes,
 external version references, the journal vocabulary, the application values against
-``maplek/observation_schema.json``, and agreement between the memory
+``Realization/ManagingSystem/observation_schema.json``, and agreement between the memory
 and the Redis deployment. A real Redis server is used when
 ``SD_TEST_REDIS=host:port`` names one; those tests are skipped, saying so,
 otherwise.
@@ -28,14 +28,14 @@ sys.path.insert(0, str(ROOT))
 from Realization.ManagedSystem.Nodes.ScrewDetectionCore.services import CoreServer
 from docs.tools.simulator_coverage import run_case
 from docs.tools.trace_journal import trace_records, trace_trial
-from maplek import messages as m  # noqa: E402
-from maplek.observation_trial import (  # noqa: E402
+from Realization.ManagingSystem.Messages import messages as m  # noqa: E402
+from Realization.ManagingSystem.observation_trial import (  # noqa: E402
     ObservedTrial, TrialFailed, TrialRecord, driver_config, fresh_namespace, ordered_records, trial_config)
 from rpio_observation import dump  # noqa: E402
-from screw_app import simulation  # noqa: E402
-from screw_app.config import load_config
+from Resources import simulation  # noqa: E402
+from Resources.config import load_config
 
-SCHEMA = json.loads((ROOT / "src" / "maplek" / "observation_schema.json").read_text())
+SCHEMA = json.loads((ROOT / "src" / "Realization" / "ManagingSystem" / "observation_schema.json").read_text())
 KNOWLEDGE = {cls.name: cls for cls in vars(m).values()
              if isinstance(cls, type) and hasattr(cls, "name")}
 REDIS = os.environ.get("SD_TEST_REDIS")
@@ -229,7 +229,7 @@ class SchemaTests(unittest.TestCase):
         observation = trial["Plan_Config"]["Observation_Config"]
         self.assertEqual({k:v for k,v in observation.items() if k != "codec"},
                          {"loop": ["screw_detection"], "namespace": "ns"})
-        from maplek.observation_codec import ClassicCodec
+        from Realization.ManagingSystem.observation_codec import ClassicCodec
         self.assertIsInstance(observation["codec"], ClassicCodec)
         with self.assertRaises(ValueError):
             trial_config({"Observation_Config": {"limits": {}}}, namespace="ns")

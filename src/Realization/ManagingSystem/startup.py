@@ -1,6 +1,6 @@
 """Start the MAPLE-K nodes with the deployment's adaptation policy.
 
-The generated ``maplek.bindings.roles.build_roles`` constructs the nodes
+The generated ``Realization.ManagingSystem.Bindings.roles.build_roles`` constructs the nodes
 and subscribes their handwritten callbacks. This module starts them only
 after every subscription and policy setting is in place.
 """
@@ -17,9 +17,9 @@ os.environ.setdefault("REDIS_HOST", "127.0.0.1")
 
 from rpclpy.DashboardApp import run_dashboard
 
-from maplek.bindings.roles import ADAPTATION_CONFIG_KEY, build_roles
-from maplek.policy import DEFAULT_ADAPTATION
-from maplek.runtime import shutdown_nodes
+from Realization.ManagingSystem.Bindings.roles import ADAPTATION_CONFIG_KEY, build_roles
+from Realization.ManagingSystem.policy import DEFAULT_ADAPTATION
+from Realization.ManagingSystem.runtime import shutdown_nodes
 
 
 def start_dashboard(**kwargs):
@@ -54,11 +54,11 @@ def build_nodes(config, *, only=None, run_id=None, role_builder=build_roles, **n
     For a split deployment, pass the same `run_id` to each process.
     The optional RPIO launcher supplies its exported nodes through `role_builder`.
 
-    `config` is the managing-system config from screw_app.config.load_config():
+    `config` is the managing-system config from Resources.config.load_config():
     per-node sections plus the `Adaptation_Config` policy block, which is
     applied over DEFAULT_ADAPTATION onto the nodes that use each value.
     A node is observed when its own section carries `Observation_Config`
-    (see maplek/observation_trial.py, which also creates the run
+    (see Realization/ManagingSystem/observation_trial.py, which also creates the run
     before this constructs the Monitor). `node_options` go to every node
     constructor, e.g. the shared `observation_backend` of a local trial.
     Every node is constructed and registered before any starts, so no event

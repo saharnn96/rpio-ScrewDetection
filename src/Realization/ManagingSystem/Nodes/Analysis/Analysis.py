@@ -5,14 +5,14 @@ from rpio_observation.outcomes import Anomaly, Nominal
 from rpclpy.node import Node
 from rpclpy.utils import timeit_callback
 
-from maplek import correlation as corr
-from maplek.bindings import events, guards, services
-from maplek.messages import (
+from Realization.ManagingSystem import correlation as corr
+from Realization.ManagingSystem.Bindings import events, guards, services
+from Realization.ManagingSystem.Messages.messages import (
     ActiveModel, Detections, EntropyHistory, FrameRef, InPlanning, ReplanningCounter,
     RunningAvgEntropy,
 )
-from maplek.policy import DEFAULT_ADAPTATION
-from maplek.runtime import ServiceClient, safe_callback
+from Realization.ManagingSystem.policy import DEFAULT_ADAPTATION
+from Realization.ManagingSystem.runtime import ServiceClient, safe_callback
 
 
 class Analysis(Node):

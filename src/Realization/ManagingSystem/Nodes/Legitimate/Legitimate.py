@@ -3,13 +3,13 @@ from rpio_observation.outcomes import Aborted, Accepted, BudgetExhausted, Reject
 from rpclpy.node import Node
 from rpclpy.utils import timeit_callback
 
-from maplek import correlation as corr
-from maplek.bindings import events, guards, services
-from maplek.messages import (
+from Realization.ManagingSystem import correlation as corr
+from Realization.ManagingSystem.Bindings import events, guards, services
+from Realization.ManagingSystem.Messages.messages import (
     CandidateModel, EntropyHistory, InPlanning, LegitResult, ReplanningCounter, RunningAvgEntropy,
 )
-from maplek.policy import DEFAULT_ADAPTATION
-from maplek.runtime import ServiceClient, safe_callback
+from Realization.ManagingSystem.policy import DEFAULT_ADAPTATION
+from Realization.ManagingSystem.runtime import ServiceClient, safe_callback
 
 
 class Legitimate(Node):

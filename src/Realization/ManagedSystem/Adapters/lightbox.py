@@ -31,17 +31,17 @@ import os
 
 import numpy as np
 
-from detection.adapters.camera import RealSenseCamera as LightboxCamera
+from Realization.ManagedSystem.Adapters.camera import RealSenseCamera as LightboxCamera
 from Realization.ManagedSystem.Nodes.ScrewDetectionCore.ScrewDetectionCore import (
     DetectionResult, DetectionClasses, filter_detections_within_holders,
 )
 
-# Repo root (this file lives at detection/adapters/lightbox.py). The box
+# Repo root (this file lives at Realization/ManagedSystem/Adapters/lightbox.py). The box
 # model weights are resolved against this so the scripts work no matter what
 # CWD they are launched from.
 from pathlib import Path
 
-_source_root = Path(__file__).resolve().parents[2]
+_source_root = Path(__file__).resolve().parents[3]
 _REPO_ROOT = str(_source_root.parent if _source_root.name == "src" else Path.cwd())
 _DETECTION_MODEL_DIR = os.path.join(
     _REPO_ROOT, "screw_detection", "detection_model"
@@ -165,7 +165,7 @@ class LightboxDetector:
         # Probe the imports here; the patched-fork check can only happen at
         # the first detect(), which drops to the plain path if it fails.
         try:
-            from detection.uq import run_uq  # noqa: F401
+            from Realization.ManagedSystem.uq import run_uq  # noqa: F401
             self._uq_available = True
         except ImportError as exc:
             self._uq_available = False
@@ -259,7 +259,7 @@ class LightboxDetector:
     def _detect_uq(self, image, model_id):
         """MC-dropout UQ pass (T stochastic predictions + WBF clustering).
         Needs the patched ultralytics; raises AttributeError on stock."""
-        from detection.uq import run_uq
+        from Realization.ManagedSystem.uq import run_uq
 
         uq_preds = run_uq(self._models[model_id], image, T=self.T,
                           uq_method="mc_dropout", uq_config=self.uq_config)
@@ -353,5 +353,5 @@ def build_lightbox_detector(model_id=1, allow_sim_fallback=True, **detector_kwar
         print("For real detection on the box: pip install ultralytics torch "
               "torchmetrics deepluq")
         print("=" * 70)
-        from detection.adapters.sim import SimulatedDetector
+        from Realization.ManagedSystem.Adapters.sim import SimulatedDetector
         return SimulatedDetector(model_id=model_id)

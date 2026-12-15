@@ -2,9 +2,9 @@
 from contextlib import ExitStack
 
 from Realization.ManagedSystem.Nodes.ScrewDetectionCore.services import CoreServer
-from maplek.bindings.roles import INPUT_CONFIG_KEY
-from maplek.nodes import build_nodes, start_dashboard
-from screw_app.sensor import SensorPublisher
+from Realization.ManagingSystem.Bindings.roles import INPUT_CONFIG_KEY
+from Realization.ManagingSystem.startup import build_nodes, start_dashboard
+from Resources.sensor import SensorPublisher
 
 
 def start_core(resources: ExitStack, core, config):

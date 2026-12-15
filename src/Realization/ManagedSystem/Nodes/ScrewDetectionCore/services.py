@@ -5,8 +5,8 @@ from threading import RLock
 
 from rpclpy.CommunicationManager import CommunicationManager
 
-from maplek.bindings import services
-from maplek.transport import service_topic
+from Realization.ManagingSystem.Bindings import services
+from Realization.ManagingSystem.transport import service_topic
 
 
 class CoreServer:

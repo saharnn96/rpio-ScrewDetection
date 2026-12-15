@@ -82,7 +82,7 @@ def get_camera():
                          "run `pip install pyrealsense2` on the box machine")
         raise SkipCheck(_camera_error)
 
-    from detection.adapters.lightbox import LightboxCamera
+    from Realization.ManagedSystem.Adapters.lightbox import LightboxCamera
     try:
         _camera = LightboxCamera(width=1280, height=720, exposure_us=2500)
     except Exception as exc:

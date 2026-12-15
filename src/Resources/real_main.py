@@ -3,10 +3,10 @@
 Wires the MANAGED system (real adapters + core) to the MANAGING system
 (MAPLE-K nodes) and serves the UR pendant through the XML-RPC bridge:
 
-    maplek/   the five MAPLE-K Nodes + adaptation policy
-                       (maplek/config.yaml and maplek/bindings/wiring.py)
-    detection/    ScrewDetectionCore + RealCamera/RealRTDE/RealDetector
-                       (detection/config.yaml: robot IP, ports, models)
+    Realization/ManagingSystem/   the five MAPLE-K Nodes + adaptation policy
+                       (Realization/ManagingSystem/config.yaml and Realization/ManagingSystem/Bindings/wiring.py)
+    Realization/ManagedSystem/    ScrewDetectionCore + RealCamera/RealRTDE/RealDetector
+                       (Realization/ManagedSystem/config.yaml: robot IP, ports, models)
     bridge.py          pendant XML-RPC contract on port 50000, mapping the
                        synchronous UR calls onto the async event bus
 
@@ -20,15 +20,15 @@ import logging
 import os
 
 from Realization.ManagedSystem.Nodes.ScrewDetectionCore.ScrewDetectionCore import ScrewDetectionCore
-from screw_app.bridge import RobotBridge, build_server
-from screw_app.config import load_config
+from Resources.bridge import RobotBridge, build_server
+from Resources.config import load_config
 from Resources.deployment import start_deployment
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 if not os.path.isfile(os.path.join(_HERE, "pyproject.toml")):
     _HERE = os.getcwd()
 
-# Fallback when detection/config.yaml is absent - same layout the
+# Fallback when Realization/ManagedSystem/config.yaml is absent - same layout the
 # original code used.
 DEFAULT_CALIB_FOLDER = os.path.join(
     _HERE, "screw_detection", "python", "camera_robot_calibration",
@@ -42,11 +42,11 @@ def main():
     print("Screw-detection MAPLE-K (real hardware)  (rpclpy + redis)")
     print("=" * 78)
 
-    managed_cfg = load_config("detection")
+    managed_cfg = load_config("Realization.ManagedSystem")
     managing_cfg = load_config()
 
     # --- MANAGED system: real adapters + core ------------------------------
-    from detection.adapters.real import RealCamera, RealRTDE, RealDetector
+    from Realization.ManagedSystem.Adapters.real import RealCamera, RealRTDE, RealDetector
     cam_cfg = managed_cfg.get("camera") or {}
     with ExitStack() as resources:
         camera = RealCamera(width=cam_cfg.get("width", 1280),

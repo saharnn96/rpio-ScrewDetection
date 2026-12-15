@@ -3,14 +3,14 @@
 These wrap the same libraries the original `python/screwSegmentation.py` uses:
   * pyrealsense2       (color+depth camera stream)
   * RDTEReceive.RTDEReceive  (UR robot telemetry)
-  * ultralytics.YOLO + detection.uq.run_uq  (detector + MC-dropout UQ)
+  * ultralytics.YOLO + Realization.ManagedSystem.uq.run_uq  (detector + MC-dropout UQ)
 
 All heavy imports are done lazily inside `__init__` / `detect`, so this module
 imports cleanly on a machine that only has the sim libraries. Real deployment
 needs the hardware dependencies listed in docs/overview.md.
 
 TODO for the field:
-  * Point `detector.model_paths` in `detection/config.yaml` at the
+  * Point `detector.model_paths` in `Realization/ManagedSystem/config.yaml` at the
     robot-local closeup weights (`RealDetector.MODEL_PATHS` holds stand-ins).
   * The interfaces here must match those documented in `Realization/ManagedSystem/Nodes/ScrewDetectionCore/ScrewDetectionCore.py`.
 """
@@ -20,18 +20,18 @@ import sys
 
 import numpy as np
 
-from detection.adapters.camera import RealSenseCamera as RealCamera
+from Realization.ManagedSystem.Adapters.camera import RealSenseCamera as RealCamera
 from Realization.ManagedSystem.Nodes.ScrewDetectionCore.ScrewDetectionCore import (
     DetectionResult, DetectionClasses, filter_detections_within_holders,
 )
 
-# Repo root (this file lives at detection/adapters/real.py). Everything
+# Repo root (this file lives at Realization/ManagedSystem/Adapters/real.py). Everything
 # the real adapters load - vendored RDTEReceive config, model weights - is
 # resolved against this so `real_main.py` works no matter what CWD the UR
 # controller launches it from.
 from pathlib import Path
 
-_source_root = Path(__file__).resolve().parents[2]
+_source_root = Path(__file__).resolve().parents[3]
 _REPO_ROOT = str(_source_root.parent if _source_root.name == "src" else Path.cwd())
 
 # The vendored RDTEReceive package these adapters wrap lives under
@@ -136,7 +136,7 @@ class RealDetector:
 
     def __init__(self, model_id=1, T=10, uq_config=(0.05,), model_paths=None):
         """`model_paths` optionally overrides MODEL_PATHS entries (dict of
-        model_id -> weights path, e.g. from detection/config.yaml);
+        model_id -> weights path, e.g. from Realization/ManagedSystem/config.yaml);
         relative paths are resolved against the repo root."""
         from ultralytics import YOLO
 
@@ -175,7 +175,7 @@ class RealDetector:
             raise ValueError(f"Unknown model_id={model_id}")
 
         # Lazy import so this module works without deepluq installed.
-        from detection.uq import run_uq
+        from Realization.ManagedSystem.uq import run_uq
 
         model = self._models[model_id]
         uq_preds = run_uq(model, image, T=self.T,

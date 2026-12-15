@@ -4,12 +4,12 @@ from importlib.resources import files
 import yaml
 from mergedeep import merge
 
-from maplek.bindings.wiring import build_wiring
+from Realization.ManagingSystem.Bindings.wiring import build_wiring
 
 SafeLoader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
 
 
-def load_config(package="maplek"):
+def load_config(package="Realization.ManagingSystem"):
     """Read a fresh configuration for the managing or managed system."""
     path = files(package).joinpath("config.yaml")
     try:
@@ -20,7 +20,7 @@ def load_config(package="maplek"):
         print(f"({package}/config.yaml not loaded: {exc})")
         return {}
 
-    if package != "maplek":
+    if package != "Realization.ManagingSystem":
         return config
 
     defaults = config.pop("Node_Defaults", {})

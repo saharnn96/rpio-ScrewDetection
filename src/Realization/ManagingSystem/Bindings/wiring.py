@@ -1,5 +1,5 @@
 """Generated from AADL by docs/tools/check_robochart.py --write-python. Do not edit."""
-from maplek.bindings import events
+from Realization.ManagingSystem.Bindings import events
 
 # Shared rpclpy properties. Each deployment adds QoS to a fresh copy.
 _ACTION_COMMAND = {'type': 'data', 'name': 'ActionCommand', 'class': 'ActionCommand', 'topic': '/action_command'}

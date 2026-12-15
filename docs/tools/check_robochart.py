@@ -200,7 +200,7 @@ def main():
     files, traces = render_runtime(actual)
     for name, text in traces.items():
         (refined / name).write_text(text, encoding="utf-8", newline="\n")
-    bindings = ROOT / "src/maplek/bindings"
+    bindings = ROOT / "src/Realization/ManagingSystem/Bindings"
     if args.write_python:
         bindings.mkdir(exist_ok=True)
         for name, text in files.items():

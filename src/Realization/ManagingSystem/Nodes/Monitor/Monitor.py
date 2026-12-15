@@ -7,12 +7,12 @@ from rpio_observation.outcomes import Monitored
 from rpclpy.node import Node
 from rpclpy.utils import timeit_callback
 
-from maplek import correlation as corr
-from maplek.bindings import events, services
-from maplek.messages import (
+from Realization.ManagingSystem import correlation as corr
+from Realization.ManagingSystem.Bindings import events, services
+from Realization.ManagingSystem.Messages.messages import (
     ActiveModel, EntropyHistory, FrameRef, InPlanning, ReplanningCounter, RunningAvgEntropy,
 )
-from maplek.runtime import ServiceClient, safe_callback
+from Realization.ManagingSystem.runtime import ServiceClient, safe_callback
 
 
 class Monitor(Node):

@@ -3,15 +3,15 @@
 Wires the MANAGED system with SIMULATED adapters to the MANAGING system
 (MAPLE-K nodes) and drives the loop with timed ticks:
 
-    maplek/   the five MAPLE-K Nodes + adaptation policy
-    detection/    ScrewDetectionCore + Simulated{Camera,RTDE,Detector}
+    Realization/ManagingSystem/   the five MAPLE-K Nodes + adaptation policy
+    Realization/ManagedSystem/    ScrewDetectionCore + Simulated{Camera,RTDE,Detector}
 
 Run:    uv run screw-detection-sim                     (unobserved; redis + dashboard)
         uv run screw-detection-sim --observe OUT       (observed classic reference-journal trial, in-process)
         uv run screw-detection-sim --observe OUT --redis 127.0.0.1:6379
 
 The observed form runs the same loop as one observation-journal trial
-(maplek/observation_trial.py): the run is created before the nodes
+(Realization/ManagingSystem/observation_trial.py): the run is created before the nodes
 exist, the sensor waits for correlated cycle and adaptation terminal events,
 and the trial ends with the journal (`simulation.jsonl`) and a trial record in OUT, or fails. Without --redis it uses in-process Knowledge and
 LocalBus; with it, Redis Knowledge and pub/sub. The dashboard is not started
@@ -28,16 +28,16 @@ import os
 import time
 
 from Realization.ManagedSystem.Nodes.ScrewDetectionCore.ScrewDetectionCore import ScrewDetectionCore
-from detection.adapters.sim import (
+from Realization.ManagedSystem.Adapters.sim import (
     SimulatedCamera, SimulatedRTDE, SimulatedDetector,
 )
-from maplek.policy import DEFAULT_ADAPTATION
-from maplek.bindings import events
-from maplek.bindings.roles import ADAPTATION_CONFIG_KEY
-from maplek.messages import ActionCommand, ActiveModel
-from screw_app.config import load_config
+from Realization.ManagingSystem.policy import DEFAULT_ADAPTATION
+from Realization.ManagingSystem.Bindings import events
+from Realization.ManagingSystem.Bindings.roles import ADAPTATION_CONFIG_KEY
+from Realization.ManagingSystem.Messages.messages import ActionCommand, ActiveModel
+from Resources.config import load_config
 from Resources.deployment import start_core, start_deployment
-from screw_app.sensor import SensorPublisher
+from Resources.sensor import SensorPublisher
 
 
 def validate_simulation_profile(config, core):
@@ -65,7 +65,7 @@ def observed_main(out, num_ticks=24, redis=None, on_open=None):
 
     ``on_open(trial)`` is called once the run exists and before the nodes are
     built, so a live checker can be attached to its namespace and epoch."""
-    from maplek.observation_trial import (
+    from Realization.ManagingSystem.observation_trial import (
         ObservedTrial, TrialFailed, driver_config, fresh_namespace, trial_config)
 
     logging.basicConfig(level=logging.WARNING)

@@ -18,9 +18,9 @@ import types
 
 STUDY = Path(__file__).resolve().parents[5]
 from Realization.ManagedSystem.Nodes.ScrewDetectionCore.services import CoreServer
-from maplek.observation_trial import ObservedTrial, driver_config, fresh_namespace, trial_config
-from screw_app.config import load_config
-from screw_app.simulation import SensorPublisher
+from Realization.ManagingSystem.observation_trial import ObservedTrial, driver_config, fresh_namespace, trial_config
+from Resources.config import load_config
+from Resources.simulation import SensorPublisher
 from rpclpy.CommunicationManager import CommunicationManager
 
 NAMES = ('clean', 'identity', 'retry', 'retry_interleaved', 'starvation',

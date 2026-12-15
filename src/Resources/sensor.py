@@ -6,9 +6,9 @@ from uuid import uuid4
 
 from rpclpy.node import Node
 
-from maplek import correlation as corr
-from maplek.bindings import events
-from maplek.bindings.roles import INPUT_CONFIG_KEY
+from Realization.ManagingSystem import correlation as corr
+from Realization.ManagingSystem.Bindings import events
+from Realization.ManagingSystem.Bindings.roles import INPUT_CONFIG_KEY
 
 
 class SensorPublisher(Node):

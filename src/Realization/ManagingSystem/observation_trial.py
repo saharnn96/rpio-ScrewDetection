@@ -31,8 +31,8 @@ from rpio_observation import MemoryJournal, create_run, dump
 from rpio_observation.core import canonical_text
 from rpio_observation.journal import RedisJournal
 
-from maplek.bindings.roles import INPUT_CONFIG_KEY, MODEL_SHA256, ROLE_CONFIG_KEYS, ROLES
-from maplek.transport import service_topic
+from Realization.ManagingSystem.Bindings.roles import INPUT_CONFIG_KEY, MODEL_SHA256, ROLE_CONFIG_KEYS, ROLES
+from Realization.ManagingSystem.transport import service_topic
 
 #: Supported trial deployments (see :func:`trial_config`).
 TRANSPORTS = ("local", "redis-store", "redis")
@@ -59,7 +59,7 @@ def trial_config(config: Mapping[str, Any], *, namespace: str, transport: str = 
     template = dict(config.get("Observation_Config") or {})
     if set(template) - {"role", "loop", "producer"}:
         raise ValueError(f"unexpected Observation_Config keys {sorted(template)}")
-    from maplek.observation_codec import CODEC
+    from Realization.ManagingSystem.observation_codec import CODEC
     observation = {**copy.deepcopy(template), "namespace": namespace, "codec": CODEC}
     out = copy.deepcopy(dict(config))
     out.pop("Observation_Config", None)
@@ -209,7 +209,7 @@ class ObservedTrial:
     # -- nodes -------------------------------------------------------------
     def build(self) -> List[Any]:
         """Construct and start the modelled nodes; refuse a failed or partial start."""
-        from maplek.nodes import build_nodes
+        from Realization.ManagingSystem.startup import build_nodes
 
         try:
             self.nodes = build_nodes(self.config, observation_backend=self.memory)

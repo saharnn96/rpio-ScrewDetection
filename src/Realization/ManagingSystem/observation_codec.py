@@ -8,7 +8,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from maplek.bindings import events
+from Realization.ManagingSystem.Bindings import events
 
 SCHEMA = json.loads(Path(__file__).with_name("observation_schema.json").read_text())
 EVENTS = {

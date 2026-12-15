@@ -7,9 +7,9 @@ from pathlib import Path
 
 import yaml
 
-from maplek.bindings import events, guards, roles, services
-from maplek.bindings.wiring import build_wiring
-from screw_app.config import load_config
+from Realization.ManagingSystem.Bindings import events, guards, roles, services
+from Realization.ManagingSystem.Bindings.wiring import build_wiring
+from Resources.config import load_config
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -97,13 +97,13 @@ def test_event_and_knowledge_ports_match_deployment_configuration():
 
 
 def test_generated_wiring_is_loop_free():
-    source = (ROOT / "src/maplek/bindings/wiring.py").read_text()
+    source = (ROOT / "src/Realization/ManagingSystem/Bindings/wiring.py").read_text()
     loops = (ast.For, ast.AsyncFor, ast.While, ast.comprehension)
     assert not any(isinstance(node, loops) for node in ast.walk(ast.parse(source)))
 
 
 def test_deployment_settings_and_generated_wiring_are_separate():
-    settings = yaml.safe_load((ROOT / "src/maplek/config.yaml").read_text())
+    settings = yaml.safe_load((ROOT / "src/Realization/ManagingSystem/config.yaml").read_text())
     wiring = build_wiring()
     assert set(wiring) == {role + "_Config" for role, _ in node_interfaces(model_packages())}
     for node, groups in wiring.items():
@@ -164,7 +164,7 @@ def test_shared_event_has_independent_properties_per_node_and_deployment():
 
 def test_fast_and_portable_yaml_loaders_agree(monkeypatch):
     config = load_config()
-    monkeypatch.setattr("screw_app.config.SafeLoader", yaml.SafeLoader)
+    monkeypatch.setattr("Resources.config.SafeLoader", yaml.SafeLoader)
     assert load_config() == config
 
 
@@ -185,7 +185,7 @@ def test_nodes_have_independent_deployment_settings():
 
 
 def test_rpio_node_settings_override_defaults_but_respect_deployment(tmp_path, monkeypatch):
-    settings = yaml.safe_load((ROOT / "src/maplek/config.yaml").read_text())
+    settings = yaml.safe_load((ROOT / "src/Realization/ManagingSystem/config.yaml").read_text())
     settings["Monitor_Config"] = {"Logger_Config": {"log_level": "WARNING"}}
     (tmp_path / "config.yaml").write_text(yaml.safe_dump(settings))
     folder = tmp_path / "Monitor"
@@ -193,7 +193,7 @@ def test_rpio_node_settings_override_defaults_but_respect_deployment(tmp_path, m
     (folder / "config.yaml").write_text(yaml.safe_dump({
         "Logger_Config": {"log_level": "DEBUG", "redis": {"channel": "custom"}},
     }))
-    monkeypatch.setattr("screw_app.config.files", lambda package: tmp_path)
+    monkeypatch.setattr("Resources.config.files", lambda package: tmp_path)
     config = load_config()
     logger = config["Monitor_Config"]["Logger_Config"]
     assert logger["log_level"] == "WARNING"
@@ -202,7 +202,7 @@ def test_rpio_node_settings_override_defaults_but_respect_deployment(tmp_path, m
 
 
 def test_deployment_overrides_apply_only_to_selected_nodes_and_ports(tmp_path, monkeypatch):
-    settings = yaml.safe_load((ROOT / "src/maplek/config.yaml").read_text())
+    settings = yaml.safe_load((ROOT / "src/Realization/ManagingSystem/config.yaml").read_text())
     settings["QoS_Config"] = {
         "default": 5,
         "Monitor_Config": {"eventIn": {"sensor_data_received": 7}},
@@ -212,7 +212,7 @@ def test_deployment_overrides_apply_only_to_selected_nodes_and_ports(tmp_path, m
     settings["RobotBridge_Config"] = {"Logger_Config": {"redis": {"channel": "pendant"}}}
     (tmp_path / "config.yaml").write_text(yaml.safe_dump(settings))
     # Only deployment settings are available as resources. Ports come from Python.
-    monkeypatch.setattr("screw_app.config.files", lambda package: tmp_path)
+    monkeypatch.setattr("Resources.config.files", lambda package: tmp_path)
     config = load_config()
     defaults = settings["Node_Defaults"]
     assert config["Monitor_Config"]["Message_Manager_Config"] == {
@@ -235,7 +235,7 @@ def test_managing_nodes_use_their_modelled_core_services():
     assert services.OPERATIONS == provided
     for role, features in node_interfaces(packages):
         if role == "RobotBridge":
-            module = ROOT / "src/screw_app/bridge.py"
+            module = ROOT / "src/Resources/bridge.py"
         else:
             module = ROOT / "src/Realization/ManagingSystem/Nodes" / role / f"{role}.py"
         required = {f["name"] for f in features

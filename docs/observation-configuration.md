@@ -8,15 +8,15 @@ README documents the API); this repository supplies the application side.
 | File | Role |
 |---|---|
 | `src/Realization/ManagingSystem/Nodes/` | One module per MAPLE-K node. Each callback returns an `rpio_observation.outcomes` object and names the Knowledge objects each published event is about. |
-| [`src/maplek/observation_schema.json`](https://github.com/saharnn96/rpio-ScrewDetection/tree/arch/src/maplek/observation_schema.json) | The types of the Knowledge values and messages, in DSRV type syntax. The application codec reads it to encode declared types. |
-| [`src/maplek/observation_codec.py`](https://github.com/saharnn96/rpio-ScrewDetection/tree/arch/src/maplek/observation_codec.py) | Encodes typed Knowledge, triggers and publications on the classic journal; validates named evidence keys. |
-| [`src/maplek/observation_trial.py`](https://github.com/saharnn96/rpio-ScrewDetection/tree/arch/src/maplek/observation_trial.py) | One observed trial: create the run, build the nodes, run a workload, shut down, check failures, dump. |
-| [`simulation.py`](https://github.com/saharnn96/rpio-ScrewDetection/blob/arch/src/screw_app/simulation.py) | `uv run screw-detection-sim --observe OUT [--redis HOST:PORT]` runs the simulated loop as one trial. |
+| [`src/Realization/ManagingSystem/observation_schema.json`](https://github.com/saharnn96/rpio-ScrewDetection/tree/arch/src/Realization/ManagingSystem/observation_schema.json) | The types of the Knowledge values and messages, in DSRV type syntax. The application codec reads it to encode declared types. |
+| [`src/Realization/ManagingSystem/observation_codec.py`](https://github.com/saharnn96/rpio-ScrewDetection/tree/arch/src/Realization/ManagingSystem/observation_codec.py) | Encodes typed Knowledge, triggers and publications on the classic journal; validates named evidence keys. |
+| [`src/Realization/ManagingSystem/observation_trial.py`](https://github.com/saharnn96/rpio-ScrewDetection/tree/arch/src/Realization/ManagingSystem/observation_trial.py) | One observed trial: create the run, build the nodes, run a workload, shut down, check failures, dump. |
+| [`simulation.py`](https://github.com/saharnn96/rpio-ScrewDetection/blob/arch/src/Resources/simulation.py) | `uv run screw-detection-sim --observe OUT [--redis HOST:PORT]` runs the simulated loop as one trial. |
 
 ## Configuration
 
 `Observation_Config` in
-[`src/maplek/config.yaml`](https://github.com/saharnn96/rpio-ScrewDetection/tree/arch/src/maplek/config.yaml) is the
+[`src/Realization/ManagingSystem/config.yaml`](https://github.com/saharnn96/rpio-ScrewDetection/tree/arch/src/Realization/ManagingSystem/config.yaml) is the
 template of a trial, not a node setting. `trial_config()` copies it into every
 node section with a fresh `namespace` and the application codec:
 

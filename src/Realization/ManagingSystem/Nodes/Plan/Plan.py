@@ -5,11 +5,11 @@ from rpio_observation.outcomes import Generated, NoPlan
 from rpclpy.node import Node
 from rpclpy.utils import timeit_callback
 
-from maplek import correlation as corr
-from maplek.bindings import events, guards, services
-from maplek.messages import ActiveModel, CandidateModel, InPlanning, ReplanningCounter
-from maplek.policy import DEFAULT_ADAPTATION
-from maplek.runtime import ServiceClient, safe_callback
+from Realization.ManagingSystem import correlation as corr
+from Realization.ManagingSystem.Bindings import events, guards, services
+from Realization.ManagingSystem.Messages.messages import ActiveModel, CandidateModel, InPlanning, ReplanningCounter
+from Realization.ManagingSystem.policy import DEFAULT_ADAPTATION
+from Realization.ManagingSystem.runtime import ServiceClient, safe_callback
 
 
 class Plan(Node):

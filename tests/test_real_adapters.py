@@ -1,6 +1,6 @@
 """STEP 5 - REAL adapter (field deployment) checks.
 
-Validates `detection/adapters/real.py` + the deployment prerequisites of
+Validates `Realization/ManagedSystem/Adapters/real.py` + the deployment prerequisites of
 `real_main.py`.
 The configuration/parity checks run on any machine; the hardware checks skip
 cleanly when the camera / robot / ML stack is not present, so on the box the
@@ -14,7 +14,7 @@ same script verifies the real thing:
     3. check_model_weights_on_disk   : every MODEL_PATHS/SEG_MODEL_PATHS weight
                                        file exists.
     4. check_original_modules_importable : the vendored RDTEReceive package
-                                       and detection.uq resolve from
+                                       and Realization.ManagedSystem.uq resolve from
                                        the repo root.
     5. check_calibration_data        : the hand-eye npz real_main loads by
                                        default is a valid rigid transform.
@@ -61,7 +61,7 @@ def _get_real_detector():
     _require_module("ultralytics",
                     "pip install ultralytics torch on the box machine")
     if _detector is None:
-        from detection.adapters.real import RealDetector
+        from Realization.ManagedSystem.Adapters.real import RealDetector
         _detector = RealDetector(model_id=1, T=3)
     return _detector
 
@@ -69,7 +69,7 @@ def _get_real_detector():
 def _require_uq_stack():
     """detect() needs run_uq, which pulls in torch/deepluq/torchmetrics."""
     try:
-        import detection.uq  # noqa: F401
+        import Realization.ManagedSystem.uq  # noqa: F401
     except ImportError as exc:
         raise SkipCheck(f"UQ stack unavailable ({exc}) - "
                         "pip install torch torchmetrics deepluq on the box")
@@ -90,7 +90,7 @@ def check_detection_class_order():
 
 def check_detector_static_config():
     """RealDetector settings that must stay in parity with the original."""
-    from detection.adapters.real import RealDetector
+    from Realization.ManagedSystem.Adapters.real import RealDetector
 
     params = inspect.signature(RealDetector.__init__).parameters
     assert params["uq_config"].default == (0.05,), \
@@ -111,7 +111,7 @@ def check_detector_static_config():
 
 def check_model_weights_on_disk():
     """Every bbox + seg model id must point at an existing weights file."""
-    from detection.adapters.real import RealDetector
+    from Realization.ManagedSystem.Adapters.real import RealDetector
     all_paths = {**RealDetector.MODEL_PATHS, **RealDetector.SEG_MODEL_PATHS}
     missing = [f"id {mid}: {path}"
                for mid, path in all_paths.items()
@@ -124,15 +124,15 @@ def check_original_modules_importable():
     """RealRTDE and detect() lazily import vendored modules that live under
     screw_detection/python - importing real_adapters must make them resolvable
     from any CWD."""
-    import detection.adapters.real  # noqa: F401  (installs the sys.path entry)
-    for mod in ("RDTEReceive", "detection.uq"):
+    import Realization.ManagedSystem.Adapters.real  # noqa: F401  (installs the sys.path entry)
+    for mod in ("RDTEReceive", "Realization.ManagedSystem.uq"):
         assert importlib.util.find_spec(mod) is not None, \
             f"{mod} not importable - sys.path shim in adapters/real.py broken?"
 
 
 def check_calibration_data():
     """The default hand-eye calibration must load and be a rigid transform."""
-    from screw_app.real_main import DEFAULT_CALIB_FOLDER
+    from Resources.real_main import DEFAULT_CALIB_FOLDER
     from Realization.ManagedSystem.Nodes.ScrewDetectionCore.ScrewDetectionCore import ScrewDetectionCore
 
     path = os.path.join(DEFAULT_CALIB_FOLDER, "FinalTransforms",
@@ -236,7 +236,7 @@ def check_real_camera():
     """RealCamera color + aligned depth snapshot + exposure roundtrip."""
     _require_module("pyrealsense2",
                     "pip install pyrealsense2 on the box machine")
-    from detection.adapters.real import RealCamera
+    from Realization.ManagedSystem.Adapters.real import RealCamera
     try:
         cam = RealCamera(width=1280, height=720, exposure_us=2500)
     except Exception as exc:
@@ -271,7 +271,7 @@ def check_real_rtde():
         raise SkipCheck(f"no robot reachable at {ROBOT_IP}:{RTDE_PORT} ({exc}) "
                         "- set ROBOT_IP or connect the UR robot")
 
-    from detection.adapters.real import RealRTDE
+    from Realization.ManagedSystem.Adapters.real import RealRTDE
     rtde = RealRTDE(robot_ip=ROBOT_IP)
     pose = rtde.get_tcp_pose()
     assert set(pose) == {"x", "y", "z", "rx", "ry", "rz"}, f"bad pose: {pose}"

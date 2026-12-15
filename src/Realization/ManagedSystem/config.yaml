@@ -1,7 +1,7 @@
 # ============================================================
 # MANAGED SYSTEM config - deployment/hardware facts for the real setup.
 # Read by real_main.py. Adaptation policy (thresholds, windows, candidate
-# model) does NOT belong here - see maplek/config.yaml.
+# model) does NOT belong here - see Realization/ManagingSystem/config.yaml.
 #
 # Relative paths are resolved against the repo root.
 # ============================================================

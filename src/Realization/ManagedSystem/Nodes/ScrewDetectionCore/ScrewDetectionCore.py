@@ -1,7 +1,7 @@
 """MANAGED SYSTEM core - hardware-agnostic screw-detection primitives.
 
 `ScrewDetectionCore` is the managed system's application layer AND its
-touchpoint surface for the managing system (MAPLE-K, `maplek/`)::
+touchpoint surface for the managing system (MAPLE-K, `Realization/ManagingSystem/`)::
 
     PROBES     capture(), get_tcp_pose(), resolve_model_id(), detect(),
                is_adaptive(), adaptive_model_ids(), score_window()
@@ -10,12 +10,12 @@ touchpoint surface for the managing system (MAPLE-K, `maplek/`)::
 The rpclpy service provider holds the core instance. It uses the managed
 system's adapters to carry out requests from the five MAPLE-K roles. All
 hardware access is funnelled through the injected adapters
-(`detection/adapters/`: sim | real | lightbox) that satisfy the
+(`Realization/ManagedSystem/Adapters/`: sim | real | lightbox) that satisfy the
 interfaces documented below. Nothing in this package knows MAPLE-K exists.
 
 Adaptation POLICY (entropy threshold, window size, candidate model, replan
 budget) deliberately does NOT live here - it belongs to the managing system
-(`maplek/config.yaml`, Adaptation_Config).
+(`Realization/ManagingSystem/config.yaml`, Adaptation_Config).
 """
 
 import copy

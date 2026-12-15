@@ -9,7 +9,7 @@ detection uncertainty and decides when to switch models.
 
 :download:`Edit the diagram in draw.io <diagrams/system.drawio>`
 
-The generated bindings in ``maplek.bindings`` register each callback
+The generated bindings in ``Realization.ManagingSystem.Bindings`` register each callback
 and evaluate its branch guards. The callbacks read and write shared Knowledge
 and send rpclpy requests to the managed core to capture a frame, detect
 screws or switch models. The simulator, light box and robot select their own

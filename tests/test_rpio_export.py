@@ -6,8 +6,8 @@ from unittest.mock import patch
 import pytest
 
 from docs.tools.export import export_rpio
-from maplek import nodes
-from screw_app.config import load_config
+from Realization.ManagingSystem import startup as nodes
+from Resources.config import load_config
 from docs.tools import simulator_coverage as coverage
 
 
@@ -16,6 +16,7 @@ def test_rpio_export(tmp_path, monkeypatch):
     export_rpio(output)
     with pytest.raises(FileExistsError):
         export_rpio(output)
+    expected = load_config()
     monkeypatch.syspath_prepend(str(output))
     with patch.dict(sys.modules):
         for name in tuple(sys.modules):
@@ -23,7 +24,7 @@ def test_rpio_export(tmp_path, monkeypatch):
                 del sys.modules[name]
         from Resources import main
         assert Path(main.Monitor.__init__.__code__.co_filename).is_relative_to(output)
-    assert main.deployment() == load_config()
+        assert main.deployment() == expected
     monkeypatch.setattr(nodes, "build_nodes", partial(nodes.build_nodes, role_builder=main.build_roles))
     monkeypatch.setattr(coverage, "load_config", main.deployment)
     monkeypatch.setattr(coverage.simulation, "load_config", main.deployment)

@@ -67,10 +67,10 @@ class ScriptedCore:
 def record(directory: pathlib.Path, name: str, ticks: int, entropy, namespace_prefix: str):
     """Run one local-transport observed trial; return its TrialRecord."""
     from Realization.ManagedSystem.Nodes.ScrewDetectionCore.services import CoreServer
-    from maplek.observation_trial import (
+    from Realization.ManagingSystem.observation_trial import (
         ObservedTrial, driver_config, fresh_namespace, trial_config)
-    from screw_app.config import load_config
-    from screw_app.simulation import SensorPublisher
+    from Resources.config import load_config
+    from Resources.simulation import SensorPublisher
 
     core = ScriptedCore(entropy)
     config = trial_config(load_config(),

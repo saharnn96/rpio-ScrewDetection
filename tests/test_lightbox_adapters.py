@@ -20,7 +20,7 @@ import numpy as np
 from testutil import SkipCheck, run_checks, get_camera, close_camera, REPO_ROOT
 
 from Realization.ManagedSystem.Nodes.ScrewDetectionCore.ScrewDetectionCore import DetectionResult
-from detection.adapters.lightbox import LightboxRTDE, build_lightbox_detector
+from Realization.ManagedSystem.Adapters.lightbox import LightboxRTDE, build_lightbox_detector
 
 SNAPSHOT_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                              "lightbox_snapshot.jpg")
@@ -107,7 +107,7 @@ def check_camera_exposure_roundtrip():
 # ---------------------------------------------------------------------------
 def check_detector_contract():
     detector = build_lightbox_detector(model_id=1, T=3)
-    from detection.adapters.sim import SimulatedDetector
+    from Realization.ManagedSystem.Adapters.sim import SimulatedDetector
     if isinstance(detector, SimulatedDetector):
         print("    NOTE: using SimulatedDetector fallback (install "
               "ultralytics/torch/deepluq on the box for real detection)")

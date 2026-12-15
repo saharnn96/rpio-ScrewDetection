@@ -1,5 +1,5 @@
 """Generated from AADL by docs/tools/check_robochart.py --write-python. Do not edit."""
-from maplek.bindings import events
+from Realization.ManagingSystem.Bindings import events
 
 
 def evaluate_window(*, adaptive, has_entropy, samples, window_size, average, threshold, planning):

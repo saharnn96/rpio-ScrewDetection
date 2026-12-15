@@ -10,5 +10,5 @@ Detection core
 Observation journal
 -------------------
 
-.. automodule:: maplek.observation_codec
+.. automodule:: Realization.ManagingSystem.observation_codec
    :members: ClassicCodec

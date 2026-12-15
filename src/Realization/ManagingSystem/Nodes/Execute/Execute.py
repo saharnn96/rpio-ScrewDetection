@@ -5,13 +5,13 @@ from rpio_observation.outcomes import Aborted, Applied, NotApplied
 from rpclpy.node import Node
 from rpclpy.utils import timeit_callback
 
-from maplek import correlation as corr
-from maplek.bindings import events, guards, services
-from maplek.messages import (
+from Realization.ManagingSystem import correlation as corr
+from Realization.ManagingSystem.Bindings import events, guards, services
+from Realization.ManagingSystem.Messages.messages import (
     ActionCommand, ActiveModel, CandidateModel, Detections, EntropyHistory, FrameRef,
     InPlanning, LegitResult, RunningAvgEntropy,
 )
-from maplek.runtime import ServiceClient, safe_callback
+from Realization.ManagingSystem.runtime import ServiceClient, safe_callback
 
 
 class Execute(Node):

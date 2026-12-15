@@ -2,7 +2,7 @@ import json
 from itertools import product
 from pathlib import Path
 
-from maplek.bindings import guards
+from Realization.ManagingSystem.Bindings import guards
 
 
 def test_anomaly_requires_a_full_window_above_threshold():

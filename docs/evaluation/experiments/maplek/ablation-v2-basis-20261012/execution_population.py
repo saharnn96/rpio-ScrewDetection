@@ -4,7 +4,7 @@ import contextlib
 import json
 
 from rpio_observation.observation import NodeObservation
-from maplek import messages as m
+from Realization.ManagingSystem.Messages import messages as m
 from population import phase
 
 CLASSES = {key:getattr(m,key) for key in ('FrameRef','ActiveModel','EntropyHistory',

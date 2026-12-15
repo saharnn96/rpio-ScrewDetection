@@ -7,8 +7,8 @@ from pathlib import Path
 import yaml
 
 from docs.tools.trace_journal import AADL, ROOT, model_digest
-from maplek.bindings.roles import MODEL_SHA256, ROLE_CONFIG_KEYS, ROLES
-from screw_app.config import load_config
+from Realization.ManagingSystem.Bindings.roles import MODEL_SHA256, ROLE_CONFIG_KEYS, ROLES
+from Resources.config import load_config
 
 
 def node_source(source, subscriptions):
@@ -16,7 +16,7 @@ def node_source(source, subscriptions):
     lines = source.splitlines()
     imports = max(item.end_lineno for item in ast.parse(source).body
                   if isinstance(item, (ast.Import, ast.ImportFrom)))
-    lines.insert(imports, "from maplek.runtime import subscribe")
+    lines.insert(imports, "from Realization.ManagingSystem.runtime import subscribe")
     lines.extend(["", "    def register_callbacks(self):"])
     for event, method in subscriptions.items():
         lines.append(f"        subscribe(events.{event.upper()}, self.{method})")
@@ -47,20 +47,20 @@ def export_rpio(output):
     resources.mkdir()
     nodes.mkdir(parents=True)
     # Keep installed managed services and deployment helpers importable.
-    for package in (resources, nodes.parent.parent):
+    for package in (resources, nodes.parent.parent, nodes.parent):
         (package / "__init__.py").write_text(
             "from pkgutil import extend_path\n__path__ = extend_path(__path__, __name__)\n",
             encoding="utf-8")
-    (nodes.parent / "__init__.py").touch()
     (nodes / "__init__.py").touch()
     imports = []
     for role in ROLES:
         folder = nodes / role
         folder.mkdir(parents=True)
         (folder / f"{role}.py").write_text(modules[role], encoding="utf-8")
-        settings = config[ROLE_CONFIG_KEYS[role]]
+        settings = config.pop(ROLE_CONFIG_KEYS[role])
         (folder / "config.yaml").write_text(yaml.safe_dump(settings, sort_keys=False), encoding="utf-8")
         imports.append(f"from Realization.ManagingSystem.Nodes.{role}.{role} import {role}")
+    (nodes.parent / "config.yaml").write_text(yaml.safe_dump(config, sort_keys=False), encoding="utf-8")
     template = Path(__file__).with_name("rpio_main.py.template").read_text(encoding="utf-8")
     main = template.replace("# NODE_IMPORTS", "\n".join(imports)).replace("NODE_TYPES", ", ".join(ROLES))
     (resources / "main.py").write_text(main, encoding="utf-8")

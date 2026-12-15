@@ -34,11 +34,11 @@ import xmlrpc.client
 from xmlrpc.server import SimpleXMLRPCServer
 
 from Realization.ManagedSystem.Nodes.ScrewDetectionCore.ScrewDetectionCore import DetectionClasses
-from maplek.bindings import events, services
-from maplek.bindings.roles import BRIDGE_CONFIG_KEY
+from Realization.ManagingSystem.Bindings import events, services
+from Realization.ManagingSystem.Bindings.roles import BRIDGE_CONFIG_KEY
 from rpclpy.node import Node
-from maplek.runtime import ServiceClient, subscribe
-from maplek.messages import Detections, FrameRef
+from Realization.ManagingSystem.runtime import ServiceClient, subscribe
+from Realization.ManagingSystem.Messages.messages import Detections, FrameRef
 
 
 # ---------------------------------------------------------------------------

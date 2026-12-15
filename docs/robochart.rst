@@ -63,10 +63,10 @@ to these transitions and the tests that cover them.
 How handwritten callbacks plug in
 ----------------------------------
 
-Each role in ``src/maplek/`` inherits directly from ``rpclpy.node.Node``.
+Each role in ``src/Realization/ManagingSystem/Nodes/`` inherits directly from ``rpclpy.node.Node``.
 The ``CALLBACKS`` mapping in ``docs/tools/generate_runtime.py`` connects an
 AADL entry state to its Python class and method. For example, ``DetectFrame``
-maps to ``Analysis.analysis`` in ``src/maplek/analysis.py``. The model supplies
+maps to ``Analysis.analysis`` in ``src/Realization/ManagingSystem/Nodes/Analysis/Analysis.py``. The model supplies
 the triggers. Keep subscription registration in the generated builder.
 
 1. Generated ``roles.build_roles()`` constructs the nodes in model order and
@@ -128,8 +128,23 @@ journal, choose a fresh output directory and run::
 
    uv run --locked screw-detection-sim --observe build/forward-trial --ticks 24
 
-Optional RPIO layout
---------------------
+RPIO layout
+-----------
+
+The simulator, light box and robot use the same RPIO node modules.
+Each managing node has a Python file and a local ``config.yaml`` under
+``src/Realization/ManagingSystem/Nodes/<Role>/``. Local settings override
+``Node_Defaults``. Explicit node sections in the shared configuration take
+precedence. Generated wiring supplies the ports.
+
+``src/Realization/ManagedSystem/Nodes/ScrewDetectionCore/`` contains the
+core and its rpclpy service. ``src/Resources/deployment.py`` starts both sides.
+Run ``screw-detection-managing`` to start only the managing nodes.
+Generated traces still link to the public modules in ``src/maplek/``.
+Each imports the corresponding RPIO class.
+
+Optional deployment export
+~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 After checking the model, run this from the repository root with the project
 environment active. Choose an empty output directory to protect local edits.

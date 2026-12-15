@@ -19,10 +19,10 @@ from contextlib import ExitStack
 import logging
 import os
 
-from detection.core import ScrewDetectionCore
+from Realization.ManagedSystem.Nodes.ScrewDetectionCore.ScrewDetectionCore import ScrewDetectionCore
 from screw_app.bridge import RobotBridge, build_server
 from screw_app.config import load_config
-from screw_app.deployment import start_deployment
+from Resources.deployment import start_deployment
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 if not os.path.isfile(os.path.join(_HERE, "pyproject.toml")):

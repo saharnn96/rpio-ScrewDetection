@@ -7,7 +7,7 @@ README documents the API); this repository supplies the application side.
 
 | File | Role |
 |---|---|
-| [`src/maplek/`](https://github.com/saharnn96/rpio-ScrewDetection/tree/arch/src/maplek/) | One module per MAPLE-K node. Each callback returns an `rpio_observation.outcomes` object and names the Knowledge objects each published event is about. |
+| `src/Realization/ManagingSystem/Nodes/` | One module per MAPLE-K node. Each callback returns an `rpio_observation.outcomes` object and names the Knowledge objects each published event is about. |
 | [`src/maplek/observation_schema.json`](https://github.com/saharnn96/rpio-ScrewDetection/tree/arch/src/maplek/observation_schema.json) | The types of the Knowledge values and messages, in DSRV type syntax. The application codec reads it to encode declared types. |
 | [`src/maplek/observation_codec.py`](https://github.com/saharnn96/rpio-ScrewDetection/tree/arch/src/maplek/observation_codec.py) | Encodes typed Knowledge, triggers and publications on the classic journal; validates named evidence keys. |
 | [`src/maplek/observation_trial.py`](https://github.com/saharnn96/rpio-ScrewDetection/tree/arch/src/maplek/observation_trial.py) | One observed trial: create the run, build the nodes, run a workload, shut down, check failures, dump. |

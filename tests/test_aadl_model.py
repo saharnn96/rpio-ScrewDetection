@@ -56,7 +56,10 @@ def test_transition_links_reach_the_refinement_annex_and_python_callback():
         source, = {edge["source"] for edge in elements.values()}
         callback, = {edge["callback"] for edge in elements.values()}
         role, method = callback.split(".")
-        module = ast.parse((ROOT / source).read_text())
+        link = ast.parse((ROOT / source).read_text())
+        target, = [item.module for item in link.body if isinstance(item, ast.ImportFrom)]
+        assert target == f"Realization.ManagingSystem.Nodes.{role}.{role}"
+        module = ast.parse((ROOT / "src" / (target.replace(".", "/") + ".py")).read_text())
         cls, = [c for c in module.body if isinstance(c, ast.ClassDef) and c.name == role]
         fn, = [f for f in cls.body if isinstance(f, ast.FunctionDef) and f.name == method]
         calls = [c for c in ast.walk(fn) if isinstance(c, ast.Call)]
@@ -181,6 +184,23 @@ def test_nodes_have_independent_deployment_settings():
     assert load_config() == expected
 
 
+def test_rpio_node_settings_override_defaults_but_respect_deployment(tmp_path, monkeypatch):
+    settings = yaml.safe_load((ROOT / "src/maplek/config.yaml").read_text())
+    settings["Monitor_Config"] = {"Logger_Config": {"log_level": "WARNING"}}
+    (tmp_path / "config.yaml").write_text(yaml.safe_dump(settings))
+    folder = tmp_path / "Monitor"
+    folder.mkdir()
+    (folder / "config.yaml").write_text(yaml.safe_dump({
+        "Logger_Config": {"log_level": "DEBUG", "redis": {"channel": "custom"}},
+    }))
+    monkeypatch.setattr("screw_app.config.files", lambda package: tmp_path)
+    config = load_config()
+    logger = config["Monitor_Config"]["Logger_Config"]
+    assert logger["log_level"] == "WARNING"
+    assert logger["redis"]["channel"] == "custom"
+    assert config["Analysis_Config"]["Logger_Config"]["redis"]["channel"] == "Analysis:logs"
+
+
 def test_deployment_overrides_apply_only_to_selected_nodes_and_ports(tmp_path, monkeypatch):
     settings = yaml.safe_load((ROOT / "src/maplek/config.yaml").read_text())
     settings["QoS_Config"] = {
@@ -217,7 +237,7 @@ def test_managing_nodes_use_their_modelled_core_services():
         if role == "RobotBridge":
             module = ROOT / "src/screw_app/bridge.py"
         else:
-            module = ROOT / "src/maplek" / (role.lower() + ".py")
+            module = ROOT / "src/Realization/ManagingSystem/Nodes" / role / f"{role}.py"
         required = {f["name"] for f in features
                     if f["$type"] == "SubprogramAccess" and f["direction"] == "requires"}
         used = set()

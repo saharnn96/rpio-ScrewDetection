@@ -1,5 +1,7 @@
 import sys
 from functools import partial
+from pathlib import Path
+from unittest.mock import patch
 
 import pytest
 
@@ -15,7 +17,12 @@ def test_rpio_export(tmp_path, monkeypatch):
     with pytest.raises(FileExistsError):
         export_rpio(output)
     monkeypatch.syspath_prepend(str(output))
-    from Resources import main
+    with patch.dict(sys.modules):
+        for name in tuple(sys.modules):
+            if name.split(".")[0] in {"Realization", "Resources"}:
+                del sys.modules[name]
+        from Resources import main
+        assert Path(main.Monitor.__init__.__code__.co_filename).is_relative_to(output)
     assert main.deployment() == load_config()
     monkeypatch.setattr(nodes, "build_nodes", partial(nodes.build_nodes, role_builder=main.build_roles))
     monkeypatch.setattr(coverage, "load_config", main.deployment)

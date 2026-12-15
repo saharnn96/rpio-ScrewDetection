@@ -13,7 +13,7 @@ The generated bindings in ``maplek.bindings`` register each callback
 and evaluate its branch guards. The callbacks read and write shared Knowledge
 and send rpclpy requests to the managed core to capture a frame, detect
 screws or switch models. The simulator, light box and robot select their own
-adapters. ``screw_app.deployment`` starts the core service, the five MAPLE-K
+adapters. ``Resources.deployment`` starts the core service, the five MAPLE-K
 nodes and the sensor or pendant bridge. They shut down in reverse order.
 
 .. toctree::

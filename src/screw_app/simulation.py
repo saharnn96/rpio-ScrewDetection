@@ -27,7 +27,7 @@ import logging
 import os
 import time
 
-from detection.core import ScrewDetectionCore
+from Realization.ManagedSystem.Nodes.ScrewDetectionCore.ScrewDetectionCore import ScrewDetectionCore
 from detection.adapters.sim import (
     SimulatedCamera, SimulatedRTDE, SimulatedDetector,
 )
@@ -36,7 +36,7 @@ from maplek.bindings import events
 from maplek.bindings.roles import ADAPTATION_CONFIG_KEY
 from maplek.messages import ActionCommand, ActiveModel
 from screw_app.config import load_config
-from screw_app.deployment import start_core, start_deployment
+from Resources.deployment import start_core, start_deployment
 from screw_app.sensor import SensorPublisher
 
 

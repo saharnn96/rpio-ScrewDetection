@@ -22,7 +22,7 @@ from contextlib import ExitStack
 import logging
 import time
 
-from detection.core import ScrewDetectionCore
+from Realization.ManagedSystem.Nodes.ScrewDetectionCore.ScrewDetectionCore import ScrewDetectionCore
 from detection.adapters.lightbox import (
     LightboxCamera, LightboxRTDE, build_lightbox_detector,
 )
@@ -30,7 +30,7 @@ from maplek.bindings import events
 from maplek.bindings.roles import ADAPTATION_CONFIG_KEY
 from maplek.messages import ActiveModel, RunningAvgEntropy
 from screw_app.config import load_config
-from screw_app.deployment import start_deployment
+from Resources.deployment import start_deployment
 
 
 def main(num_ticks=None, interval=2.0, detection_type="pc_screen"):

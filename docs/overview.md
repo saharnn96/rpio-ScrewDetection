@@ -17,16 +17,16 @@ reference.
 
 [RoboArch](roboarch.rst) → [RoboChart](robochart.rst) → [AADL](aadl.rst)
 → **generated Python** in `src/maplek/bindings/`. Regenerating replaces
-the files in this directory. The handwritten callbacks live one level up.
+the files in this directory. The handwritten callbacks live in the RPIO node folders.
 
 | Change | Edit |
 |---|---|
 | Components, ports and connections | `models/roboarch/` |
 | Triggers, guards and publications | The callback refinements in `models/roboarch/components/*.rct` |
-| What a callback does with its inputs | The role module in `src/maplek/` |
+| What a callback does with its inputs | The role module in `src/Realization/ManagingSystem/Nodes/` |
 | Shared Knowledge records | `src/maplek/messages.py` and the corresponding model types |
 | Transport, logging, QoS and policy values | `src/maplek/config.yaml` |
-| Detection, coordinates or hardware access | `src/detection/core.py` and `src/detection/adapters/` |
+| Detection, coordinates or hardware access | `src/Realization/ManagedSystem/Nodes/ScrewDetectionCore/ScrewDetectionCore.py` and `src/detection/adapters/` |
 | Sensor ticks or pendant XML-RPC calls | `src/screw_app/sensor.py` or `src/screw_app/bridge.py` |
 
 For example, the generated `build_roles()` subscribes `Analysis.analysis`
@@ -206,4 +206,4 @@ applied by `build_nodes()`.
 | 1 | Point ids 1/2 at the real closeup weights (in-code defaults are fixture stand-ins) | `src/detection/config.yaml` |
 | 2 | Segmentation model (screen/screen_frame obj_types) not ported — those pendant calls raise a Fault | `src/detection/adapters/real.py`, `core.py` |
 | 3 | Brightness-variant closeup models + auto-exposure from the original are not ported | `src/detection/adapters/real.py` |
-| 4 | (Optional) smarter Plan policy with more than one candidate model | `src/maplek/plan.py` |
+| 4 | (Optional) smarter Plan policy with more than one candidate model | `src/Realization/ManagingSystem/Nodes/Plan/Plan.py` |

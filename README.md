@@ -2,6 +2,8 @@
 
 A self-adaptive screw detection system implemented in Python and modelled in RoboChart and AADL.
 
+The RPIO nodes live in [Realization](src/Realization/) and the launchers in [Resources](src/Resources/).
+
 ![System architecture from RoboArch through the MAPLE-K callbacks to the simulator and hardware adapters](docs/diagrams/system.svg)
 
 [Editable draw.io diagram](docs/diagrams/system.drawio)

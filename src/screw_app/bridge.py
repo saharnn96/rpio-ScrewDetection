@@ -33,7 +33,7 @@ import uuid
 import xmlrpc.client
 from xmlrpc.server import SimpleXMLRPCServer
 
-from detection.core import DetectionClasses
+from Realization.ManagedSystem.Nodes.ScrewDetectionCore.ScrewDetectionCore import DetectionClasses
 from maplek.bindings import events, services
 from maplek.bindings.roles import BRIDGE_CONFIG_KEY
 from rpclpy.node import Node

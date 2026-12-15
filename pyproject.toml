@@ -19,6 +19,7 @@ dependencies = [
 ]
 
 [project.scripts]
+screw-detection-managing = "Resources.main:main"
 screw-detection-sim = "screw_app.simulation:cli"
 screw-detection-lightbox = "screw_app.lightbox_main:main"
 screw-detection-real = "screw_app.real_main:main"
@@ -32,6 +33,7 @@ where = ["src"]
 namespaces = false
 
 [tool.setuptools.package-data]
+"*" = ["config.yaml"]
 detection = ["config.yaml", "record_configuration.xml"]
 "detection.adapters" = ["lightbox_models/*.pt"]
 maplek = ["config.yaml", "observation_schema.json"]

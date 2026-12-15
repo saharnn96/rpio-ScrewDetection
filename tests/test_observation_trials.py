@@ -13,6 +13,7 @@ Run: python -m pytest tests/test_observation_trials.py
 import collections
 import copy
 import json
+import math
 import os
 import pathlib
 import re
@@ -29,7 +30,7 @@ from docs.tools.simulator_coverage import run_case
 from docs.tools.trace_journal import trace_records, trace_trial
 from maplek import messages as m  # noqa: E402
 from maplek.observation_trial import (  # noqa: E402
-    ObservedTrial, TrialFailed, TrialRecord, driver_config, fresh_namespace, trial_config)
+    ObservedTrial, TrialFailed, TrialRecord, driver_config, fresh_namespace, ordered_records, trial_config)
 from rpio_observation import dump  # noqa: E402
 from screw_app import simulation  # noqa: E402
 from screw_app.config import load_config
@@ -121,10 +122,12 @@ def references(record):
     return [] if k["$tag"] == "Nothing" else [k["payload"]] if k["$tag"] == "One" else k["payload"]
 
 
-def violations(records):
+def violations(records, trial):
     """Check complete captures independently of producer and checker code."""
     bad, versions = [], {}
-    epoch = records[0]["payload"]["version"]["ref"]["store_epoch"]
+    epoch = trial.epoch
+    if not records or records[0]["$tag"] != "Knowledge":
+        return ["missing initial Knowledge"]
     last_time, last_write = 0.0, 0
     starts, ends, emissions, published = {}, set(), collections.defaultdict(int), set()
     applied = set()
@@ -134,7 +137,10 @@ def violations(records):
         payload = r["payload"]
         if r["schema_version"] != 2 or "position" in r:
             bad.append(f"{n}: not a native reference journal record")
-        if payload["arrival"]["journal_time"] < last_time:
+        timestamp = payload["arrival"]["journal_time"]
+        if not math.isfinite(timestamp) or timestamp <= 0:
+            bad.append(f"{n}: invalid journal_time")
+        if trial.journal_clock != "redis.server.time" and timestamp < last_time:
             bad.append(f"{n}: journal_time went backwards")
         last_time = payload["arrival"]["journal_time"]
         if r["$tag"] == "Knowledge":
@@ -240,7 +246,19 @@ class MemoryTrialTests(unittest.TestCase):
         cls.directory.cleanup()
 
     def test_journal_is_valid(self):
-        self.assertEqual(violations(self.records), [])
+        self.assertEqual(violations(self.records, self.record), [])
+
+    def test_redis_order_preserves_setup_and_exact_writes_despite_clock_steps(self):
+        records = copy.deepcopy(self.records)
+        for i, record in enumerate(records):
+            record["payload"]["arrival"]["journal_time"] = 100 if i < 5 else 50
+        knowledge = [r for r in records if r["$tag"] == "Knowledge"]
+        phases = [r for r in records if r["$tag"] == "Phase"]
+        self.assertEqual(list(ordered_records(knowledge, phases)), records)
+        with self.assertRaisesRegex(ValueError, "Write reference"):
+            list(ordered_records(knowledge[:-1], phases))
+        with self.assertRaisesRegex(ValueError, "without a Write"):
+            list(ordered_records(knowledge, []))
 
     def test_simulation_transition_coverage(self):
         trial = pathlib.Path(self.directory.name) / "simulation.trial.json"
@@ -357,7 +375,7 @@ class RedisTrialTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as memory, tempfile.TemporaryDirectory() as redis:
             local_record, local = run_simulation(memory)
             record, remote = run_simulation(redis, REDIS)
-            self.assertEqual(violations(remote), [])
+            self.assertEqual(violations(remote, record), [])
             self.assertEqual(record.journal_clock, "redis.server.time")
             self.assertEqual(local_record.journal_clock, "python:time.time_ns")
             self.assertEqual(collections.Counter(shape(remote)), collections.Counter(shape(local)))
@@ -373,7 +391,7 @@ class ScenarioTests(unittest.TestCase):
             trial = run_case(path, case)
             records = load(path / trial.journal_file)
             report = trace_trial(path / f"{case}.trial.json")
-            self.assertEqual(violations(records), [])
+            self.assertEqual(violations(records, trial), [])
             return trial, records, report
 
     def test_no_candidate_transition(self):

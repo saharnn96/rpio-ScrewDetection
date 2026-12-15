@@ -17,6 +17,7 @@ Memory and Redis trials use the same path.
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import pathlib
 import threading
@@ -27,6 +28,7 @@ from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 from rpclpy.CommunicationManager import CommunicationManager
 
 from rpio_observation import MemoryJournal, create_run, dump
+from rpio_observation.core import canonical_text
 from rpio_observation.journal import RedisJournal
 
 from maplek.bindings.roles import INPUT_CONFIG_KEY, MODEL_SHA256, ROLE_CONFIG_KEYS, ROLES
@@ -115,6 +117,43 @@ class TrialRecord:
     @classmethod
     def load(cls, path: pathlib.Path) -> "TrialRecord":
         return cls(**json.loads(pathlib.Path(path).read_text()))
+
+
+def ordered_records(knowledge, phases):
+    """Emit setup first, then pair each atomic Redis write with its Phase.
+
+    Both streams retain insertion order. Redis TIME can repeat or go backwards,
+    so preserve the recorded timestamps without using them as ordering keys.
+    """
+    writes = iter(knowledge)
+    current = next(writes, None)
+    while current and current["payload"]["version"]["written_by"]["$tag"] == "Node":
+        yield current
+        current = next(writes, None)
+    for phase in phases:
+        payload = phase["payload"]
+        if payload["step"]["$tag"] == "Write":
+            link = payload["knowledge"]
+            if current is None or link["$tag"] != "One":
+                raise ValueError("Missing Knowledge record or Write reference")
+            version = current["payload"]["version"]
+            if version["ref"] != link["payload"]:
+                raise ValueError("Knowledge record does not match Write reference")
+            yield current
+            current = next(writes, None)
+        yield phase
+    if current is not None:
+        raise ValueError("Knowledge record without a Write phase")
+
+
+def _dump_redis(reader, path):
+    phases = reader.phase_journal()
+    knowledge = reader.knowledge_journal()
+    records = ordered_records((e.record for e in knowledge), (e.record for e in phases))
+    data = "".join(canonical_text(record) + "\n" for record in records).encode()
+    path.write_bytes(data)
+    return {"epoch": reader.epoch, "count": len(knowledge) + len(phases),
+            "sha256": hashlib.sha256(data).hexdigest()}
 
 
 class ObservedTrial:
@@ -230,10 +269,14 @@ class ObservedTrial:
         if problems:
             self._reader.close()
             raise TrialFailed("trial failed; no journal was written", problems)
-        source = self.memory if self.memory is not None else self.redis
         journal = self.directory / f"{self.name}.jsonl"
-        summary = dump(source, self.namespace, journal)
-        self._reader.close()
+        try:
+            if self.memory is None:
+                summary = _dump_redis(self._reader, journal)
+            else:
+                summary = dump(self.memory, self.namespace, journal)
+        finally:
+            self._reader.close()
         record = TrialRecord(self.namespace, summary["epoch"], journal.name,
                              summary["count"], summary["sha256"], dict(scenario or {}), self._reader.clock,
                              model_sha256=MODEL_SHA256)

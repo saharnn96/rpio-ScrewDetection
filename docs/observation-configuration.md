@@ -54,10 +54,11 @@ The callback API retains named evidence slots, checked by the application codec;
 the property facade recovers those names from the declared Knowledge keys.
 Declared optional fields use tagged `Some`/`None` values.
 
-Phase and Knowledge streams keep separate Redis cursors. JSONL export merges
-admission times, with Knowledge first when an atomic write gives both records
-one timestamp. The export line number is a replay position, independent of
-Knowledge version identity and callback UUIDs.
+Phase and Knowledge streams keep separate Redis cursors. Redis JSONL export
+writes the initial Knowledge first, then follows Phase stream order. Each
+Write is preceded by its exact Knowledge version. Export fails if a version
+is missing, out of sequence or left over. Redis timestamps are preserved
+even when the server clock moves backwards. Use the line number for replay.
 
 ## Service boundaries (SV-01..SV-10)
 
